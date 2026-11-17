@@ -1,0 +1,6 @@
+{
+  "name": "FX Kenya - Multi-Market Trading Platform",
+  "description": "Kenya's premier multi-market trading platform with KSh accounts, M-Pesa deposits, Forex, Rise/Fall, Synthetic Indices, Crypto, Commodities, Stocks, and Global Indices.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

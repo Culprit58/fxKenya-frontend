@@ -1,0 +1,96 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny all unexpected paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Global Security Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation Blueprint for UserProfile document containing favoriteInstruments
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['userId', 'favoriteInstruments']) &&
+        data.keys().hasOnly(['userId', 'email', 'fullName', 'favoriteInstruments', 'updatedAt']) &&
+        data.userId is string &&
+        data.userId == userId &&
+        data.userId == request.auth.uid &&
+        data.favoriteInstruments is list &&
+        data.favoriteInstruments.size() <= 50 &&
+        (data.favoriteInstruments.size() == 0 || data.favoriteInstruments[0] is string) &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 128)) &&
+        (!('fullName' in data) || (data.fullName is string && data.fullName.size() <= 128)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    // Validation Blueprint for WatchlistItem subcollection
+    function isValidWatchlistItem(data, userId) {
+      return data.keys().hasAll(['instrumentId', 'symbol', 'userId']) &&
+        data.keys().hasOnly(['instrumentId', 'symbol', 'name', 'category', 'userId', 'addedAt']) &&
+        data.instrumentId is string &&
+        data.instrumentId.size() > 0 &&
+        data.instrumentId.size() <= 64 &&
+        isValidId(data.instrumentId) &&
+        data.symbol is string &&
+        data.symbol.size() > 0 &&
+        data.symbol.size() <= 32 &&
+        data.userId is string &&
+        data.userId == userId &&
+        data.userId == request.auth.uid &&
+        (!('name' in data) || (data.name is string && data.name.size() <= 100)) &&
+        (!('category' in data) || (data.category is string && data.category.size() <= 32)) &&
+        (!('addedAt' in data) || (data.addedAt is string && data.addedAt.size() <= 64));
+    }
+
+    // User Profile Document storing user preferences & favorite instruments
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().userId == userId &&
+        isValidUserProfile(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId;
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Watchlist Subcollection per User
+      match /watchlist/{instrumentId} {
+        allow get: if isOwner(userId) && isValidId(instrumentId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidId(instrumentId) &&
+          incoming().instrumentId == instrumentId &&
+          isValidWatchlistItem(incoming(), userId);
+        allow update: if isOwner(userId) &&
+          isValidId(instrumentId) &&
+          isValidWatchlistItem(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().instrumentId == existing().instrumentId;
+        allow delete: if isOwner(userId) && isValidId(instrumentId);
+      }
+    }
+  }
+}

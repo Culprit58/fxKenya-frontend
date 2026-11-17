@@ -1,0 +1,99 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile document containing account settings and persistent favorite trading instruments.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Unique Firebase Authentication UID of the user.",
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "maxLength": 128
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Full display or legal name of the user.",
+          "maxLength": 128
+        },
+        "favoriteInstruments": {
+          "type": "array",
+          "description": "Array of favorited market instrument IDs chosen by the user.",
+          "items": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp indicating when the profile was last updated.",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "userId",
+        "favoriteInstruments"
+      ]
+    },
+    "WatchlistItem": {
+      "title": "WatchlistItem",
+      "description": "A tracked favorite trading instrument saved by a user with live market data synchronization.",
+      "type": "object",
+      "properties": {
+        "instrumentId": {
+          "type": "string",
+          "description": "Unique instrument identifier, matching the market asset ID.",
+          "maxLength": 64
+        },
+        "symbol": {
+          "type": "string",
+          "description": "Market symbol such as EUR/USD, Vol 75 (1s), or BTC/USD.",
+          "maxLength": 32
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the market instrument.",
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "description": "Market category (forex, rise_fall, synthetic, crypto, commodities, stocks, indices).",
+          "maxLength": 32
+        },
+        "userId": {
+          "type": "string",
+          "description": "User identifier who saved this item.",
+          "maxLength": 128
+        },
+        "addedAt": {
+          "type": "string",
+          "description": "Timestamp string indicating when the item was added.",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "instrumentId",
+        "symbol",
+        "userId"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "User profile document storing personal preferences and persistent favorite instruments."
+    },
+    "/users/{userId}/watchlist/{instrumentId}": {
+      "schema": {
+        "$ref": "#/entities/WatchlistItem"
+      },
+      "description": "User-specific watchlist collection mapping tracked instruments."
+    }
+  }
+}

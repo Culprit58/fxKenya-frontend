@@ -1,0 +1,382 @@
+import React, { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { 
+  TrendingUp, 
+  Lock, 
+  Mail, 
+  User, 
+  Phone, 
+  Calendar, 
+  Check, 
+  AlertCircle,
+  ShieldCheck,
+  Eye,
+  EyeOff,
+  KeyRound,
+  ArrowLeft
+} from 'lucide-react';
+
+export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSuccess }) => {
+  const { register, verifyOtp } = useAuth();
+  const [step, setStep] = useState('form'); // 'form' | 'otp'
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [country] = useState(defaultCountry);
+  const [dateOfBirth, setDateOfBirth] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [agreeTerms, setAgreeTerms] = useState(false);
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const [otpCode, setOtpCode] = useState('');
+  const [pendingEmail, setPendingEmail] = useState('');
+  const [infoMsg, setInfoMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Password strength validation
+  const passwordChecks = {
+    minLength: password.length >= 8,
+    hasUpper: /[A-Z]/.test(password),
+    hasLower: /[a-z]/.test(password),
+    hasNumber: /[0-9]/.test(password),
+    hasSpecial: /[^A-Za-z0-9]/.test(password),
+  };
+  const strengthScore = Object.values(passwordChecks).filter(Boolean).length;
+  const isStrongPassword = strengthScore === 5;
+
+  const getStrengthMeta = () => {
+    if (!password) return { label: '', color: 'bg-slate-800', width: 'w-0' };
+    if (strengthScore <= 2) return { label: 'Weak', color: 'bg-red-500', width: 'w-1/4' };
+    if (strengthScore === 3) return { label: 'Fair', color: 'bg-amber-500', width: 'w-2/4' };
+    if (strengthScore === 4) return { label: 'Good', color: 'bg-cyan-400', width: 'w-3/4' };
+    return { label: 'Strong', color: 'bg-emerald-500', width: 'w-full' };
+  };
+  const strengthMeta = getStrengthMeta();
+
+  const formatKenyanPhone = (rawPhone) => {
+    const cleaned = rawPhone.replace(/\s+/g, '');
+    if (cleaned.startsWith('0')) return `+254${cleaned.slice(1)}`;
+    if (cleaned.startsWith('254')) return `+${cleaned}`;
+    return cleaned;
+  };
+
+  const handleRegisterSubmit = async (e) => {
+    e.preventDefault();
+    setErrorMsg('');
+    setInfoMsg('');
+
+    if (!isStrongPassword) {
+      setErrorMsg('Please choose a stronger password meeting all security requirements.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setErrorMsg('Passwords do not match.');
+      return;
+    }
+    if (!agreeTerms) {
+      setErrorMsg('You must accept the FX Kenya Terms & Conditions and Risk Disclosure.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const formattedPhone = formatKenyanPhone(phone);
+      const res = await register({
+        fullName,
+        email,
+        phone: formattedPhone,
+        country,
+        dateOfBirth,
+        password,
+      });
+
+      setIsSubmitting(false);
+      if (res.success) {
+        if (res.requiresOtp) {
+          setPendingEmail(res.email || email);
+          setInfoMsg(res.message || 'Enter the 6-digit verification code sent to your email.');
+          setStep('otp');
+        } else {
+          onSuccess();
+        }
+      } else {
+        setErrorMsg(res.message);
+      }
+    } catch {
+      setIsSubmitting(false);
+      setErrorMsg('An unexpected error occurred during registration.');
+    }
+  };
+
+  const handleOtpSubmit = async (e) => {
+    e.preventDefault();
+    setErrorMsg('');
+    if (otpCode.trim().length !== 6) {
+      setErrorMsg('Please enter a valid 6-digit verification code.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const res = await verifyOtp(pendingEmail, otpCode.trim());
+      setIsSubmitting(false);
+      if (res.success) {
+        onSuccess();
+      } else {
+        setErrorMsg(res.message || 'Invalid verification code.');
+      }
+    } catch {
+      setIsSubmitting(false);
+      setErrorMsg('Verification failed. Please try again.');
+    }
+  };
+
+  return (
+    <div className="min-h-[85vh] flex items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md bg-[#101726] border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden text-slate-100 flex flex-col">
+        
+        {/* Header */}
+        <div className="px-6 py-6 border-b border-slate-800 bg-[#0d1320] text-center">
+          <div className="inline-flex w-10 h-10 rounded-xl bg-blue-600 items-center justify-center text-white shadow-lg shadow-blue-500/25 mb-3">
+            <TrendingUp className="w-5 h-5 stroke-[2.5]" />
+          </div>
+          <h2 className="text-xl font-bold text-white tracking-tight">
+            {step === 'otp' ? 'Verify Your Email' : 'Create FX Kenya Account'}
+          </h2>
+          <p className="text-xs text-slate-400 mt-1">
+            {step === 'otp' ? `Code sent to ${pendingEmail}` : 'Free Demo Account with KSh 1,000,000 Virtual Funds'}
+          </p>
+        </div>
+
+        {/* Body */}
+        <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+          {errorMsg && (
+            <div className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-300 text-xs">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
+          {infoMsg && (
+            <div className="flex items-center gap-2 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-lg text-emerald-300 text-xs">
+              <ShieldCheck className="w-4 h-4 shrink-0" />
+              <span>{infoMsg}</span>
+            </div>
+          )}
+
+          {step === 'otp' ? (
+            <form onSubmit={handleOtpSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  6-Digit One-Time Password (OTP)
+                </label>
+                <div className="relative">
+                  <KeyRound className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-slate-500 pointer-events-none" />
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    required
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
+                    placeholder="Enter 6-digit code"
+                    className="w-full pl-9 pr-3 py-2.5 text-center tracking-[0.4em] text-base font-bold bg-[#090d15] border border-slate-700 rounded-lg text-white placeholder-slate-600 focus:outline-none focus:border-blue-500 font-mono"
+                  />
+                </div>
+                <p className="text-[11px] text-slate-400 mt-1.5">
+                  Enter the security code generated for your account. Expires in 5 minutes.
+                </p>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting || otpCode.length !== 6}
+                className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/25 transition-all flex items-center justify-center gap-2"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                <span>{isSubmitting ? 'Verifying OTP...' : 'Verify & Activate Account'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setStep('form')}
+                className="w-full py-2 text-xs text-slate-400 hover:text-white flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back to Registration Details</span>
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">Full Legal Name</label>
+                <div className="relative">
+                  <User className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-slate-500 pointer-events-none" />
+                  <input
+                    type="text"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Enter your full legal name"
+                    className="w-full pl-9 pr-3 py-2 text-xs bg-[#090d15] border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">Phone (M-Pesa)</label>
+                  <div className="relative">
+                    <Phone className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-slate-500 pointer-events-none" />
+                    <input
+                      type="tel"
+                      required
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="07XXXXXXXX"
+                      className="w-full pl-9 pr-3 py-2 text-xs bg-[#090d15] border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 font-mono"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">Date of Birth</label>
+                  <div className="relative">
+                    <Calendar className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-slate-500 pointer-events-none" />
+                    <input
+                      type="date"
+                      required
+                      value={dateOfBirth}
+                      onChange={(e) => setDateOfBirth(e.target.value)}
+                      className="w-full pl-9 pr-3 py-2 text-xs bg-[#090d15] border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">Email Address</label>
+                <div className="relative">
+                  <Mail className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-slate-500 pointer-events-none" />
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="name@example.com"
+                    className="w-full pl-9 pr-3 py-2 text-xs bg-[#090d15] border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-semibold text-slate-300">Password</label>
+                  {password && (
+                    <span className="text-[10px] font-mono font-semibold text-slate-300">
+                      Strength: {strengthMeta.label}
+                    </span>
+                  )}
+                </div>
+                <div className="relative">
+                  <Lock className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-slate-500 pointer-events-none" />
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter strong password"
+                    className="w-full pl-9 pr-9 py-2 text-xs bg-[#090d15] border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 font-mono"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-200 transition-colors"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+
+                {password && (
+                  <div className="mt-2 space-y-1.5">
+                    <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                      <div className={`h-full transition-all duration-300 ${strengthMeta.color} ${strengthMeta.width}`} />
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[10px] text-slate-400 pt-0.5">
+                      <span className={`flex items-center gap-1 ${passwordChecks.minLength ? 'text-emerald-400' : ''}`}><Check className="w-3 h-3" /> 8+ characters</span>
+                      <span className={`flex items-center gap-1 ${passwordChecks.hasUpper ? 'text-emerald-400' : ''}`}><Check className="w-3 h-3" /> Uppercase (A-Z)</span>
+                      <span className={`flex items-center gap-1 ${passwordChecks.hasLower ? 'text-emerald-400' : ''}`}><Check className="w-3 h-3" /> Lowercase (a-z)</span>
+                      <span className={`flex items-center gap-1 ${passwordChecks.hasNumber ? 'text-emerald-400' : ''}`}><Check className="w-3 h-3" /> Number (0-9)</span>
+                      <span className={`flex items-center gap-1 col-span-2 ${passwordChecks.hasSpecial ? 'text-emerald-400' : ''}`}><Check className="w-3 h-3" /> Special (!@#$%^&*)</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">Confirm Password</label>
+                <div className="relative">
+                  <Lock className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-slate-500 pointer-events-none" />
+                  <input
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    required
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Re-enter password"
+                    className="w-full pl-9 pr-9 py-2 text-xs bg-[#090d15] border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 font-mono"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-200 transition-colors"
+                  >
+                    {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <label className="flex items-start gap-2 pt-1 text-xs text-slate-400 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={agreeTerms}
+                  onChange={(e) => setAgreeTerms(e.target.checked)}
+                  className="mt-0.5 rounded border-slate-700 text-blue-600 focus:ring-0"
+                />
+                <span>
+                  I confirm I am 18+, and accept the FX Kenya <span className="text-blue-400 hover:underline">Terms</span> & <span className="text-blue-400 hover:underline">Risk Disclosure</span>.
+                </span>
+              </label>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/25 transition-all flex items-center justify-center gap-2 mt-3"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                <span>{isSubmitting ? 'Processing...' : 'Continue to Email Verification'}</span>
+              </button>
+
+              <div className="pt-2 text-center text-xs text-slate-400 border-t border-slate-800">
+                <p>
+                  Already registered?{' '}
+                  <button
+                    type="button"
+                    onClick={onSwitchToLogin}
+                    className="text-blue-400 font-semibold hover:underline"
+                  >
+                    Sign In here
+                  </button>
+                </p>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
