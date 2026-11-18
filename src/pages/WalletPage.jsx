@@ -50,21 +50,21 @@ export const WalletPage = () => {
   };
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6 text-[#121214] dark:text-slate-100 transition-colors duration-200">
       
       {/* Page Title & Navigation tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#121214] dark:text-white tracking-tight">
             Financial Wallet & Payments
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400">
+          <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-slate-400">
             Secure deposit, withdrawal, and transactional records in Kenyan Shillings (KSh).
           </p>
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex items-center p-1 bg-[#0b0f19] border border-slate-800 rounded-xl">
+        <div className="flex items-center p-1 bg-white dark:bg-[#0b0f19] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl shadow-sm">
           {[
             { id: 'overview', label: 'Overview', icon: Wallet },
             { id: 'deposit', label: 'Deposit', icon: ArrowDownLeft },
@@ -80,10 +80,10 @@ export const WalletPage = () => {
                   setActiveTab(tab.id);
                   setWithdrawFeedback(null);
                 }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap ${
                   isActive
-                    ? 'bg-blue-600 text-white'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#f9572a] text-white shadow-sm shadow-[#f9572a]/20'
+                    : 'text-[#6e6e73] dark:text-slate-400 hover:text-[#121214] dark:hover:text-white'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -96,10 +96,10 @@ export const WalletPage = () => {
 
       {/* Mode Warning if on Demo */}
       {isDemo && (
-        <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-start gap-3 text-amber-200 text-xs">
-          <AlertCircle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+        <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-start gap-3 text-amber-800 dark:text-amber-200 text-xs shadow-sm">
+          <AlertCircle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <strong className="text-amber-300 font-bold block">Demo Mode Active:</strong>
+            <strong className="text-amber-700 dark:text-amber-300 font-bold block">Demo Mode Active:</strong>
             <p>
               You are currently viewing virtual demo funds ({formatKES(currentBalance.availableBalance)}). Virtual demo funds cannot be deposited or withdrawn. Switch to <strong>Real Account</strong> in the top header to manage genuine funds.
             </p>
@@ -112,75 +112,75 @@ export const WalletPage = () => {
         <div className="space-y-6">
           {/* Balance Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-5 bg-[#0b0f19] border border-slate-800 rounded-2xl space-y-1">
-              <span className="text-xs text-slate-400">Available Liquid Balance</span>
-              <div className="text-xl sm:text-2xl font-mono font-bold text-white tabular-nums">
+            <div className="p-5 bg-white dark:bg-[#0b0f19] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-1 shadow-sm">
+              <span className="text-xs text-[#6e6e73] dark:text-slate-400">Available Liquid Balance</span>
+              <div className="text-xl sm:text-2xl font-mono font-bold text-[#121214] dark:text-white tabular-nums">
                 {formatKES(currentBalance.availableBalance)}
               </div>
-              <p className="text-[10px] text-slate-500 font-mono">Available for immediate withdrawal or trading</p>
+              <p className="text-[10px] text-[#6e6e73] dark:text-slate-500 font-mono">Available for immediate withdrawal or trading</p>
             </div>
 
-            <div className="p-5 bg-[#0b0f19] border border-slate-800 rounded-2xl space-y-1">
-              <span className="text-xs text-slate-400">Total Account Equity</span>
-              <div className="text-xl sm:text-2xl font-mono font-bold text-emerald-400 tabular-nums">
+            <div className="p-5 bg-white dark:bg-[#0b0f19] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-1 shadow-sm">
+              <span className="text-xs text-[#6e6e73] dark:text-slate-400">Total Account Equity</span>
+              <div className="text-xl sm:text-2xl font-mono font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                 {formatKES(currentBalance.equity)}
               </div>
-              <p className="text-[10px] text-slate-500 font-mono">Includes live open position valuations</p>
+              <p className="text-[10px] text-[#6e6e73] dark:text-slate-500 font-mono">Includes live open position valuations</p>
             </div>
 
-            <div className="p-5 bg-[#0b0f19] border border-slate-800 rounded-2xl space-y-1">
-              <span className="text-xs text-slate-400">Total Lifetime Deposits</span>
-              <div className="text-xl sm:text-2xl font-mono font-bold text-slate-200 tabular-nums">
+            <div className="p-5 bg-white dark:bg-[#0b0f19] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-1 shadow-sm">
+              <span className="text-xs text-[#6e6e73] dark:text-slate-400">Total Lifetime Deposits</span>
+              <div className="text-xl sm:text-2xl font-mono font-bold text-[#121214] dark:text-slate-200 tabular-nums">
                 {formatKES(currentBalance.totalDeposited)}
               </div>
-              <p className="text-[10px] text-slate-500 font-mono">Verified PayHero / M-Pesa remittances</p>
+              <p className="text-[10px] text-[#6e6e73] dark:text-slate-500 font-mono">Verified PayHero / M-Pesa remittances</p>
             </div>
 
-            <div className="p-5 bg-[#0b0f19] border border-slate-800 rounded-2xl space-y-1">
-              <span className="text-xs text-slate-400">Total Processed Withdrawals</span>
-              <div className="text-xl sm:text-2xl font-mono font-bold text-slate-200 tabular-nums">
+            <div className="p-5 bg-white dark:bg-[#0b0f19] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-1 shadow-sm">
+              <span className="text-xs text-[#6e6e73] dark:text-slate-400">Total Processed Withdrawals</span>
+              <div className="text-xl sm:text-2xl font-mono font-bold text-[#121214] dark:text-slate-200 tabular-nums">
                 {formatKES(currentBalance.totalWithdrawn)}
               </div>
-              <p className="text-[10px] text-slate-500 font-mono">Disbursed to M-Pesa / Bank account</p>
+              <p className="text-[10px] text-[#6e6e73] dark:text-slate-500 font-mono">Disbursed to M-Pesa / Bank account</p>
             </div>
           </div>
 
           {/* Quick Payment Actions */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-5 bg-[#0e1422] border border-slate-800 rounded-2xl flex flex-col justify-between space-y-4">
+            <div className="p-5 bg-white dark:bg-[#0e1422] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl flex flex-col justify-between space-y-4 shadow-sm">
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-emerald-400">
+                <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
                   <Smartphone className="w-5 h-5" />
-                  <h3 className="text-base font-bold text-white">Instant M-Pesa STK Deposit</h3>
+                  <h3 className="text-base font-bold text-[#121214] dark:text-white">Instant M-Pesa STK Deposit</h3>
                 </div>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <p className="text-xs text-[#6e6e73] dark:text-slate-400 leading-relaxed">
                   Send an automatic prompt via PayHero to your Safaricom handset and fund your real trading account instantly.
                 </p>
               </div>
 
               <button
                 onClick={() => setIsMpesaModalOpen(true)}
-                className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-xl shadow-md shadow-emerald-600/20 transition-colors flex items-center justify-center gap-2"
+                className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-xl shadow-md shadow-emerald-600/20 transition-colors flex items-center justify-center gap-2"
               >
                 <PlusCircle className="w-4 h-4" />
                 <span>Launch M-Pesa STK Prompt</span>
               </button>
             </div>
 
-            <div className="p-5 bg-[#0e1422] border border-slate-800 rounded-2xl flex flex-col justify-between space-y-4">
+            <div className="p-5 bg-white dark:bg-[#0e1422] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl flex flex-col justify-between space-y-4 shadow-sm">
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-blue-400">
+                <div className="flex items-center gap-2 text-[#f9572a]">
                   <ArrowUpRight className="w-5 h-5" />
-                  <h3 className="text-base font-bold text-white">Withdrawal Request</h3>
+                  <h3 className="text-base font-bold text-[#121214] dark:text-white">Withdrawal Request</h3>
                 </div>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <p className="text-xs text-[#6e6e73] dark:text-slate-400 leading-relaxed">
                   Fast payout directly to your registered Safaricom M-Pesa line or Kenyan commercial bank account.
                 </p>
               </div>
 
               <button
                 onClick={() => setActiveTab('withdraw')}
-                className="w-full py-2.5 bg-[#141b2d] hover:bg-slate-800 text-slate-200 font-semibold text-xs rounded-xl border border-slate-700 transition-colors flex items-center justify-center gap-2"
+                className="w-full py-3 bg-[#f0f0f2] dark:bg-[#141b2d] hover:bg-[#e5e5e8] dark:hover:bg-slate-800 text-[#121214] dark:text-slate-200 font-semibold text-xs rounded-xl border border-[#e5e5e8] dark:border-slate-700 transition-colors flex items-center justify-center gap-2"
               >
                 <span>Request Payout</span>
               </button>
@@ -193,67 +193,67 @@ export const WalletPage = () => {
       {activeTab === 'deposit' && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Option 1: M-Pesa STK Push */}
-          <div className="p-5 bg-[#0b0f19] border-2 border-emerald-500/40 rounded-2xl space-y-4 flex flex-col justify-between">
+          <div className="p-5 bg-white dark:bg-[#0b0f19] border-2 border-emerald-500/40 rounded-2xl space-y-4 flex flex-col justify-between shadow-sm">
             <div className="space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-emerald-600/20 text-emerald-400 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                 <Smartphone className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-bold text-white">M-Pesa Express (PayHero STK)</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <h3 className="text-base font-bold text-[#121214] dark:text-white">M-Pesa Express (PayHero STK)</h3>
+              <p className="text-xs text-[#6e6e73] dark:text-slate-400 leading-relaxed">
                 Most popular in Kenya. Enter your number and confirm with your 4-digit PIN on your Safaricom phone.
               </p>
-              <div className="text-[11px] font-mono text-emerald-400">
+              <div className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
                 Gateway: PayHero · Processing: Instant (10s)
               </div>
             </div>
 
             <button
               onClick={() => setIsMpesaModalOpen(true)}
-              className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-xl transition-colors"
+              className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-xl transition-colors shadow-sm"
             >
               Deposit via M-Pesa
             </button>
           </div>
 
           {/* Option 2: Visa & Mastercard */}
-          <div className="p-5 bg-[#0b0f19] border border-slate-800 rounded-2xl space-y-4 flex flex-col justify-between">
+          <div className="p-5 bg-white dark:bg-[#0b0f19] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-4 flex flex-col justify-between shadow-sm">
             <div className="space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-blue-600/20 text-blue-400 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-blue-600/20 text-blue-600 dark:text-blue-400 flex items-center justify-center">
                 <CreditCard className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-bold text-white">Debit / Credit Cards</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <h3 className="text-base font-bold text-[#121214] dark:text-white">Debit / Credit Cards</h3>
+              <p className="text-xs text-[#6e6e73] dark:text-slate-400 leading-relaxed">
                 Accepts Kenyan Visa and Mastercard with 3D-Secure OTP verification.
               </p>
-              <div className="text-[11px] font-mono text-slate-400">
+              <div className="text-[11px] font-mono text-[#6e6e73] dark:text-slate-400">
                 Processing: Immediate
               </div>
             </div>
 
             <button
               onClick={() => setIsMpesaModalOpen(true)}
-              className="w-full py-2.5 bg-[#141b2d] hover:bg-slate-800 text-slate-300 font-semibold text-xs rounded-xl border border-slate-700 transition-colors"
+              className="w-full py-3 bg-[#f0f0f2] dark:bg-[#141b2d] hover:bg-[#e5e5e8] dark:hover:bg-slate-800 text-[#121214] dark:text-slate-300 font-semibold text-xs rounded-xl border border-[#e5e5e8] dark:border-slate-700 transition-colors"
             >
               Pay via Card (Checkout)
             </button>
           </div>
 
           {/* Option 3: Bank Transfer / EFT */}
-          <div className="p-5 bg-[#0b0f19] border border-slate-800 rounded-2xl space-y-4 flex flex-col justify-between">
+          <div className="p-5 bg-white dark:bg-[#0b0f19] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-4 flex flex-col justify-between shadow-sm">
             <div className="space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-indigo-600/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
                 <Building2 className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-bold text-white">Kenyan Bank Transfer</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <h3 className="text-base font-bold text-[#121214] dark:text-white">Kenyan Bank Transfer</h3>
+              <p className="text-xs text-[#6e6e73] dark:text-slate-400 leading-relaxed">
                 Direct EFT / RTGS to FX Kenya Corporate account at Equity Bank or KCB Bank.
               </p>
-              <div className="text-[11px] font-mono text-slate-400">
+              <div className="text-[11px] font-mono text-[#6e6e73] dark:text-slate-400">
                 Processing: 1-2 hours
               </div>
             </div>
 
-            <div className="p-2.5 bg-[#080c14] border border-slate-800 rounded-lg text-[10px] font-mono text-slate-400 space-y-1">
+            <div className="p-2.5 bg-[#f6f6f7] dark:bg-[#080c14] border border-[#e5e5e8] dark:border-slate-800 rounded-xl text-[10px] font-mono text-[#6e6e73] dark:text-slate-400 space-y-1">
               <div>Bank: Equity Bank Kenya Ltd</div>
               <div>Account: 0140289192801</div>
               <div>Account Name: FX KENYA LTD</div>
@@ -264,10 +264,10 @@ export const WalletPage = () => {
 
       {/* TAB 3: WITHDRAW */}
       {activeTab === 'withdraw' && (
-        <div className="max-w-xl mx-auto p-6 bg-[#0b0f19] border border-slate-800 rounded-2xl space-y-5">
+        <div className="max-w-xl mx-auto p-6 bg-white dark:bg-[#0b0f19] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-5 shadow-sm">
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-white">Request Funds Withdrawal</h3>
-            <p className="text-xs text-slate-400">
+            <h3 className="text-base font-bold text-[#121214] dark:text-white">Request Funds Withdrawal</h3>
+            <p className="text-xs text-[#6e6e73] dark:text-slate-400">
               Withdraw to your verified M-Pesa line or commercial bank account.
             </p>
           </div>
@@ -276,8 +276,8 @@ export const WalletPage = () => {
             <div
               className={`p-3 rounded-xl text-xs flex items-center gap-2 ${
                 withdrawFeedback.success
-                  ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-300'
-                  : 'bg-red-500/10 border border-red-500/30 text-red-300'
+                  ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300'
               }`}
             >
               {withdrawFeedback.success ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
@@ -287,17 +287,17 @@ export const WalletPage = () => {
 
           <form onSubmit={handleWithdrawSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-[#121214] dark:text-slate-300 mb-1.5">
                 Payout Method
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setWithdrawMethod('mpesa')}
-                  className={`p-2.5 text-xs font-semibold rounded-xl border flex items-center justify-center gap-2 ${
+                  className={`p-3 text-xs font-semibold rounded-xl border flex items-center justify-center gap-2 transition-colors ${
                     withdrawMethod === 'mpesa'
-                      ? 'bg-emerald-600/20 border-emerald-500 text-emerald-300'
-                      : 'bg-[#141b2d] border-slate-700 text-slate-400'
+                      ? 'bg-emerald-600/20 border-emerald-500 text-emerald-600 dark:text-emerald-300 shadow-sm'
+                      : 'bg-[#f6f6f7] dark:bg-[#141b2d] border-[#e5e5e8] dark:border-slate-700 text-[#6e6e73] dark:text-slate-400'
                   }`}
                 >
                   <Smartphone className="w-4 h-4" />
@@ -306,10 +306,10 @@ export const WalletPage = () => {
                 <button
                   type="button"
                   onClick={() => setWithdrawMethod('bank_transfer')}
-                  className={`p-2.5 text-xs font-semibold rounded-xl border flex items-center justify-center gap-2 ${
+                  className={`p-3 text-xs font-semibold rounded-xl border flex items-center justify-center gap-2 transition-colors ${
                     withdrawMethod === 'bank_transfer'
-                      ? 'bg-blue-600/20 border-blue-500 text-blue-300'
-                      : 'bg-[#141b2d] border-slate-700 text-slate-400'
+                      ? 'bg-blue-600/20 border-blue-500 text-blue-600 dark:text-blue-300 shadow-sm'
+                      : 'bg-[#f6f6f7] dark:bg-[#141b2d] border-[#e5e5e8] dark:border-slate-700 text-[#6e6e73] dark:text-slate-400'
                   }`}
                 >
                   <Building2 className="w-4 h-4" />
@@ -320,7 +320,7 @@ export const WalletPage = () => {
 
             {withdrawMethod === 'mpesa' ? (
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-[#121214] dark:text-slate-300 mb-1.5">
                   Recipient M-Pesa Phone
                 </label>
                 <input
@@ -329,19 +329,19 @@ export const WalletPage = () => {
                   value={recipientNumber}
                   onChange={(e) => setRecipientNumber(e.target.value)}
                   placeholder="0712345678"
-                  className="w-full px-3 py-2 text-xs font-mono bg-[#090d15] border border-slate-700 rounded-lg text-white focus:outline-none focus:border-blue-500"
+                  className="w-full px-3.5 py-2.5 text-xs font-mono bg-[#f6f6f7] dark:bg-[#090d15] border border-[#e5e5e8] dark:border-slate-700 rounded-xl text-[#121214] dark:text-white focus:outline-none focus:border-[#f9572a] shadow-sm"
                 />
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-[#121214] dark:text-slate-300 mb-1.5">
                     Select Bank
                   </label>
                   <select
                     value={bankName}
                     onChange={(e) => setBankName(e.target.value)}
-                    className="w-full px-3 py-2 text-xs bg-[#090d15] border border-slate-700 rounded-lg text-white focus:outline-none focus:border-blue-500"
+                    className="w-full px-3.5 py-2.5 text-xs bg-[#f6f6f7] dark:bg-[#090d15] border border-[#e5e5e8] dark:border-slate-700 rounded-xl text-[#121214] dark:text-white focus:outline-none focus:border-[#f9572a] shadow-sm"
                   >
                     <option value="Equity Bank">Equity Bank</option>
                     <option value="KCB Bank">KCB Bank</option>
@@ -352,7 +352,7 @@ export const WalletPage = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-[#121214] dark:text-slate-300 mb-1.5">
                     Account Number
                   </label>
                   <input
@@ -361,16 +361,16 @@ export const WalletPage = () => {
                     value={recipientNumber}
                     onChange={(e) => setRecipientNumber(e.target.value)}
                     placeholder="Enter account number..."
-                    className="w-full px-3 py-2 text-xs font-mono bg-[#090d15] border border-slate-700 rounded-lg text-white focus:outline-none focus:border-blue-500"
+                    className="w-full px-3.5 py-2.5 text-xs font-mono bg-[#f6f6f7] dark:bg-[#090d15] border border-[#e5e5e8] dark:border-slate-700 rounded-xl text-[#121214] dark:text-white focus:outline-none focus:border-[#f9572a] shadow-sm"
                   />
                 </div>
               </div>
             )}
 
             <div>
-              <div className="flex justify-between items-center text-xs mb-1">
-                <span className="font-semibold text-slate-300">Withdrawal Amount (KSh)</span>
-                <span className="font-mono text-slate-400">
+              <div className="flex justify-between items-center text-xs mb-1.5">
+                <span className="font-semibold text-[#121214] dark:text-slate-300">Withdrawal Amount (KSh)</span>
+                <span className="font-mono text-[#6e6e73] dark:text-slate-400">
                   Available: {formatKES(currentBalance.availableBalance)}
                 </span>
               </div>
@@ -381,29 +381,29 @@ export const WalletPage = () => {
                 max={currentBalance.availableBalance}
                 value={withdrawAmount}
                 onChange={(e) => setWithdrawAmount(Math.max(0, Number(e.target.value)))}
-                className="w-full px-3 py-2 text-xs font-mono bg-[#090d15] border border-slate-700 rounded-lg text-white focus:outline-none focus:border-blue-500"
+                className="w-full px-3.5 py-2.5 text-xs font-mono bg-[#f6f6f7] dark:bg-[#090d15] border border-[#e5e5e8] dark:border-slate-700 rounded-xl text-[#121214] dark:text-white focus:outline-none focus:border-[#f9572a] shadow-sm"
               />
             </div>
 
-            <div className="p-3 bg-[#0d1424] border border-slate-800 rounded-xl space-y-1.5 text-xs font-mono">
-              <div className="flex justify-between text-slate-400">
+            <div className="p-3.5 bg-[#f6f6f7] dark:bg-[#0d1424] border border-[#e5e5e8] dark:border-slate-800 rounded-xl space-y-1.5 text-xs font-mono shadow-sm">
+              <div className="flex justify-between text-[#6e6e73] dark:text-slate-400">
                 <span>Requested Amount:</span>
-                <span className="text-white">{formatKES(withdrawAmount)}</span>
+                <span className="text-[#121214] dark:text-white">{formatKES(withdrawAmount)}</span>
               </div>
-              <div className="flex justify-between text-slate-400">
+              <div className="flex justify-between text-[#6e6e73] dark:text-slate-400">
                 <span>Transaction Processing Fee:</span>
-                <span className="text-amber-400">{formatKES(withdrawalFee)}</span>
+                <span className="text-amber-600 dark:text-amber-400">{formatKES(withdrawalFee)}</span>
               </div>
-              <div className="flex justify-between text-slate-200 border-t border-slate-800 pt-1 font-bold">
+              <div className="flex justify-between text-[#121214] dark:text-slate-200 border-t border-[#e5e5e8] dark:border-slate-800 pt-1.5 font-bold">
                 <span>Net Disbursement:</span>
-                <span className="text-emerald-400">{formatKES(netDisbursement)}</span>
+                <span className="text-emerald-600 dark:text-emerald-400">{formatKES(netDisbursement)}</span>
               </div>
             </div>
 
             <button
               type="submit"
               disabled={isDemo || currentBalance.availableBalance < withdrawAmount}
-              className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold text-xs rounded-xl shadow-lg transition-colors flex items-center justify-center gap-2"
+              className="w-full py-3 px-4 bg-[#f9572a] hover:bg-[#e0461b] disabled:opacity-50 text-white font-semibold text-xs rounded-xl shadow-lg shadow-[#f9572a]/20 transition-colors flex items-center justify-center gap-2"
             >
               <ArrowUpRight className="w-4 h-4" />
               <span>Submit Withdrawal Request</span>
@@ -414,52 +414,52 @@ export const WalletPage = () => {
 
       {/* TAB 4: LEDGER RECORDS */}
       {activeTab === 'ledger' && (
-        <div className="p-5 bg-[#0b0f19] border border-slate-800 rounded-2xl space-y-4">
+        <div className="p-5 bg-white dark:bg-[#0b0f19] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold text-white">Double-Entry Financial Ledger</h3>
-            <span className="text-xs font-mono text-slate-400">
+            <h3 className="text-base font-bold text-[#121214] dark:text-white">Double-Entry Financial Ledger</h3>
+            <span className="text-xs font-mono text-[#6e6e73] dark:text-slate-400">
               {transactions.length} immutable records
             </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs font-mono">
-              <thead className="text-[10px] uppercase text-slate-400 border-b border-slate-800 bg-[#090d16]">
+              <thead className="text-[10px] uppercase text-[#6e6e73] dark:text-slate-400 border-b border-[#e5e5e8] dark:border-slate-800 bg-[#f6f6f7] dark:bg-[#090d16]">
                 <tr>
-                  <th className="py-2.5 px-4">Timestamp</th>
-                  <th className="py-2.5 px-4">Transaction Reference</th>
-                  <th className="py-2.5 px-4">Type</th>
-                  <th className="py-2.5 px-4">Channel</th>
-                  <th className="py-2.5 px-4 text-right">Amount (KSh)</th>
-                  <th className="py-2.5 px-4 text-center">Status</th>
+                  <th className="py-3 px-4">Timestamp</th>
+                  <th className="py-3 px-4">Transaction Reference</th>
+                  <th className="py-3 px-4">Type</th>
+                  <th className="py-3 px-4">Channel</th>
+                  <th className="py-3 px-4 text-right">Amount (KSh)</th>
+                  <th className="py-3 px-4 text-center">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/40">
+              <tbody className="divide-y divide-[#e5e5e8] dark:divide-slate-800/40">
                 {transactions.map(tx => (
-                  <tr key={tx.id} className="hover:bg-slate-800/30">
-                    <td className="py-2.5 px-4 text-slate-400">
+                  <tr key={tx.id} className="hover:bg-[#f6f6f7] dark:hover:bg-slate-800/30 transition-colors">
+                    <td className="py-3 px-4 text-[#6e6e73] dark:text-slate-400">
                       {new Date(tx.timestamp).toLocaleString()}
                     </td>
-                    <td className="py-2.5 px-4 font-bold text-white">
+                    <td className="py-3 px-4 font-bold text-[#121214] dark:text-white">
                       {tx.reference}
                     </td>
-                    <td className="py-2.5 px-4 capitalize text-slate-300 font-sans">
+                    <td className="py-3 px-4 capitalize text-[#6e6e73] dark:text-slate-300 font-sans">
                       {tx.type.replace('_', ' ')}
                     </td>
-                    <td className="py-2.5 px-4 uppercase text-slate-400">
+                    <td className="py-3 px-4 uppercase text-[#6e6e73] dark:text-slate-400">
                       {tx.method}
                     </td>
-                    <td className="py-2.5 px-4 text-right font-bold text-white">
+                    <td className="py-3 px-4 text-right font-bold text-[#121214] dark:text-white">
                       {formatKES(tx.amountKES)}
                     </td>
-                    <td className="py-2.5 px-4 text-center">
+                    <td className="py-3 px-4 text-center">
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded-full uppercase font-bold ${
+                        className={`text-[10px] px-2.5 py-1 rounded-full uppercase font-bold ${
                           tx.status === 'completed'
-                            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
                             : tx.status === 'processing'
-                            ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                            : 'bg-red-500/20 text-red-300'
+                            ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
+                            : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30'
                         }`}
                       >
                         {tx.status}

@@ -2,12 +2,7 @@ import React, { useState } from 'react';
 import { 
   Search, 
   ChevronDown, 
-  ChevronUp, 
-  HelpCircle,
-  Smartphone,
-  ShieldCheck,
-  TrendingUp,
-  Wallet
+  ChevronUp
 } from 'lucide-react';
 
 export const FaqPage = () => {
@@ -68,26 +63,26 @@ export const FaqPage = () => {
   });
 
   return (
-    <div className="p-4 sm:p-6 max-w-4xl mx-auto space-y-8 pb-16">
+    <div className="p-4 sm:p-6 max-w-4xl mx-auto space-y-8 pb-16 transition-colors duration-200">
       
       {/* Title */}
       <div className="text-center space-y-3 max-w-xl mx-auto">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-[#121214] dark:text-white tracking-tight">
           Frequently Asked Questions
         </h1>
-        <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+        <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-[#8e8e93] leading-relaxed">
           Search for answers regarding M-Pesa deposits, demo accounts, synthetic indices, and trading mechanics.
         </p>
 
         {/* Search Input */}
         <div className="relative pt-2">
-          <Search className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-slate-500 pointer-events-none mt-1" />
+          <Search className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-[#6e6e73] dark:text-[#8e8e93] pointer-events-none mt-1" />
           <input
             type="text"
             placeholder="Type your question (e.g. M-Pesa, Demo funds, Volatility 75)..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2.5 text-xs bg-[#0b0f19] border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+            className="w-full pl-9 pr-4 py-2.5 text-xs bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] shadow-sm transition-colors"
           />
         </div>
       </div>
@@ -106,10 +101,10 @@ export const FaqPage = () => {
           <button
             key={cat.id}
             onClick={() => setActiveCategory(cat.id)}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
+            className={`px-3.5 py-2 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap shadow-sm ${
               activeCategory === cat.id
-                ? 'bg-blue-600 text-white'
-                : 'bg-[#0e1422] text-slate-400 hover:text-white border border-slate-800'
+                ? 'bg-[#f9572a] text-white shadow-[#f9572a]/20'
+                : 'bg-white dark:bg-[#141416] text-[#6e6e73] dark:text-[#8e8e93] hover:text-[#121214] dark:hover:text-white border border-[#e5e5e8] dark:border-[#242428]'
             }`}
           >
             {cat.label}
@@ -120,7 +115,7 @@ export const FaqPage = () => {
       {/* Accordion FAQ list */}
       <div className="space-y-3">
         {filteredFaqs.length === 0 ? (
-          <div className="p-8 text-center text-xs text-slate-500">
+          <div className="p-8 text-center text-xs text-[#6e6e73] dark:text-[#8e8e93]">
             No questions found matching your search. Contact support for instant assistance.
           </div>
         ) : (
@@ -129,22 +124,22 @@ export const FaqPage = () => {
             return (
               <div
                 key={idx}
-                className="bg-[#0b0f19] border border-slate-800/80 rounded-2xl overflow-hidden transition-colors"
+                className="bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl overflow-hidden transition-colors shadow-sm"
               >
                 <button
                   onClick={() => setOpenIndex(isOpen ? null : idx)}
                   className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 focus:outline-none"
                 >
-                  <span className="text-sm font-bold text-white leading-snug">
+                  <span className="text-sm font-bold text-[#121214] dark:text-white leading-snug">
                     {faq.question}
                   </span>
-                  <div className="w-6 h-6 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 shrink-0">
-                    {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                  <div className="w-7 h-7 rounded-xl bg-[#f0f0f2] dark:bg-[#1c1c1f] flex items-center justify-center text-[#6e6e73] dark:text-[#8e8e93] shrink-0 border border-[#e5e5e8] dark:border-[#242428]">
+                    {isOpen ? <ChevronUp className="w-4 h-4 text-[#f9572a]" /> : <ChevronDown className="w-4 h-4" />}
                   </div>
                 </button>
 
                 {isOpen && (
-                  <div className="px-5 pb-5 text-xs text-slate-300 leading-relaxed border-t border-slate-800/40 pt-3">
+                  <div className="px-5 pb-5 text-xs text-[#6e6e73] dark:text-[#8e8e93] leading-relaxed border-t border-[#e5e5e8] dark:border-[#242428] pt-3.5">
                     {faq.answer}
                   </div>
                 )}

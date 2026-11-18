@@ -4,34 +4,67 @@
 
 @layer base {
   :root {
-    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    --bg-canvas: #f6f6f7;
+    --bg-surface: #ffffff;
+    --bg-elevated: #f0f0f2;
+    --border-subtle: #e5e5e8;
+    --text-primary: #121214;
+    --text-secondary: #6e6e73;
+    --accent-orange: #f9572a;
+    --accent-orange-hover: #e0461b;
+    --accent-orange-soft: rgba(249, 87, 42, 0.12);
+    --bullish-color: #f9572a;
+    --bearish-color: #121214;
   }
-  
+
+  html.dark {
+    --bg-canvas: #0b0b0c;
+    --bg-surface: #141416;
+    --bg-elevated: #1c1c1f;
+    --border-subtle: #242428;
+    --text-primary: #ffffff;
+    --text-secondary: #8e8e93;
+    --accent-orange: #f9572a;
+    --accent-orange-hover: #ff6b42;
+    --accent-orange-soft: rgba(249, 87, 42, 0.16);
+    --bullish-color: #f9572a;
+    --bearish-color: #e4e4e7;
+  }
+
   body {
-    font-family: var(--font-sans);
-  }
-
-  code, kbd, samp, pre, .font-mono {
-    font-family: var(--font-mono);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 }
 
-/* Custom slick dark scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+/* Reusable Theme Surface Utilities */
+.fx-canvas {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
 }
 
-::-webkit-scrollbar-track {
-  background: #0b0f19;
+.fx-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
 }
 
-::-webkit-scrollbar-thumb {
-  background: #1f293d;
-  border-radius: 3px;
+.fx-elevated {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #2b3954;
+.fx-text-muted {
+  color: var(--text-secondary);
+}
+
+.fx-btn-primary {
+  background-color: var(--accent-orange);
+  color: #ffffff;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.fx-btn-primary:hover {
+  background-color: var(--accent-orange-hover);
 }

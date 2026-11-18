@@ -72,10 +72,9 @@ export const MpesaModal = ({ isOpen, onClose }) => {
     setIsProcessing(true);
     setErrorMsg("");
     try {
-      // Calls your Flask backend PayHero M-Pesa STK push endpoint
       const response = await API.post("/deposits/initiate", {
         amount,
-        phone: phoneNumber, // Make sure this matches your input state variable name (e.g., phoneNumber, mobile, etc.)
+        phone: phoneNumber,
         method: "mpesa",
       });
 
@@ -108,25 +107,25 @@ export const MpesaModal = ({ isOpen, onClose }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md bg-[#101726] border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden text-slate-100">
+      <div className="relative w-full max-w-md bg-white dark:bg-[#101726] border border-[#e5e5e8] dark:border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden text-[#121214] dark:text-slate-100 transition-colors duration-200">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-[#0d1320]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#e5e5e8] dark:border-slate-800 bg-[#f6f6f7] dark:bg-[#0d1320]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center shadow-sm">
               <Smartphone className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white tracking-tight">
+              <h3 className="text-sm font-bold text-[#121214] dark:text-white tracking-tight">
                 PayHero M-Pesa Deposit
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#6e6e73] dark:text-slate-400">
                 Instant STK Push Gateway
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 text-slate-400 hover:text-white rounded-lg transition-colors"
+            className="p-1 text-[#6e6e73] dark:text-slate-400 hover:text-[#121214] dark:hover:text-white rounded-lg transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -138,11 +137,11 @@ export const MpesaModal = ({ isOpen, onClose }) => {
             <div className="space-y-4">
               {/* Phone input */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                <label className="block text-xs font-semibold text-[#121214] dark:text-slate-300 mb-1.5">
                   M-Pesa Mobile Number
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 text-xs font-mono">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6e6e73] dark:text-slate-400 text-xs font-mono">
                     🇰🇪 +254
                   </div>
                   <input
@@ -153,10 +152,10 @@ export const MpesaModal = ({ isOpen, onClose }) => {
                       setErrorMsg("");
                     }}
                     placeholder="712345678"
-                    className="w-full pl-20 pr-3 py-2 text-xs font-mono bg-[#090d15] border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+                    className="w-full pl-20 pr-3.5 py-2.5 text-xs font-mono bg-[#f6f6f7] dark:bg-[#090d15] border border-[#e5e5e8] dark:border-slate-700 rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-slate-500 focus:outline-none focus:border-[#f9572a] focus:ring-1 focus:ring-[#f9572a] shadow-sm"
                   />
                 </div>
-                <p className="text-[10px] text-slate-500 mt-1">
+                <p className="text-[10px] text-[#6e6e73] dark:text-slate-500 mt-1">
                   Ensure this phone is registered and active to receive the
                   M-Pesa PIN prompt.
                 </p>
@@ -165,10 +164,10 @@ export const MpesaModal = ({ isOpen, onClose }) => {
               {/* Amount Presets */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-semibold text-slate-300">
+                  <label className="text-xs font-semibold text-[#121214] dark:text-slate-300">
                     Deposit Stake Amount
                   </label>
-                  <span className="text-xs font-mono font-bold text-emerald-400">
+                  <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
                     {formatKES(amount)}
                   </span>
                 </div>
@@ -178,10 +177,10 @@ export const MpesaModal = ({ isOpen, onClose }) => {
                       key={val}
                       type="button"
                       onClick={() => handleAmountSelect(val)}
-                      className={`py-1.5 px-2 text-xs font-mono rounded-lg transition-colors text-center ${
+                      className={`py-2 px-2 text-xs font-mono rounded-xl transition-colors text-center shadow-sm ${
                         amount === val && !customAmount
-                          ? "bg-emerald-600 text-white font-bold shadow-sm shadow-emerald-500/20"
-                          : "bg-[#141b2d] text-slate-300 hover:bg-slate-800 border border-slate-700/60"
+                          ? "bg-[#f9572a] text-white font-bold shadow-sm shadow-[#f9572a]/25"
+                          : "bg-[#f6f6f7] dark:bg-[#141b2d] text-[#6e6e73] dark:text-slate-300 hover:text-[#121214] dark:hover:text-white border border-[#e5e5e8] dark:border-slate-700/60"
                       }`}
                     >
                       {val >= 1000 ? `${val / 1000}k` : val}
@@ -190,7 +189,7 @@ export const MpesaModal = ({ isOpen, onClose }) => {
                 </div>
 
                 <div className="relative">
-                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs font-mono">
+                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-[#6e6e73] dark:text-slate-400 text-xs font-mono">
                     KSh
                   </span>
                   <input
@@ -200,22 +199,22 @@ export const MpesaModal = ({ isOpen, onClose }) => {
                     placeholder="Or enter custom amount (e.g. 15000)"
                     min={10}
                     max={300000}
-                    className="w-full pl-12 pr-3 py-2 text-xs font-mono bg-[#090d15] border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+                    className="w-full pl-12 pr-3.5 py-2.5 text-xs font-mono bg-[#f6f6f7] dark:bg-[#090d15] border border-[#e5e5e8] dark:border-slate-700 rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-slate-500 focus:outline-none focus:border-[#f9572a] focus:ring-1 focus:ring-[#f9572a] shadow-sm"
                   />
                 </div>
               </div>
 
               {errorMsg && (
-                <div className="flex items-center gap-2 p-2.5 bg-red-500/10 border border-red-500/30 rounded-lg text-red-300 text-xs">
+                <div className="flex items-center gap-2 p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-700 dark:text-rose-300 text-xs">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{errorMsg}</span>
                 </div>
               )}
 
               {/* Security guarantee */}
-              <div className="p-3 bg-[#0d1424] border border-slate-800 rounded-xl space-y-1 text-[11px] text-slate-400">
-                <div className="flex items-center gap-1.5 text-slate-300 font-medium">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+              <div className="p-3.5 bg-[#f6f6f7] dark:bg-[#0d1424] border border-[#e5e5e8] dark:border-slate-800 rounded-xl space-y-1 text-[11px] text-[#6e6e73] dark:text-slate-400 shadow-sm">
+                <div className="flex items-center gap-1.5 text-[#121214] dark:text-slate-300 font-medium">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   <span>Secured via PayHero Gateway</span>
                 </div>
                 <p>
@@ -228,7 +227,7 @@ export const MpesaModal = ({ isOpen, onClose }) => {
               <button
                 type="button"
                 onClick={handleInitiateSTK}
-                className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2"
+                className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2"
               >
                 <Smartphone className="w-4 h-4" />
                 <span>Trigger PayHero STK Push</span>
@@ -238,18 +237,18 @@ export const MpesaModal = ({ isOpen, onClose }) => {
 
           {step === "phone_prompt" && (
             <div className="space-y-4 text-center py-2">
-              <div className="p-4 bg-slate-900 border-2 border-emerald-500/50 rounded-2xl shadow-xl max-w-xs mx-auto text-left relative overflow-hidden space-y-3">
-                <div className="flex items-center gap-2 text-emerald-400 font-mono text-xs font-semibold">
+              <div className="p-4 bg-white dark:bg-slate-900 border-2 border-emerald-500/50 rounded-2xl shadow-xl max-w-xs mx-auto text-left relative overflow-hidden space-y-3">
+                <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-semibold">
                   <Lock className="w-3.5 h-3.5" />
                   <span>PayHero STK Gateway</span>
                 </div>
-                <div className="text-xs text-slate-200 leading-snug">
+                <div className="text-xs text-[#121214] dark:text-slate-200 leading-snug">
                   Dispatching M-Pesa STK push of{" "}
                   <strong>{formatKES(amount)}</strong> to phone number{" "}
                   <strong>{phoneNumber}</strong>.
                 </div>
 
-                <div className="text-[11px] text-slate-400">
+                <div className="text-[11px] text-[#6e6e73] dark:text-slate-400">
                   Please check your phone and enter your M-Pesa PIN when
                   prompted by Safaricom.
                 </div>
@@ -257,14 +256,14 @@ export const MpesaModal = ({ isOpen, onClose }) => {
                 <div className="pt-2 flex items-center justify-between text-[11px]">
                   <button
                     onClick={() => setStep("input")}
-                    className="text-slate-400 hover:text-white"
+                    className="text-[#6e6e73] dark:text-slate-400 hover:text-[#121214] dark:hover:text-white"
                   >
                     Back
                   </button>
                   <button
                     onClick={handleConfirmStkPush}
                     disabled={isProcessing}
-                    className="px-4 py-2 bg-emerald-600 text-white rounded-lg font-semibold hover:bg-emerald-500 flex items-center gap-1.5 shadow-md shadow-emerald-600/20"
+                    className="px-4 py-2 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-500 flex items-center gap-1.5 shadow-md shadow-emerald-600/20 transition-colors"
                   >
                     {isProcessing ? (
                       <>
@@ -282,7 +281,7 @@ export const MpesaModal = ({ isOpen, onClose }) => {
               </div>
 
               {errorMsg && (
-                <div className="flex items-center gap-2 p-2.5 bg-red-500/10 border border-red-500/30 rounded-lg text-red-300 text-xs max-w-xs mx-auto text-left">
+                <div className="flex items-center gap-2 p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-700 dark:text-rose-300 text-xs max-w-xs mx-auto text-left">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{errorMsg}</span>
                 </div>
@@ -292,46 +291,46 @@ export const MpesaModal = ({ isOpen, onClose }) => {
 
           {step === "success" && (
             <div className="text-center py-3 space-y-4">
-              <div className="w-14 h-14 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center mx-auto border border-emerald-500/40">
+              <div className="w-14 h-14 bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto border border-emerald-500/40 shadow-sm">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <div>
-                <h4 className="text-base font-bold text-white">
+                <h4 className="text-base font-bold text-[#121214] dark:text-white">
                   STK Push Triggered!
                 </h4>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-[#6e6e73] dark:text-slate-400 mt-0.5">
                   Complete the payment on your phone. Your balance will update
                   automatically.
                 </p>
               </div>
 
-              <div className="p-3 bg-[#0d1424] border border-slate-800 rounded-xl space-y-2 text-xs font-mono text-left">
-                <div className="flex justify-between text-slate-400">
+              <div className="p-3.5 bg-[#f6f6f7] dark:bg-[#0d1424] border border-[#e5e5e8] dark:border-slate-800 rounded-xl space-y-2 text-xs font-mono text-left shadow-sm">
+                <div className="flex justify-between text-[#6e6e73] dark:text-slate-400">
                   <span>Amount Requested:</span>
-                  <span className="text-white font-bold">
+                  <span className="text-[#121214] dark:text-white font-bold">
                     {formatKES(amount)}
                   </span>
                 </div>
-                <div className="flex justify-between text-slate-400">
+                <div className="flex justify-between text-[#6e6e73] dark:text-slate-400">
                   <span>PayHero Reference:</span>
-                  <span className="text-emerald-400 font-bold">
+                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">
                     {receiptCode}
                   </span>
                 </div>
-                <div className="flex justify-between text-slate-400">
+                <div className="flex justify-between text-[#6e6e73] dark:text-slate-400">
                   <span>Phone Number:</span>
-                  <span className="text-slate-200">{phoneNumber}</span>
+                  <span className="text-[#121214] dark:text-slate-200">{phoneNumber}</span>
                 </div>
-                <div className="flex justify-between text-slate-400">
+                <div className="flex justify-between text-[#6e6e73] dark:text-slate-400">
                   <span>Gateway Status:</span>
-                  <span className="text-emerald-400">PENDING M-PESA PIN</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">PENDING M-PESA PIN</span>
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={handleReset}
-                className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg transition-colors"
+                className="w-full py-3 px-4 bg-[#f9572a] hover:bg-[#e0461b] text-white font-semibold text-xs rounded-xl shadow-lg shadow-[#f9572a]/20 transition-colors"
               >
                 Done / Return to Dashboard
               </button>

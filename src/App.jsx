@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { TradingProvider } from './context/TradingContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { RiskBanner } from './components/common/RiskBanner';
 import { Navbar } from './components/layout/Navbar';
 import { Header } from './components/layout/Header';
 import { Sidebar } from './components/layout/Sidebar';
+import { MobileBottomNav } from './components/common/MobileBottomNav';
 import { AuthModal } from './components/auth/AuthModal';
 
 // Pages & Auth Views
@@ -106,7 +108,7 @@ function MainApp() {
     : currentPage;
 
   return (
-    <div className="min-h-screen bg-[#070a12] text-slate-100 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#f6f6f7] dark:bg-[#0b0b0c] text-[#121214] dark:text-white flex flex-col font-sans transition-colors duration-200 pb-16 lg:pb-0">
       {/* Top Regulatory Risk Disclosure */}
       <RiskBanner />
 
@@ -214,31 +216,47 @@ function MainApp() {
 
           {/* Footer on public pages (excluding the dense trade terminal) */}
           {currentPage !== 'trade' && (
-            <footer className="bg-[#05080e] border-t border-slate-800 py-10 px-4 sm:px-6 text-xs text-slate-400">
+            <footer className="bg-white dark:bg-[#141416] border-t border-[#e5e5e8] dark:border-[#242428] py-10 px-4 sm:px-6 text-xs text-[#6e6e73] dark:text-[#8e8e93] transition-colors duration-200">
               <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
                 <div>
-                  <div className="text-white font-bold text-sm tracking-tight mb-1">
-                    FX Kenya Multi-Market Platform
+                  <div className="text-[#121214] dark:text-white font-bold text-sm tracking-tight mb-1 flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[#f9572a]" />
+                    <span>FX Kenya Multi-Market Platform</span>
                   </div>
-                  <p className="text-slate-500">
+                  <p className="text-[#6e6e73] dark:text-[#8e8e93]">
                     © 2026 FX Kenya Technologies Ltd. All rights reserved. Registered in Nairobi, Kenya.
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-5 text-slate-400 font-medium">
-                  <button onClick={() => handleNavigate('legal')} className="hover:text-white transition-colors">
+                <div className="flex flex-wrap items-center gap-5 font-medium">
+                  <button
+                    onClick={() => handleNavigate('legal')}
+                    className="hover:text-[#f9572a] dark:hover:text-[#f9572a] transition-colors"
+                  >
                     Terms & Conditions
                   </button>
-                  <button onClick={() => handleNavigate('legal')} className="hover:text-white transition-colors">
+                  <button
+                    onClick={() => handleNavigate('legal')}
+                    className="hover:text-[#f9572a] dark:hover:text-[#f9572a] transition-colors"
+                  >
                     Risk Disclosure
                   </button>
-                  <button onClick={() => handleNavigate('legal')} className="hover:text-white transition-colors">
+                  <button
+                    onClick={() => handleNavigate('legal')}
+                    className="hover:text-[#f9572a] dark:hover:text-[#f9572a] transition-colors"
+                  >
                     Privacy Policy
                   </button>
-                  <button onClick={() => handleNavigate('faq')} className="hover:text-white transition-colors">
+                  <button
+                    onClick={() => handleNavigate('faq')}
+                    className="hover:text-[#f9572a] dark:hover:text-[#f9572a] transition-colors"
+                  >
                     Help & FAQ
                   </button>
-                  <button onClick={() => handleNavigate('support')} className="hover:text-white transition-colors">
+                  <button
+                    onClick={() => handleNavigate('support')}
+                    className="hover:text-[#f9572a] dark:hover:text-[#f9572a] transition-colors"
+                  >
                     Contact Us
                   </button>
                 </div>
@@ -247,6 +265,9 @@ function MainApp() {
           )}
         </div>
       )}
+
+      {/* Mobile Bottom Navigation Bar */}
+      <MobileBottomNav activePage={currentPage} setActivePage={handleNavigate} />
 
       {/* Modals */}
       <AuthModal
@@ -263,10 +284,12 @@ function MainApp() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <TradingProvider>
-        <MainApp />
-      </TradingProvider>
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <TradingProvider>
+          <MainApp />
+        </TradingProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

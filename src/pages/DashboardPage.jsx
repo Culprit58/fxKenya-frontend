@@ -38,6 +38,12 @@ export const DashboardPage = ({ onNavigate }) => {
 
   const isDemo = accountMode === 'demo';
 
+  // Greeting based on time of day (18:00+ evening, else morning)
+  const greeting = useMemo(() => {
+    const hour = new Date().getHours();
+    return hour >= 18 ? 'Good evening' : 'Good morning';
+  }, []);
+
   // Fetch real wallet, deposit/withdrawal totals, and trade records directly from Flask API
   const fetchRealDashboardData = useCallback(async () => {
     const authToken = token || localStorage.getItem('fx_kenya_token') || localStorage.getItem('token');
@@ -145,7 +151,7 @@ export const DashboardPage = ({ onNavigate }) => {
     fetchRealDashboardData();
   }, [accountMode, fetchRealDashboardData]);
 
-  // Merge live API metrics with context fallback so nothing breaks if an endpoint is still initializing
+  // Merge live API metrics with context fallback
   const metrics = useMemo(() => {
     const availableBalance = liveData.availableBalance ?? currentBalance.availableBalance ?? 0;
     const equity = liveData.equity ?? currentBalance.equity ?? availableBalance;
@@ -170,73 +176,33 @@ export const DashboardPage = ({ onNavigate }) => {
     };
   }, [liveData, currentBalance, isDemo]);
 
-  const accountTrades = useMemo(() => {
-    if (Array.isArray(liveData.closedTrades)) {
-      return liveData.closedTrades;
-    }
-    return tradeHistory.filter((p) => p.accountId === accountMode);
-  }, [liveData.closedTrades, tradeHistory, accountMode]);
-
-  const openCount = useMemo(() => {
-    if (Array.isArray(liveData.openTrades)) {
-      return liveData.openTrades.length;
-    }
-    return openPositions.filter((p) => p.accountId === accountMode).length;
-  }, [liveData.openTrades, openPositions, accountMode]);
-
-  const recentTrades = accountTrades.slice(0, 5);
-
-  // Build real equity trajectory points from closed trades
-  const equityBars = useMemo(() => {
-    const recentClosed = [...accountTrades].slice(0, 14).reverse();
-    if (recentClosed.length === 0) return [];
-
-    const startingBase = isDemo ? 1000000 : Math.max(metrics.totalDeposited || 1, 1);
-    let runningEquity = startingBase;
-
-    const points = recentClosed.map((trade) => {
-      const pnl = Number(trade.realizedPnL_KES ?? trade.realized_pnl ?? 0);
-      runningEquity += pnl;
-      return Math.max(runningEquity, 0);
-    });
-
-    const maxVal = Math.max(...points, 1);
-    const minVal = Math.min(...points, 0);
-    const range = maxVal - minVal || 1;
-
-    return points.map((val) => ({
-      value: val,
-      heightPercent: Math.max(15, Math.min(100, Math.round(((val - minVal) / range) * 80 + 15))),
-    }));
-  }, [accountTrades, isDemo, metrics.totalDeposited]);
-
   const handleManualRefresh = () => {
     if (refreshWallet) refreshWallet();
     fetchRealDashboardData();
   };
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6 transition-colors duration-200">
       
       {/* Top Welcome & Account Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-[#0e1422] border border-slate-800 rounded-2xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl shadow-sm">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-white">
-              Welcome back, {user?.full_name || user?.fullName || 'Trader'}
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[#121214] dark:text-white">
+              {greeting}, {user?.full_name || user?.fullName || 'Trader'}
             </h1>
             <span
-              className={`text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded-full border ${
+              className={`text-[10px] font-mono uppercase font-bold px-2.5 py-0.5 rounded-full border ${
                 isDemo
-                  ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
-                  : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+                  ? 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/30'
+                  : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
               }`}
             >
               {isDemo ? 'Demo Mode' : 'Real Live Account'}
             </span>
           </div>
-          <p className="text-xs text-slate-400">
-            Universal account currency: <strong>Kenyan Shillings (KES / KSh)</strong>.
+          <p className="text-xs font-mono font-bold text-[#f9572a]">
+            Equity Balance: {formatKES(metrics.equity)}
           </p>
         </div>
 
@@ -245,9 +211,9 @@ export const DashboardPage = ({ onNavigate }) => {
             onClick={handleManualRefresh}
             disabled={isLoading}
             title="Sync Live Balances"
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-xl transition-colors disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#6e6e73] dark:text-slate-300 hover:text-[#121214] dark:hover:text-white bg-[#f0f0f2] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl transition-colors disabled:opacity-50 shadow-sm"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-blue-400' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-[#f9572a]' : ''}`} />
             <span className="hidden md:inline">Sync</span>
           </button>
 
@@ -257,24 +223,24 @@ export const DashboardPage = ({ onNavigate }) => {
                 resetDemoBalance();
                 fetchRealDashboardData();
               }}
-              className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-300 hover:text-white bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 rounded-xl transition-colors"
+              className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-600 dark:text-amber-300 hover:text-white bg-amber-500/10 hover:bg-amber-500 border border-amber-500/30 rounded-xl transition-colors shadow-sm"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset Virtual KSh 1M</span>
+              <span>Reset KSh 1M</span>
             </button>
           ) : (
             <button
               onClick={() => onNavigate('deposits')}
-              className="flex items-center gap-1.5 px-4 py-2 text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-colors shadow-md shadow-emerald-600/20"
+              className="flex items-center gap-1.5 px-4 py-2 text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-colors shadow-sm shadow-emerald-600/20"
             >
               <PlusCircle className="w-3.5 h-3.5" />
-              <span>Deposit via M-Pesa</span>
+              <span>Deposit</span>
             </button>
           )}
 
           <button
             onClick={() => onNavigate('trade')}
-            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-xl transition-colors shadow-md shadow-blue-600/20"
+            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#f9572a] hover:bg-[#e0461b] rounded-xl transition-colors shadow-sm shadow-[#f9572a]/25"
           >
             <TrendingUp className="w-3.5 h-3.5" />
             <span>Launch Terminal</span>
@@ -282,193 +248,8 @@ export const DashboardPage = ({ onNavigate }) => {
         </div>
       </div>
 
-      {/* 6 Key Overview KPI Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="p-4 bg-[#0b0f19] border border-slate-800 rounded-xl space-y-1">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span>Available Balance</span>
-            <Wallet className="w-3.5 h-3.5 text-blue-400" />
-          </div>
-          <div className="text-base sm:text-lg font-mono font-bold text-white tabular-nums">
-            {formatKES(metrics.availableBalance)}
-          </div>
-          <div className="text-[10px] text-slate-500 font-mono">Unencumbered</div>
-        </div>
-
-        <div className="p-4 bg-[#0b0f19] border border-slate-800 rounded-xl space-y-1">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span>Total Equity</span>
-            <PieChart className="w-3.5 h-3.5 text-emerald-400" />
-          </div>
-          <div className="text-base sm:text-lg font-mono font-bold text-emerald-400 tabular-nums">
-            {formatKES(metrics.equity)}
-          </div>
-          <div className="text-[10px] text-slate-500 font-mono">Balance + Unrealized</div>
-        </div>
-
-        <div className="p-4 bg-[#0b0f19] border border-slate-800 rounded-xl space-y-1">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span>Today's P/L</span>
-            <TrendingUp className="w-3.5 h-3.5 text-blue-400" />
-          </div>
-          <div
-            className={`text-base sm:text-lg font-mono font-bold tabular-nums ${
-              metrics.todayPnL >= 0 ? 'text-emerald-400' : 'text-red-400'
-            }`}
-          >
-            {metrics.todayPnL >= 0 ? '+' : ''}{formatKES(metrics.todayPnL)}
-          </div>
-          <div className="text-[10px] text-slate-500 font-mono">Settled intraday</div>
-        </div>
-
-        <div className="p-4 bg-[#0b0f19] border border-slate-800 rounded-xl space-y-1">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span>Open Trades</span>
-            <Layers className="w-3.5 h-3.5 text-amber-400" />
-          </div>
-          <div className="text-base sm:text-lg font-mono font-bold text-white tabular-nums">
-            {openCount} Position{openCount === 1 ? '' : 's'}
-          </div>
-          <div className="text-[10px] text-slate-500 font-mono">
-            Margin: {formatKES(metrics.marginUsed)}
-          </div>
-        </div>
-
-        <div className="p-4 bg-[#0b0f19] border border-slate-800 rounded-xl space-y-1">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span>Total Deposits</span>
-            <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-400" />
-          </div>
-          <div className="text-base sm:text-lg font-mono font-bold text-slate-200 tabular-nums">
-            {formatKES(metrics.totalDeposited)}
-          </div>
-          <div className="text-[10px] text-slate-500 font-mono">Via M-Pesa / PayHero</div>
-        </div>
-
-        <div className="p-4 bg-[#0b0f19] border border-slate-800 rounded-xl space-y-1">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span>Total Withdrawals</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-blue-400" />
-          </div>
-          <div className="text-base sm:text-lg font-mono font-bold text-slate-200 tabular-nums">
-            {formatKES(metrics.totalWithdrawn)}
-          </div>
-          <div className="text-[10px] text-slate-500 font-mono">Processed payouts</div>
-        </div>
-      </div>
-
-      {/* Live Account Equity Trajectory */}
-      <div className="p-5 bg-[#0b0f19] border border-slate-800 rounded-2xl space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-sm font-bold text-white">Account Equity Trajectory</h3>
-            <p className="text-xs text-slate-400">Net equity progression across closed trades (KSh)</p>
-          </div>
-          <span className="text-xs font-mono font-bold text-emerald-400">
-            Margin Level: {metrics.marginLevelPercent}%
-          </span>
-        </div>
-
-        <div className="h-40 w-full bg-[#080c14] border border-slate-800/80 rounded-xl p-4 flex flex-col justify-between relative overflow-hidden">
-          <div className="flex justify-between text-[11px] font-mono text-slate-500">
-            <span>Current Equity: {formatKES(metrics.equity)}</span>
-            <span>Realized P/L: {formatKES(metrics.todayPnL)}</span>
-          </div>
-
-          {equityBars.length === 0 ? (
-            <div className="flex-1 flex items-center justify-center text-xs text-slate-500 font-mono">
-              Execute and close trades to populate live equity history.
-            </div>
-          ) : (
-            <div className="flex items-end h-24 gap-1.5 pt-4">
-              {equityBars.map((bar, idx) => (
-                <div
-                  key={idx}
-                  title={formatKES(bar.value)}
-                  style={{ height: `${bar.heightPercent}%` }}
-                  className="flex-1 bg-gradient-to-t from-blue-600/30 to-blue-500 rounded-t hover:bg-blue-400 transition-colors"
-                />
-              ))}
-            </div>
-          )}
-
-          <div className="flex justify-between text-[10px] font-mono text-slate-500 pt-2 border-t border-slate-800/60">
-            <span>Earliest Trade</span>
-            <span>Midpoint</span>
-            <span>Latest (Live)</span>
-          </div>
-        </div>
-      </div>
-
       {/* Real-Time Market Watchlist */}
       <Watchlist onNavigate={onNavigate} />
-
-      {/* Recent Trading Activity */}
-      <div className="p-5 bg-[#0b0f19] border border-slate-800 rounded-2xl space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <History className="w-4 h-4 text-blue-400" />
-            <h3 className="text-sm font-bold text-white">Recent Trading Activity</h3>
-          </div>
-          <button
-            onClick={() => onNavigate('history')}
-            className="text-xs font-semibold text-blue-400 hover:text-blue-300 flex items-center gap-1"
-          >
-            <span>View Full History</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        {recentTrades.length === 0 ? (
-          <div className="py-6 text-center text-xs text-slate-500">
-            No closed trades recorded yet.
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono">
-              <thead className="text-[10px] uppercase text-slate-500 border-b border-slate-800">
-                <tr>
-                  <th className="py-2 px-3">Instrument</th>
-                  <th className="py-2 px-3">Type</th>
-                  <th className="py-2 px-3 text-right">Stake (KSh)</th>
-                  <th className="py-2 px-3 text-right">Realized P/L</th>
-                  <th className="py-2 px-3 text-right">Time</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/40">
-                {recentTrades.map((t, index) => {
-                  const pnl = Number(t.realizedPnL_KES ?? t.realized_pnl ?? 0);
-                  const stake = Number(t.stakeKES ?? t.stake_kes ?? t.amount ?? 0);
-                  const closeTs = t.closeTime || t.closed_at;
-                  const formattedTime = closeTs
-                    ? new Date(typeof closeTs === 'number' && closeTs < 1e12 ? closeTs * 1000 : closeTs).toLocaleTimeString()
-                    : '-';
-
-                  return (
-                    <tr key={t.id || index} className="hover:bg-slate-800/30">
-                      <td className="py-2 px-3 text-white font-bold">{t.symbol}</td>
-                      <td className="py-2 px-3 uppercase text-slate-300">
-                        {t.contractType === 'rise_fall' ? t.riseFallDirection : (t.orderType || t.order_type || t.type)}
-                      </td>
-                      <td className="py-2 px-3 text-right text-slate-300">{formatKES(stake)}</td>
-                      <td
-                        className={`py-2 px-3 text-right font-bold ${
-                          pnl >= 0 ? 'text-emerald-400' : 'text-red-400'
-                        }`}
-                      >
-                        {pnl >= 0 ? '+' : ''}{formatKES(pnl)}
-                      </td>
-                      <td className="py-2 px-3 text-right text-slate-500 text-[10px]">
-                        {formattedTime}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
 
     </div>
   );

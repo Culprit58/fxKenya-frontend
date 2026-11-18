@@ -3,24 +3,15 @@ import { useAuth } from '../../context/AuthContext';
 import { useTrading } from '../../context/TradingContext';
 import { 
   LayoutDashboard, 
-  TrendingUp, 
   LineChart, 
-  PieChart, 
   Layers, 
-  History, 
-  Wallet, 
-  ArrowDownLeft, 
-  ArrowUpRight, 
-  Receipt, 
-  Bell, 
-  User, 
-  ShieldCheck, 
-  Settings, 
   HelpCircle, 
   LogOut,
   ShieldAlert,
   X,
-  Star
+  Star,
+  User,
+  ShieldCheck
 } from 'lucide-react';
 
 export const Sidebar = ({
@@ -30,27 +21,18 @@ export const Sidebar = ({
   onCloseMobile,
 }) => {
   const { logout, isAdmin } = useAuth();
-  const { openPositions, notifications } = useTrading();
+  const { openPositions } = useTrading();
 
   const openPositionsCount = openPositions.length;
-  const unreadNotifsCount = notifications.filter(n => !n.read).length;
 
+  // Streamlined navigation items removing requested clutter and duplicates (keeping Settings/Profile unified and removing separate wallet, withdrawals, transactions, markets, portfolio, history, notifications)
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'watchlist', label: 'Watchlist', icon: Star },
-    { id: 'markets', label: 'Markets', icon: TrendingUp },
     { id: 'trade', label: 'Trade Terminal', icon: LineChart },
-    { id: 'portfolio', label: 'Portfolio', icon: PieChart },
     { id: 'positions', label: 'Open Positions', icon: Layers, badge: openPositionsCount > 0 ? openPositionsCount : undefined },
-    { id: 'history', label: 'Trade History', icon: History },
-    { id: 'wallet', label: 'Wallet', icon: Wallet },
-    { id: 'deposits', label: 'Deposits (M-Pesa)', icon: ArrowDownLeft },
-    { id: 'withdrawals', label: 'Withdrawals', icon: ArrowUpRight },
-    { id: 'transactions', label: 'Transactions', icon: Receipt },
-    { id: 'notifications', label: 'Notifications', icon: Bell, badge: unreadNotifsCount > 0 ? unreadNotifsCount : undefined },
-    { id: 'profile', label: 'Profile', icon: User },
-    { id: 'verification', label: 'Verification (KYC)', icon: ShieldCheck },
-    { id: 'settings', label: 'Settings', icon: Settings },
+    { id: 'verification', label: 'KYC (M-Pesa 10 KSh)', icon: ShieldCheck },
+    { id: 'profile', label: 'Profile & Settings', icon: User },
     { id: 'support', label: 'Support & Tickets', icon: HelpCircle },
   ];
 
@@ -71,115 +53,55 @@ export const Sidebar = ({
 
       {/* Sidebar Panel */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-64 bg-[#0a0e17] border-r border-slate-800/80 flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:z-0 ${
+        className={`fixed top-0 bottom-0 left-0 z-50 w-64 bg-white dark:bg-[#0a0e17] border-r border-[#e5e5e8] dark:border-slate-800/80 flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:z-0 ${
           isOpenMobile ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Brand bar */}
-        <div className="h-16 px-5 border-b border-slate-800/80 flex items-center justify-between">
+        <div className="h-16 px-5 border-b border-[#e5e5e8] dark:border-slate-800/80 flex items-center justify-between shrink-0">
           <button
             onClick={() => handleSelect('home')}
             className="flex items-center gap-2.5 text-left focus:outline-none"
           >
-            <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-              <TrendingUp className="w-4 h-4 stroke-[2.5]" />
+            <div className="w-8 h-8 rounded-xl bg-[#f9572a] flex items-center justify-center text-white shadow-md shadow-[#f9572a]/20">
+              <span className="font-bold text-sm">FX</span>
             </div>
             <div>
-              <span className="text-base font-bold tracking-tight text-white">FX KENYA</span>
-              <div className="text-[10px] text-slate-500 leading-none">Multi-Market Platform</div>
+              <span className="text-base font-bold tracking-tight text-[#121214] dark:text-white">FX KENYA</span>
+              <div className="text-[10px] text-[#6e6e73] dark:text-slate-500 leading-none">Multi-Market Platform</div>
             </div>
           </button>
           <button
             onClick={onCloseMobile}
-            className="lg:hidden p-1.5 text-slate-400 hover:text-white rounded-lg"
+            className="lg:hidden p-1.5 text-[#6e6e73] dark:text-slate-400 hover:text-[#121214] dark:hover:text-white rounded-lg"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Scrollable Navigation Items */}
-        <div className="flex-1 overflow-y-auto py-3 px-3 space-y-0.5">
-          <div className="px-3 pb-2 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
-            Trading & Markets
-          </div>
-          {navItems.slice(0, 6).map(item => {
+        <div className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+          {navItems.map(item => {
             const Icon = item.icon;
             const isActive = currentPage === item.id;
             return (
               <button
                 key={item.id}
                 onClick={() => handleSelect(item.id)}
-                className={`w-full flex items-center justify-between px-3 py-2 text-xs font-medium rounded-lg transition-colors ${
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-medium rounded-xl transition-colors ${
                   isActive
-                    ? 'bg-blue-600 text-white font-semibold'
-                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
+                    ? 'bg-[#f9572a] text-white font-semibold shadow-sm shadow-[#f9572a]/25'
+                    : 'text-[#6e6e73] dark:text-slate-400 hover:text-[#121214] dark:hover:text-slate-100 hover:bg-[#f6f6f7] dark:hover:bg-slate-800/50'
                 }`}
               >
-                <div className="flex items-center gap-2.5">
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                <div className="flex items-center gap-3">
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-[#6e6e73] dark:text-slate-400'}`} />
                   <span>{item.label}</span>
                 </div>
                 {item.badge !== undefined && (
                   <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                      isActive ? 'bg-white/20 text-white' : 'bg-blue-500/20 text-blue-300'
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-
-          <div className="pt-4 px-3 pb-2 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
-            Finance & Wallet
-          </div>
-          {navItems.slice(6, 10).map(item => {
-            const Icon = item.icon;
-            const isActive = currentPage === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => handleSelect(item.id)}
-                className={`w-full flex items-center justify-between px-3 py-2 text-xs font-medium rounded-lg transition-colors ${
-                  isActive
-                    ? 'bg-blue-600 text-white font-semibold'
-                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
-                  <span>{item.label}</span>
-                </div>
-              </button>
-            );
-          })}
-
-          <div className="pt-4 px-3 pb-2 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
-            Account & System
-          </div>
-          {navItems.slice(10).map(item => {
-            const Icon = item.icon;
-            const isActive = currentPage === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => handleSelect(item.id)}
-                className={`w-full flex items-center justify-between px-3 py-2 text-xs font-medium rounded-lg transition-colors ${
-                  isActive
-                    ? 'bg-blue-600 text-white font-semibold'
-                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
-                  <span>{item.label}</span>
-                </div>
-                {item.badge !== undefined && (
-                  <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                      isActive ? 'bg-white/20 text-white' : 'bg-blue-500/20 text-blue-300'
+                    className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold ${
+                      isActive ? 'bg-white/20 text-white' : 'bg-[#f9572a]/10 text-[#f9572a]'
                     }`}
                   >
                     {item.badge}
@@ -193,13 +115,13 @@ export const Sidebar = ({
           {isAdmin && (
             <button
               onClick={() => handleSelect('admin')}
-              className={`w-full flex items-center justify-between px-3 py-2 mt-2 text-xs font-medium rounded-lg transition-colors ${
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 mt-2 text-xs font-medium rounded-xl transition-colors ${
                 currentPage === 'admin'
                   ? 'bg-amber-600 text-white font-semibold'
-                  : 'text-amber-400 hover:text-amber-200 hover:bg-amber-500/10'
+                  : 'text-amber-600 dark:text-amber-400 hover:opacity-80 hover:bg-amber-500/10'
               }`}
             >
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-3">
                 <ShieldAlert className="w-4 h-4" />
                 <span>Admin Console</span>
               </div>
@@ -207,14 +129,14 @@ export const Sidebar = ({
           )}
         </div>
 
-        {/* Footer info & Logout */}
-        <div className="p-3 border-t border-slate-800/80 bg-[#090d15]">
+        {/* Footer info & Logout - Aligned cleanly at the bottom */}
+        <div className="p-3 border-t border-[#e5e5e8] dark:border-slate-800/80 bg-[#f6f6f7] dark:bg-[#090d15] shrink-0">
           <button
             onClick={() => {
               logout();
               onNavigate('home');
             }}
-            className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-red-400/90 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-colors"
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 rounded-xl transition-colors"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign Out</span>
