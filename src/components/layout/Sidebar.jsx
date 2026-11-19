@@ -1,18 +1,20 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useTrading } from '../../context/TradingContext';
-import { 
-  LayoutDashboard, 
-  LineChart, 
-  Layers, 
-  HelpCircle, 
+import {
+  LayoutDashboard,
+  LineChart,
+  Layers,
+  HelpCircle,
   LogOut,
   ShieldAlert,
   X,
   Star,
   User,
-  ShieldCheck
+  ShieldCheck,
 } from 'lucide-react';
+
+const ADMIN_ROLES = new Set(['admin', 'superadmin', 'administrator']);
 
 export const Sidebar = ({
   currentPage,
@@ -20,25 +22,47 @@ export const Sidebar = ({
   isOpenMobile,
   onCloseMobile,
 }) => {
-  const { logout, isAdmin } = useAuth();
-  const { openPositions } = useTrading();
+  const { logout, isAdmin, user } = useAuth();
+  const { openPositions = [] } = useTrading();
 
   const openPositionsCount = openPositions.length;
+  const normalizedRole = String(user?.role || '').toLowerCase().trim();
+  const canAccessAdmin = Boolean(isAdmin || ADMIN_ROLES.has(normalizedRole));
 
-  // Streamlined navigation items removing requested clutter and duplicates (keeping Settings/Profile unified and removing separate wallet, withdrawals, transactions, markets, portfolio, history, notifications)
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'watchlist', label: 'Watchlist', icon: Star },
     { id: 'trade', label: 'Trade Terminal', icon: LineChart },
-    { id: 'positions', label: 'Open Positions', icon: Layers, badge: openPositionsCount > 0 ? openPositionsCount : undefined },
-    { id: 'verification', label: 'KYC (M-Pesa 10 KSh)', icon: ShieldCheck },
+    {
+      id: 'positions',
+      label: 'Open Positions',
+      icon: Layers,
+      badge: openPositionsCount > 0 ? openPositionsCount : undefined,
+    },
+    { id: 'verification', label: 'Verification (KSh 21)', icon: ShieldCheck },
     { id: 'profile', label: 'Profile & Settings', icon: User },
     { id: 'support', label: 'Support & Tickets', icon: HelpCircle },
   ];
 
   const handleSelect = (id) => {
+    if (id === 'admin' && !canAccessAdmin) {
+      onNavigate('dashboard');
+      onCloseMobile();
+      return;
+    }
     onNavigate(id);
     onCloseMobile();
+  };
+
+  const handleLogout = async () => {
+    try {
+      if (logout) {
+        await logout();
+      }
+    } finally {
+      onCloseMobile();
+      onNavigate('home');
+    }
   };
 
   return (
@@ -53,13 +77,14 @@ export const Sidebar = ({
 
       {/* Sidebar Panel */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-64 bg-white dark:bg-[#0a0e17] border-r border-[#e5e5e8] dark:border-slate-800/80 flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:z-0 ${
+        className={`fixed top-0 bottom-0 left-0 z-50 w-64 bg-white dark:bg-[#141414] border-r border-[#e5e5e8] dark:border-slate-800/80 flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:z-0 ${
           isOpenMobile ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Brand bar */}
         <div className="h-16 px-5 border-b border-[#e5e5e8] dark:border-slate-800/80 flex items-center justify-between shrink-0">
           <button
+            type="button"
             onClick={() => handleSelect('home')}
             className="flex items-center gap-2.5 text-left focus:outline-none"
           >
@@ -67,12 +92,18 @@ export const Sidebar = ({
               <span className="font-bold text-sm">FX</span>
             </div>
             <div>
-              <span className="text-base font-bold tracking-tight text-[#121214] dark:text-white">FX KENYA</span>
-              <div className="text-[10px] text-[#6e6e73] dark:text-slate-500 leading-none">Multi-Market Platform</div>
+              <span className="text-base font-bold tracking-tight text-[#121214] dark:text-white">
+                FX KENYA
+              </span>
+              <div className="text-[10px] text-[#6e6e73] dark:text-slate-500 leading-none">
+                Multi-Market Platform
+              </div>
             </div>
           </button>
           <button
+            type="button"
             onClick={onCloseMobile}
+            aria-label="Close navigation menu"
             className="lg:hidden p-1.5 text-[#6e6e73] dark:text-slate-400 hover:text-[#121214] dark:hover:text-white rounded-lg"
           >
             <X className="w-4 h-4" />
@@ -81,12 +112,13 @@ export const Sidebar = ({
 
         {/* Scrollable Navigation Items */}
         <div className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
-          {navItems.map(item => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = currentPage === item.id;
             return (
               <button
                 key={item.id}
+                type="button"
                 onClick={() => handleSelect(item.id)}
                 className={`w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-medium rounded-xl transition-colors ${
                   isActive
@@ -95,13 +127,21 @@ export const Sidebar = ({
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-[#6e6e73] dark:text-slate-400'}`} />
+                  <Icon
+                    className={`w-4 h-4 ${
+                      isActive
+                        ? 'text-white'
+                        : 'text-[#6e6e73] dark:text-slate-400'
+                    }`}
+                  />
                   <span>{item.label}</span>
                 </div>
                 {item.badge !== undefined && (
                   <span
                     className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold ${
-                      isActive ? 'bg-white/20 text-white' : 'bg-[#f9572a]/10 text-[#f9572a]'
+                      isActive
+                        ? 'bg-white/20 text-white'
+                        : 'bg-[#f9572a]/10 text-[#f9572a]'
                     }`}
                   >
                     {item.badge}
@@ -111,9 +151,10 @@ export const Sidebar = ({
             );
           })}
 
-          {/* Admin console link if admin */}
-          {isAdmin && (
+          {/* Admin console link only visible to verified admins */}
+          {canAccessAdmin && (
             <button
+              type="button"
               onClick={() => handleSelect('admin')}
               className={`w-full flex items-center justify-between px-3.5 py-2.5 mt-2 text-xs font-medium rounded-xl transition-colors ${
                 currentPage === 'admin'
@@ -132,10 +173,8 @@ export const Sidebar = ({
         {/* Footer info & Logout - Aligned cleanly at the bottom */}
         <div className="p-3 border-t border-[#e5e5e8] dark:border-slate-800/80 bg-[#f6f6f7] dark:bg-[#090d15] shrink-0">
           <button
-            onClick={() => {
-              logout();
-              onNavigate('home');
-            }}
+            type="button"
+            onClick={handleLogout}
             className="w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 rounded-xl transition-colors"
           >
             <LogOut className="w-4 h-4" />

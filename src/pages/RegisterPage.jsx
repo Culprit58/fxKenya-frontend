@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { getStoredReferralCode } from '../hooks/useReferralTracker';
+import { PhoneVerificationCard } from '../components/auth/PhoneVerificationCard';
 import { 
   TrendingUp, 
   Lock, 
@@ -13,17 +15,19 @@ import {
   Eye,
   EyeOff,
   KeyRound,
-  ArrowLeft
+  ArrowLeft,
+  Users
 } from 'lucide-react';
 
 export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSuccess }) => {
   const { register, verifyOtp } = useAuth();
-  const [step, setStep] = useState('form'); // 'form' | 'otp'
+  const [step, setStep] = useState('form'); // 'form' | 'otp' | 'phone_verify'
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [referralCode, setReferralCode] = useState(() => getStoredReferralCode());
   const [country] = useState(defaultCountry);
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -37,6 +41,13 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
   const [infoMsg, setInfoMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    const saved = getStoredReferralCode();
+    if (saved && !referralCode) {
+      setReferralCode(saved);
+    }
+  }, [referralCode]);
 
   // Password strength validation
   const passwordChecks = {
@@ -86,6 +97,15 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
     setIsSubmitting(true);
     try {
       const formattedPhone = formatKenyanPhone(phone);
+      const trimmedRef = referralCode.trim();
+      if (trimmedRef) {
+        try {
+          localStorage.setItem('fxke_referrer_code', trimmedRef);
+        } catch {
+          // ignore storage errors
+        }
+      }
+
       const res = await register({
         fullName,
         email,
@@ -93,6 +113,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
         country,
         dateOfBirth,
         password,
+        referralCode: trimmedRef || undefined,
       });
 
       setIsSubmitting(false);
@@ -102,7 +123,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
           setInfoMsg(res.message || 'Enter the 6-digit verification code sent to your email.');
           setStep('otp');
         } else {
-          onSuccess();
+          setStep('phone_verify');
         }
       } else {
         setErrorMsg(res.message);
@@ -126,7 +147,9 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
       const res = await verifyOtp(pendingEmail, otpCode.trim());
       setIsSubmitting(false);
       if (res.success) {
-        onSuccess();
+        setErrorMsg('');
+        setInfoMsg('');
+        setStep('phone_verify');
       } else {
         setErrorMsg(res.message || 'Invalid verification code.');
       }
@@ -135,6 +158,28 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
       setErrorMsg('Verification failed. Please try again.');
     }
   };
+
+  if (step === 'phone_verify') {
+    return (
+      <div className="min-h-[85vh] flex flex-col items-center justify-center px-4 py-10 gap-3 transition-colors duration-200">
+        <PhoneVerificationCard
+          initialPhone={phone}
+          onVerifiedSuccess={() => {
+            setTimeout(() => {
+              onSuccess();
+            }, 1200);
+          }}
+        />
+        <button
+          type="button"
+          onClick={onSuccess}
+          className="text-xs font-medium text-[#6e6e73] dark:text-[#8e8e93] hover:text-[#f9572a] transition-colors"
+        >
+          Verify later & continue to Dashboard →
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-[85vh] flex items-center justify-center px-4 py-10 transition-colors duration-200">
@@ -199,7 +244,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                 className="w-full py-3 px-4 bg-[#f9572a] hover:bg-[#e0461b] disabled:opacity-50 text-white font-semibold text-xs rounded-xl shadow-lg shadow-[#f9572a]/25 transition-all flex items-center justify-center gap-2"
               >
                 <ShieldCheck className="w-4 h-4" />
-                <span>{isSubmitting ? 'Verifying OTP...' : 'Verify & Activate Account'}</span>
+                <span>{isSubmitting ? 'Verifying OTP...' : 'Continue to Phone Verification'}</span>
               </button>
 
               <button
@@ -270,6 +315,29 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
                     className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] shadow-sm transition-colors"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-semibold text-[#121214] dark:text-slate-300">
+                    Referral Code (Optional)
+                  </label>
+                  {referralCode && (
+                    <span className="text-[10px] font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                      Invite Applied
+                    </span>
+                  )}
+                </div>
+                <div className="relative">
+                  <Users className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-[#6e6e73] dark:text-[#8e8e93] pointer-events-none" />
+                  <input
+                    type="text"
+                    value={referralCode}
+                    onChange={(e) => setReferralCode(e.target.value)}
+                    placeholder="Enter referral code if invited"
+                    className="w-full pl-9 pr-3 py-2.5 text-xs font-mono bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] shadow-sm transition-colors"
                   />
                 </div>
               </div>
@@ -358,7 +426,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                 className="w-full py-3 px-4 bg-[#f9572a] hover:bg-[#e0461b] disabled:opacity-50 text-white font-semibold text-xs rounded-xl shadow-lg shadow-[#f9572a]/25 transition-all flex items-center justify-center gap-2 mt-3"
               >
                 <ShieldCheck className="w-4 h-4" />
-                <span>{isSubmitting ? 'Processing...' : 'Continue to Email Verification'}</span>
+                <span>{isSubmitting ? 'Processing...' : 'Continue to Verification'}</span>
               </button>
 
               <div className="pt-2 text-center text-xs text-[#6e6e73] dark:text-[#8e8e93] border-t border-[#e5e5e8] dark:border-[#242428]">

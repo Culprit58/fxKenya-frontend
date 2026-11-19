@@ -1,52 +1,37 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { PhoneVerificationCard } from '../components/auth/PhoneVerificationCard';
+import { ReferralShareCard } from '../components/referrals/ReferralShareCard';
 import { 
   CheckCircle2, 
   Clock, 
   Shield,
-  UserCheck,
-  Smartphone
+  UserCheck
 } from 'lucide-react';
 
 export const VerificationPage = () => {
   const { user, submitKYC } = useAuth();
+  const [localVerified, setLocalVerified] = useState(false);
 
-  // M-Pesa 10 KSh Verification States
-  const [mpesaPhone, setMpesaPhone] = useState(user?.phone || '254719484747');
-  const [isStkInitiated, setIsStkInitiated] = useState(false);
-  const [isVerifyingStk, setIsVerifyingStk] = useState(false);
-  const [stkFeedback, setStkFeedback] = useState(null);
+  const kycStatus = localVerified ? 'verified' : (user?.kycStatus || 'unverified');
+  const userName = user?.full_name || user?.fullName || 'FX Kenya Trader';
+  const referralCode =
+    user?.referral_code ||
+    user?.referralCode ||
+    (user?.id ? `FXKE-${user.id}` : 'FXKE-INVITE');
 
-  const kycStatus = user?.kycStatus || 'unverified';
-  const userName = user?.full_name || user?.fullName || 'Enock Cheruiyot';
+  const verifiedReferralsCount = Number(user?.verified_referrals_count || user?.verifiedReferralsCount || 0);
+  const referralEarningsKES = Number(user?.referral_earnings_kes || user?.referralEarningsKES || 0);
 
-  const handleInitiateMpesaKsh10 = (e) => {
-    e.preventDefault();
-    setIsStkInitiated(true);
-    setStkFeedback({
-      success: true,
-      message: `STK push of KSh 10 initiated successfully to ${mpesaPhone} (${userName}). Check your phone to enter your M-Pesa PIN.`
-    });
-  };
-
-  const handleConfirmMpesaSuccess = () => {
-    setIsVerifyingStk(true);
-    setStkFeedback(null);
-
-    setTimeout(async () => {
-      // Simulate successful M-Pesa number & name match verification
+  const handleVerificationCompleted = async (apiResponse) => {
+    setLocalVerified(true);
+    if (submitKYC) {
       await submitKYC({
-        idType: 'M-Pesa Verified 10 KSh',
-        idNumber: mpesaPhone,
-        fileFrontName: 'mpesa_verified_10ksh.receipt',
+        idType: 'M-Pesa Verified KSh 21',
+        idNumber: apiResponse?.phone || user?.phone || '',
+        fileFrontName: apiResponse?.mpesa_receipt || 'mpesa_verified_21ksh.receipt',
       });
-
-      setIsVerifyingStk(false);
-      setStkFeedback({
-        success: true,
-        message: 'M-Pesa deposit of KSh 10 confirmed successfully! Phone number and account names matched. KYC verification upgraded to Verified.'
-      });
-    }, 1500);
+    }
   };
 
   return (
@@ -58,12 +43,12 @@ export const VerificationPage = () => {
           M-Pesa Account Verification
         </h1>
         <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-slate-400">
-          Verify your phone number and account names instantly with a refundable KSh 10 M-Pesa deposit.
+          Complete your KSh 21 M-Pesa verification to unlock your joining bonus, full trading access, and KSh 5 per-referral rewards.
         </p>
       </div>
 
       {/* Current Status Card */}
-      <div className="p-5 bg-white dark:bg-[#0b0f19] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+      <div className="p-5 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
         <div className="flex items-center gap-3">
           <div
             className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
@@ -92,13 +77,13 @@ export const VerificationPage = () => {
                 </span>
               </h3>
               <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400">
-                (Tier {user?.kycTier || 1} Standard)
+                (Tier {kycStatus === 'verified' ? 2 : (user?.kycTier || 1)} Standard)
               </span>
             </div>
             <p className="text-xs text-[#6e6e73] dark:text-slate-400 mt-0.5">
               {kycStatus === 'verified'
-                ? 'Your account is verified via M-Pesa. Full deposits and unlimited real trading enabled.'
-                : 'Deposit KSh 10 via M-Pesa STK push to verify your phone number and account names instantly.'}
+                ? `${userName} — Your phone is verified via M-Pesa. Joining bonus and real trading are active.`
+                : 'Pay KSh 21 via M-Pesa STK push to verify your phone number and activate your joining bonus.'}
             </p>
           </div>
         </div>
@@ -111,89 +96,35 @@ export const VerificationPage = () => {
         )}
       </div>
 
-      {/* M-Pesa 10 KSh Fast Verification Widget */}
-      {kycStatus !== 'verified' && (
-        <div className="p-6 bg-white dark:bg-[#0b0f19] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-4 shadow-sm">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
-              <Smartphone className="w-5 h-5" />
-              <h3 className="text-base font-bold text-[#121214] dark:text-white">Instant M-Pesa Name & Number Verification (KSh 10)</h3>
-            </div>
-            <p className="text-xs text-[#6e6e73] dark:text-slate-400">
-              Verify your identity instantly by depositing KSh 10. Our system automatically matches your Safaricom M-Pesa registered names with your account profile.
-            </p>
-          </div>
+      {/* Main Action Grid: Verification Form (if unverified) + Referral Share Card */}
+      <div className={`grid grid-cols-1 ${kycStatus !== 'verified' ? 'lg:grid-cols-2' : ''} gap-5 items-start`}>
+        {kycStatus !== 'verified' && (
+          <PhoneVerificationCard
+            initialPhone={user?.phone || ''}
+            onVerifiedSuccess={handleVerificationCompleted}
+          />
+        )}
 
-          {stkFeedback && (
-            <div className={`p-3.5 rounded-xl text-xs flex items-center gap-2 ${
-              stkFeedback.success 
-                ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300' 
-                : 'bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300'
-            }`}>
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>{stkFeedback.message}</span>
-            </div>
-          )}
-
-          {!isStkInitiated ? (
-            <form onSubmit={handleInitiateMpesaKsh10} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-[#121214] dark:text-slate-300 mb-1.5">
-                  M-Pesa Phone Number (Safaricom)
-                </label>
-                <input
-                  type="tel"
-                  required
-                  value={mpesaPhone}
-                  onChange={(e) => setMpesaPhone(e.target.value)}
-                  placeholder="254719484747"
-                  className="w-full px-3.5 py-2.5 text-xs font-mono bg-[#f6f6f7] dark:bg-[#090d15] border border-[#e5e5e8] dark:border-slate-700 rounded-xl text-[#121214] dark:text-white focus:outline-none focus:border-[#f9572a] shadow-sm"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-emerald-600/20 transition-colors flex items-center justify-center gap-2"
-              >
-                <Smartphone className="w-4 h-4" />
-                <span>Initiate KSh 10 M-Pesa STK Push</span>
-              </button>
-            </form>
-          ) : (
-            <div className="space-y-4 p-4 bg-[#f6f6f7] dark:bg-[#080c14] border border-[#e5e5e8] dark:border-slate-800 rounded-xl">
-              <div className="text-xs text-[#6e6e73] dark:text-slate-300 space-y-1">
-                <div>Account Name: <strong className="text-[#121214] dark:text-white font-mono">{userName}</strong></div>
-                <div>Phone Number: <strong className="text-[#121214] dark:text-white font-mono">{mpesaPhone}</strong></div>
-                <div>Amount: <strong className="text-emerald-600 dark:text-emerald-400 font-mono">KSh 10.00</strong></div>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleConfirmMpesaSuccess}
-                disabled={isVerifyingStk}
-                className="w-full py-3 px-4 bg-[#f9572a] hover:bg-[#e0461b] disabled:opacity-50 text-white font-bold text-xs rounded-xl shadow-lg shadow-[#f9572a]/25 transition-all flex items-center justify-center gap-2"
-              >
-                {isVerifyingStk && <Clock className="w-4 h-4 animate-spin" />}
-                <span>{isVerifyingStk ? 'Matching Names & Verifying STK...' : 'Confirm STK Push Payment Completed'}</span>
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+        <ReferralShareCard
+          referralCode={referralCode}
+          verifiedReferralsCount={verifiedReferralsCount}
+          earnedKES={referralEarningsKES}
+        />
+      </div>
 
       {/* Compliance Information Tiers */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="p-5 bg-white dark:bg-[#0b0f19] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-2 shadow-sm">
+        <div className="p-5 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-2 shadow-sm">
           <div className="text-xs font-bold text-[#121214] dark:text-slate-300">Tier 1: Basic Demo & Limited Access</div>
           <p className="text-xs text-[#6e6e73] dark:text-slate-400 leading-relaxed">
-            Automatic upon registration. Includes full unlimited demo trading with KSh 1,000,000 virtual balance and live charting.
+            Automatic upon registration. Includes unlimited demo trading with KSh 1,000,000 virtual balance and live market charts.
           </p>
         </div>
 
-        <div className="p-5 bg-white dark:bg-[#0b0f19] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-2 shadow-sm">
-          <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400">Tier 2: Full Verified Real Trading</div>
+        <div className="p-5 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-2 shadow-sm">
+          <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400">Tier 2: Verified Real Trading & Joining Bonus</div>
           <p className="text-xs text-[#6e6e73] dark:text-slate-400 leading-relaxed">
-            Requires KSh 10 M-Pesa phone verification. Allows up to KSh 300,000 daily M-Pesa deposits and instant B2C withdrawals.
+            Unlocked upon KSh 21 M-Pesa phone verification. Activates your new-user trading bonus, M-Pesa deposits/withdrawals, and KSh 5 referral commissions.
           </p>
         </div>
       </div>

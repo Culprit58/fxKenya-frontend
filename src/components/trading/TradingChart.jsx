@@ -55,13 +55,14 @@ export const TradingChart = () => {
     ctx.fillStyle = isDark ? '#141416' : '#ffffff';
     ctx.fillRect(0, 0, width, height);
 
-    // Padding
-    const padding = { top: 35, right: 75, bottom: 30, left: 10 };
+    // Padding (reduced right padding on mobile viewports for clarity)
+    const isMobile = width < 640;
+    const padding = { top: 35, right: isMobile ? 55 : 75, bottom: 30, left: 10 };
     const chartW = width - padding.left - padding.right;
     const chartH = height - padding.top - padding.bottom;
 
     // Determine min/max price for auto-scale
-    const visibleCount = Math.min(candles.length, 90);
+    const visibleCount = Math.min(candles.length, isMobile ? 50 : 90);
     const visibleCandles = candles.slice(-visibleCount);
     const visibleSMA = sma20.slice(-visibleCount);
 
@@ -104,11 +105,11 @@ export const TradingChart = () => {
       ctx.fillStyle = isDark ? '#8e8e93' : '#6e6e73';
       ctx.font = '10px JetBrains Mono, monospace';
       ctx.textAlign = 'left';
-      ctx.fillText(formatQuotePrice(priceAtY, selectedMarket.digits), width - padding.right + 8, y + 3);
+      ctx.fillText(formatQuotePrice(priceAtY, selectedMarket.digits), width - padding.right + 6, y + 3);
     }
 
     // 2. Draw Candlesticks or Line
-    const candleWidth = Math.max(3, (chartW / visibleCandles.length) * 0.65);
+    const candleWidth = Math.max(2, (chartW / visibleCandles.length) * 0.65);
 
     if (chartType === 'candles') {
       visibleCandles.forEach((c, i) => {
@@ -204,9 +205,9 @@ export const TradingChart = () => {
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 10px JetBrains Mono, monospace';
     ctx.textAlign = 'left';
-    ctx.fillText(formatQuotePrice(currentPrice, selectedMarket.digits), width - padding.right + 6, yCurrent + 4);
+    ctx.fillText(formatQuotePrice(currentPrice, selectedMarket.digits), width - padding.right + 5, yCurrent + 4);
 
-    // 5. Crosshair on mouse hover
+    // 5. Crosshair on mouse hover / touch interaction
     if (mousePos && mousePos.x >= padding.left && mousePos.x <= width - padding.right) {
       ctx.setLineDash([2, 2]);
       ctx.strokeStyle = isDark ? '#8e8e93' : '#6e6e73';
@@ -231,7 +232,7 @@ export const TradingChart = () => {
       ctx.fillRect(width - padding.right + 2, mousePos.y - 9, padding.right - 4, 18);
       ctx.fillStyle = isDark ? '#ffffff' : '#121214';
       ctx.font = '10px JetBrains Mono, monospace';
-      ctx.fillText(formatQuotePrice(hoveredPrice, selectedMarket.digits), width - padding.right + 6, mousePos.y + 4);
+      ctx.fillText(formatQuotePrice(hoveredPrice, selectedMarket.digits), width - padding.right + 5, mousePos.y + 4);
 
       // Find closest candle
       const step = chartW / (visibleCandles.length - 1);
@@ -248,14 +249,14 @@ export const TradingChart = () => {
   return (
     <div className="flex flex-col h-full bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl overflow-hidden shadow-sm transition-colors duration-200">
       
-      {/* Top chart control bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[#e5e5e8] dark:border-[#242428] bg-[#f6f6f7] dark:bg-[#0b0b0c] text-xs">
+      {/* Top chart control bar - Responsive wrap for mobile viewports */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 sm:px-4 py-2.5 border-b border-[#e5e5e8] dark:border-[#242428] bg-[#f6f6f7] dark:bg-[#0b0b0c] text-xs">
         
         {/* Market title & price metrics */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2.5">
           <div className="flex items-baseline gap-2">
             <span className="font-bold text-[#121214] dark:text-white text-sm">{selectedMarket.symbol}</span>
-            <span className="text-[11px] text-[#6e6e73] dark:text-[#8e8e93] hidden sm:inline">{selectedMarket.name}</span>
+            <span className="text-[11px] text-[#6e6e73] dark:text-[#8e8e93] truncate max-w-[120px] sm:max-w-none">{selectedMarket.name}</span>
           </div>
 
           <div className="flex items-center gap-2 font-mono text-xs">
@@ -269,21 +270,21 @@ export const TradingChart = () => {
             >
               {selectedMarket.change24h >= 0 ? '+' : ''}{selectedMarket.change24h.toFixed(2)}%
             </span>
-            <span className="text-[#6e6e73] dark:text-[#8e8e93] hidden md:inline">
+            <span className="text-[#6e6e73] dark:text-[#8e8e93] hidden lg:inline">
               (≈ KSh {(selectedMarket.currentBid * (selectedMarket.quoteCurrency === 'POINTS' ? 1 : USD_TO_KES_RATE)).toLocaleString(undefined, { maximumFractionDigits: 1 })})
             </span>
           </div>
         </div>
 
-        {/* Timeframe & Chart toggles */}
-        <div className="flex items-center gap-2">
+        {/* Timeframe & Chart toggles - Scrollable on small mobile screens */}
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
           {/* Timeframes */}
-          <div className="flex items-center bg-white dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl p-0.5 shadow-sm">
+          <div className="flex items-center bg-white dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl p-0.5 shadow-sm shrink-0">
             {timeframes.map(tf => (
               <button
                 key={tf}
                 onClick={() => setTimeframe(tf)}
-                className={`px-2.5 py-1 text-[11px] font-mono rounded-lg font-semibold transition-colors ${
+                className={`px-2 py-1 text-[11px] font-mono rounded-lg font-semibold transition-colors ${
                   timeframe === tf
                     ? 'bg-[#f9572a] text-white shadow-sm'
                     : 'text-[#6e6e73] dark:text-[#8e8e93] hover:text-[#121214] dark:hover:text-white'
@@ -295,7 +296,7 @@ export const TradingChart = () => {
           </div>
 
           {/* Chart Mode */}
-          <div className="flex items-center bg-white dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl p-0.5 shadow-sm">
+          <div className="flex items-center bg-white dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl p-0.5 shadow-sm shrink-0">
             <button
               onClick={() => setChartType('candles')}
               title="Candlestick chart"
@@ -319,7 +320,7 @@ export const TradingChart = () => {
           {/* Indicator toggles */}
           <button
             onClick={() => setShowSMA(!showSMA)}
-            className={`px-2.5 py-1.5 text-[11px] font-mono rounded-xl border transition-colors flex items-center gap-1 shadow-sm ${
+            className={`px-2.5 py-1.5 text-[11px] font-mono rounded-xl border transition-colors flex items-center gap-1 shadow-sm shrink-0 ${
               showSMA
                 ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30 font-semibold'
                 : 'text-[#6e6e73] dark:text-[#8e8e93] border-[#e5e5e8] dark:border-[#242428] hover:text-[#121214] dark:hover:text-white'
@@ -333,7 +334,7 @@ export const TradingChart = () => {
 
       {/* OHLC Bar */}
       {activeCandle && (
-        <div className="px-4 py-1.5 bg-[#f6f6f7] dark:bg-[#0b0b0c] border-b border-[#e5e5e8] dark:border-[#242428] text-[11px] font-mono flex items-center gap-4 text-[#6e6e73] dark:text-[#8e8e93] overflow-x-auto whitespace-nowrap">
+        <div className="px-3 sm:px-4 py-1.5 bg-[#f6f6f7] dark:bg-[#0b0b0c] border-b border-[#e5e5e8] dark:border-[#242428] text-[11px] font-mono flex items-center gap-3 sm:gap-4 text-[#6e6e73] dark:text-[#8e8e93] overflow-x-auto scrollbar-none whitespace-nowrap">
           <div>
             <span className="text-slate-400">O: </span>
             <span className="text-[#121214] dark:text-slate-200">{formatQuotePrice(activeCandle.open, selectedMarket.digits)}</span>
@@ -350,7 +351,7 @@ export const TradingChart = () => {
             <span className="text-slate-400">C: </span>
             <span className="text-[#121214] dark:text-slate-200">{formatQuotePrice(activeCandle.close, selectedMarket.digits)}</span>
           </div>
-          <div className="hidden sm:inline">
+          <div>
             <span className="text-slate-400">Spread: </span>
             <span className="text-amber-600 dark:text-amber-400 font-semibold">{selectedMarket.spread}</span>
           </div>
@@ -361,10 +362,10 @@ export const TradingChart = () => {
         </div>
       )}
 
-      {/* Canvas chart area */}
+      {/* Canvas chart area with touch support for mobile view */}
       <div
         ref={containerRef}
-        className="flex-1 w-full relative min-h-[360px] cursor-crosshair select-none bg-white dark:bg-[#141416]"
+        className="flex-1 w-full relative min-h-[300px] sm:min-h-[360px] cursor-crosshair select-none bg-white dark:bg-[#141416]"
         onMouseMove={(e) => {
           if (!containerRef.current) return;
           const rect = containerRef.current.getBoundingClientRect();
@@ -373,7 +374,19 @@ export const TradingChart = () => {
             y: e.clientY - rect.top,
           });
         }}
+        onTouchMove={(e) => {
+          if (!containerRef.current || !e.touches[0]) return;
+          const rect = containerRef.current.getBoundingClientRect();
+          setMousePos({
+            x: e.touches[0].clientX - rect.left,
+            y: e.touches[0].clientY - rect.top,
+          });
+        }}
         onMouseLeave={() => {
+          setMousePos(null);
+          setHoveredCandle(null);
+        }}
+        onTouchEnd={() => {
           setMousePos(null);
           setHoveredCandle(null);
         }}

@@ -49,7 +49,7 @@ export const LegalPage = () => {
                 className={`w-full flex items-center gap-2.5 p-3 text-xs font-semibold rounded-xl text-left transition-colors ${
                   isActive
                     ? 'bg-blue-600 text-white shadow-md'
-                    : 'bg-[#0b0f19] text-slate-400 hover:text-white border border-slate-800'
+                    : 'bg-[#141416] text-slate-400 hover:text-white border border-slate-800'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -60,7 +60,7 @@ export const LegalPage = () => {
         </div>
 
         {/* Document Content Viewport (8 cols) */}
-        <div className="md:col-span-8 p-6 bg-[#0b0f19] border border-slate-800 rounded-2xl text-xs text-slate-300 space-y-4 leading-relaxed">
+        <div className="md:col-span-8 p-6 bg-[#141416] border border-slate-800 rounded-2xl text-xs text-slate-300 space-y-4 leading-relaxed">
           
           {activeDoc === 'terms' && (
             <div className="space-y-4">

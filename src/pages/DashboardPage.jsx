@@ -3,24 +3,25 @@ import { useTrading } from '../context/TradingContext';
 import { useAuth } from '../context/AuthContext';
 import { formatKES } from '../data/markets';
 import { Watchlist } from '../components/dashboard/Watchlist';
-import { 
-  Wallet, 
-  TrendingUp, 
-  ArrowDownLeft, 
-  ArrowUpRight, 
-  Layers, 
-  ChevronRight, 
-  PlusCircle, 
+import {
+  TrendingUp,
+  PlusCircle,
   RotateCcw,
-  PieChart,
-  History,
-  RefreshCw
+  RefreshCw,
+  Gift,
+  ShieldCheck,
+  Copy,
+  Check,
+  Share2,
 } from 'lucide-react';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:5000/api/v1';
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_API_BASE_URL ||
+  'http://127.0.0.1:5000/api/v1';
 
 export const DashboardPage = ({ onNavigate }) => {
-  const { currentBalance, accountMode, resetDemoBalance, openPositions, tradeHistory, refreshWallet } = useTrading();
+  const { currentBalance, accountMode, resetDemoBalance, refreshWallet } = useTrading();
   const { user, token } = useAuth();
 
   const [liveData, setLiveData] = useState({
@@ -31,12 +32,21 @@ export const DashboardPage = ({ onNavigate }) => {
     marginLevelPercent: null,
     totalDeposited: null,
     totalWithdrawn: null,
-    openTrades: null,
-    closedTrades: null,
+    referralBalanceKES: null,
+    bonusBalanceKES: null,
+    verifiedReferralsCount: null,
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [copiedRef, setCopiedRef] = useState(false);
 
   const isDemo = accountMode === 'demo';
+  const isPhoneVerified = Boolean(user?.phone_verified || user?.phoneVerified);
+  const referralCode = user?.referral_code || user?.referralCode || '';
+
+  const referralShareUrl = useMemo(() => {
+    if (!referralCode || typeof window === 'undefined') return '';
+    return `${window.location.origin}/register?ref=${encodeURIComponent(referralCode)}`;
+  }, [referralCode]);
 
   // Greeting based on time of day (18:00+ evening, else morning)
   const greeting = useMemo(() => {
@@ -44,9 +54,14 @@ export const DashboardPage = ({ onNavigate }) => {
     return hour >= 18 ? 'Good evening' : 'Good morning';
   }, []);
 
-  // Fetch real wallet, deposit/withdrawal totals, and trade records directly from Flask API
+  // Fetch real wallet, deposit/withdrawal totals, and referral metrics directly from Flask API
   const fetchRealDashboardData = useCallback(async () => {
-    const authToken = token || localStorage.getItem('fx_kenya_token') || localStorage.getItem('token');
+    const authToken =
+      token ||
+      localStorage.getItem('fxke_token') ||
+      sessionStorage.getItem('fxke_token') ||
+      localStorage.getItem('fx_kenya_token') ||
+      localStorage.getItem('token');
     if (!authToken) return;
 
     setIsLoading(true);
@@ -56,13 +71,14 @@ export const DashboardPage = ({ onNavigate }) => {
     };
 
     try {
-      const [walletRes, depositsRes, withdrawalsRes, tradesRes, positionsRes] = await Promise.allSettled([
-        fetch(`${API_BASE_URL}/wallet?mode=${accountMode}`, { headers }),
-        fetch(`${API_BASE_URL}/deposits/history`, { headers }),
-        fetch(`${API_BASE_URL}/withdrawals/history`, { headers }),
-        fetch(`${API_BASE_URL}/trading/history?mode=${accountMode}`, { headers }),
-        fetch(`${API_BASE_URL}/trading/positions?mode=${accountMode}`, { headers }),
-      ]);
+      const [walletRes, depositsRes, withdrawalsRes, tradesRes, referralRes] =
+        await Promise.allSettled([
+          fetch(`${API_BASE_URL}/wallet?mode=${accountMode}`, { headers }),
+          fetch(`${API_BASE_URL}/deposits/history`, { headers }),
+          fetch(`${API_BASE_URL}/withdrawals/history`, { headers }),
+          fetch(`${API_BASE_URL}/trading/history?mode=${accountMode}`, { headers }),
+          fetch(`${API_BASE_URL}/referrals/summary`, { headers }),
+        ]);
 
       const updates = {};
 
@@ -77,12 +93,17 @@ export const DashboardPage = ({ onNavigate }) => {
           updates.equity = Number(wallet.equity ?? bal + unrealized);
           updates.todayPnL = Number(wallet.todayPnL ?? wallet.today_pnl ?? 0);
           updates.marginUsed = Number(wallet.marginUsed ?? wallet.margin_used ?? 0);
-          updates.marginLevelPercent = wallet.marginLevelPercent ?? wallet.margin_level ?? 100;
+          updates.marginLevelPercent =
+            wallet.marginLevelPercent ?? wallet.margin_level ?? 100;
           if (wallet.totalDeposited !== undefined || wallet.total_deposited !== undefined) {
-            updates.totalDeposited = Number(wallet.totalDeposited ?? wallet.total_deposited ?? 0);
+            updates.totalDeposited = Number(
+              wallet.totalDeposited ?? wallet.total_deposited ?? 0
+            );
           }
           if (wallet.totalWithdrawn !== undefined || wallet.total_withdrawn !== undefined) {
-            updates.totalWithdrawn = Number(wallet.totalWithdrawn ?? wallet.total_withdrawn ?? 0);
+            updates.totalWithdrawn = Number(
+              wallet.totalWithdrawn ?? wallet.total_withdrawn ?? 0
+            );
           }
         }
       }
@@ -100,20 +121,22 @@ export const DashboardPage = ({ onNavigate }) => {
       // 3. Real Completed Withdrawals Sum
       if (!isDemo && withdrawalsRes.status === 'fulfilled' && withdrawalsRes.value.ok) {
         const wdData = await withdrawalsRes.value.json();
-        const list = wdData.withdrawals || wdData.data || (Array.isArray(wdData) ? wdData : []);
+        const list =
+          wdData.withdrawals || wdData.data || (Array.isArray(wdData) ? wdData : []);
         const completedSum = list
-          .filter((w) => ['completed', 'paid', 'approved'].includes(String(w.status).toLowerCase()))
+          .filter((w) =>
+            ['completed', 'paid', 'approved'].includes(String(w.status).toLowerCase())
+          )
           .reduce((sum, w) => sum + Number(w.amount || 0), 0);
         updates.totalWithdrawn = completedSum;
       }
 
-      // 4. Real Closed Trade History
+      // 4. Intraday Closed Trade P/L Fallback
       if (tradesRes.status === 'fulfilled' && tradesRes.value.ok) {
         const tData = await tradesRes.value.json();
-        const list = tData.trades || tData.history || tData.data || (Array.isArray(tData) ? tData : []);
-        updates.closedTrades = list;
+        const list =
+          tData.trades || tData.history || tData.data || (Array.isArray(tData) ? tData : []);
 
-        // Calculate intraday settled P/L if not returned directly by wallet endpoint
         if (updates.todayPnL === undefined || updates.todayPnL === 0) {
           const startOfDay = new Date();
           startOfDay.setHours(0, 0, 0, 0);
@@ -121,19 +144,32 @@ export const DashboardPage = ({ onNavigate }) => {
             .filter((t) => {
               const ts = t.closeTime || t.closed_at;
               if (!ts) return false;
-              const dateObj = typeof ts === 'number' && ts < 1e12 ? new Date(ts * 1000) : new Date(ts);
+              const dateObj =
+                typeof ts === 'number' && ts < 1e12 ? new Date(ts * 1000) : new Date(ts);
               return dateObj >= startOfDay;
             })
-            .reduce((sum, t) => sum + Number(t.realizedPnL_KES ?? t.realized_pnl ?? 0), 0);
+            .reduce(
+              (sum, t) => sum + Number(t.realizedPnL_KES ?? t.realized_pnl ?? 0),
+              0
+            );
           updates.todayPnL = todaySum;
         }
       }
 
-      // 5. Real Open Positions
-      if (positionsRes.status === 'fulfilled' && positionsRes.value.ok) {
-        const pData = await positionsRes.value.json();
-        const list = pData.positions || pData.data || (Array.isArray(pData) ? pData : []);
-        updates.openTrades = list;
+      // 5. Referral & Bonus Summary (if endpoint exists)
+      if (referralRes.status === 'fulfilled' && referralRes.value.ok) {
+        const rData = await referralRes.value.json();
+        if (rData?.success !== false) {
+          updates.referralBalanceKES = Number(
+            rData.referral_balance_kes ?? rData.referralBalanceKES ?? 0
+          );
+          updates.bonusBalanceKES = Number(
+            rData.bonus_balance_kes ?? rData.bonusBalanceKES ?? 0
+          );
+          updates.verifiedReferralsCount = Number(
+            rData.verified_referrals_count ?? rData.verifiedReferralsCount ?? 0
+          );
+        }
       }
 
       setLiveData((prev) => ({ ...prev, ...updates }));
@@ -151,19 +187,27 @@ export const DashboardPage = ({ onNavigate }) => {
     fetchRealDashboardData();
   }, [accountMode, fetchRealDashboardData]);
 
-  // Merge live API metrics with context fallback
+  // Merge live API metrics with context and user fallback
   const metrics = useMemo(() => {
-    const availableBalance = liveData.availableBalance ?? currentBalance.availableBalance ?? 0;
+    const availableBalance =
+      liveData.availableBalance ?? currentBalance.availableBalance ?? 0;
     const equity = liveData.equity ?? currentBalance.equity ?? availableBalance;
     const todayPnL = liveData.todayPnL ?? currentBalance.todayPnL ?? 0;
     const marginUsed = liveData.marginUsed ?? currentBalance.marginUsed ?? 0;
-    const marginLevelPercent = liveData.marginLevelPercent ?? currentBalance.marginLevelPercent ?? 100;
+    const marginLevelPercent =
+      liveData.marginLevelPercent ?? currentBalance.marginLevelPercent ?? 100;
     const totalDeposited = isDemo
-      ? (currentBalance.totalDeposited ?? 1000000)
-      : (liveData.totalDeposited ?? currentBalance.totalDeposited ?? 0);
+      ? currentBalance.totalDeposited ?? 1000000
+      : liveData.totalDeposited ?? currentBalance.totalDeposited ?? 0;
     const totalWithdrawn = isDemo
-      ? (currentBalance.totalWithdrawn ?? 0)
-      : (liveData.totalWithdrawn ?? currentBalance.totalWithdrawn ?? 0);
+      ? currentBalance.totalWithdrawn ?? 0
+      : liveData.totalWithdrawn ?? currentBalance.totalWithdrawn ?? 0;
+    const referralBalanceKES =
+      liveData.referralBalanceKES ?? Number(user?.referral_balance_kes ?? 0);
+    const bonusBalanceKES =
+      liveData.bonusBalanceKES ?? Number(user?.bonus_balance_kes ?? 0);
+    const verifiedReferralsCount =
+      liveData.verifiedReferralsCount ?? Number(user?.verified_referrals_count ?? 0);
 
     return {
       availableBalance,
@@ -173,48 +217,67 @@ export const DashboardPage = ({ onNavigate }) => {
       marginLevelPercent,
       totalDeposited,
       totalWithdrawn,
+      referralBalanceKES,
+      bonusBalanceKES,
+      verifiedReferralsCount,
     };
-  }, [liveData, currentBalance, isDemo]);
+  }, [liveData, currentBalance, isDemo, user]);
 
   const handleManualRefresh = () => {
     if (refreshWallet) refreshWallet();
     fetchRealDashboardData();
   };
 
+  const handleCopyReferral = async () => {
+    const textToCopy = referralShareUrl || referralCode;
+    if (!textToCopy || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(textToCopy);
+      setCopiedRef(true);
+      setTimeout(() => setCopiedRef(false), 2000);
+    } catch {
+      // Clipboard permission fallback ignored
+    }
+  };
+
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6 transition-colors duration-200">
-      
+    <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-6 transition-colors duration-200">
       {/* Top Welcome & Account Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl shadow-sm">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-[#121214] dark:text-white">
-              {greeting}, {user?.full_name || user?.fullName || 'Trader'}
-            </h1>
-            <span
-              className={`text-[10px] font-mono uppercase font-bold px-2.5 py-0.5 rounded-full border ${
-                isDemo
-                  ? 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/30'
-                  : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
-              }`}
-            >
-              {isDemo ? 'Demo Mode' : 'Real Live Account'}
-            </span>
+      <div className="flex flex-col gap-3.5 p-4 sm:p-5 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="space-y-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg sm:text-2xl font-extrabold text-[#121214] dark:text-white truncate">
+                {greeting}, {user?.full_name || user?.fullName || 'Trader'}
+              </h1>
+              <span
+                className={`text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded-full border ${
+                  isDemo
+                    ? 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/30'
+                    : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
+                }`}
+              >
+                {isDemo ? 'Demo Mode' : 'Real Live Account'}
+              </span>
+            </div>
+            <p className="text-xs font-mono font-bold text-[#f9572a]">
+              Equity Balance: {formatKES(metrics.equity)}
+            </p>
           </div>
-          <p className="text-xs font-mono font-bold text-[#f9572a]">
-            Equity Balance: {formatKES(metrics.equity)}
-          </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        {/* Action Buttons Row - Fully wrapped and responsive on mobile */}
+        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#e5e5e8] dark:border-[#242428] sm:border-t-0 sm:pt-0">
           <button
             onClick={handleManualRefresh}
             disabled={isLoading}
             title="Sync Live Balances"
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#6e6e73] dark:text-slate-300 hover:text-[#121214] dark:hover:text-white bg-[#f0f0f2] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl transition-colors disabled:opacity-50 shadow-sm"
+            className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#6e6e73] dark:text-slate-300 hover:text-[#121214] dark:hover:text-white bg-[#f0f0f2] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl transition-colors disabled:opacity-50 shadow-sm flex-1 sm:flex-none"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-[#f9572a]' : ''}`} />
-            <span className="hidden md:inline">Sync</span>
+            <RefreshCw
+              className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-[#f9572a]' : ''}`}
+            />
+            <span>Sync</span>
           </button>
 
           {isDemo ? (
@@ -223,15 +286,15 @@ export const DashboardPage = ({ onNavigate }) => {
                 resetDemoBalance();
                 fetchRealDashboardData();
               }}
-              className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-600 dark:text-amber-300 hover:text-white bg-amber-500/10 hover:bg-amber-500 border border-amber-500/30 rounded-xl transition-colors shadow-sm"
+              className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-600 dark:text-amber-300 hover:text-white bg-amber-500/10 hover:bg-amber-500 border border-amber-500/30 rounded-xl transition-colors shadow-sm flex-1 sm:flex-none"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset KSh 1M</span>
+              <span>Reset 1M</span>
             </button>
           ) : (
             <button
               onClick={() => onNavigate('deposits')}
-              className="flex items-center gap-1.5 px-4 py-2 text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-colors shadow-sm shadow-emerald-600/20"
+              className="flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-colors shadow-sm shadow-emerald-600/20 flex-1 sm:flex-none"
             >
               <PlusCircle className="w-3.5 h-3.5" />
               <span>Deposit</span>
@@ -240,7 +303,7 @@ export const DashboardPage = ({ onNavigate }) => {
 
           <button
             onClick={() => onNavigate('trade')}
-            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#f9572a] hover:bg-[#e0461b] rounded-xl transition-colors shadow-sm shadow-[#f9572a]/25"
+            className="flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#f9572a] hover:bg-[#e0461b] rounded-xl transition-colors shadow-sm shadow-[#f9572a]/25 w-full sm:w-auto"
           >
             <TrendingUp className="w-3.5 h-3.5" />
             <span>Launch Terminal</span>
@@ -248,9 +311,125 @@ export const DashboardPage = ({ onNavigate }) => {
         </div>
       </div>
 
+      {/* Compact Account & Referral Summary Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
+          <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
+            Available Balance
+          </span>
+          <div className="text-base sm:text-lg font-mono font-bold text-[#121214] dark:text-white mt-0.5">
+            {formatKES(metrics.availableBalance)}
+          </div>
+        </div>
+
+        <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
+          <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
+            Today&apos;s P/L
+          </span>
+          <div
+            className={`text-base sm:text-lg font-mono font-bold mt-0.5 ${
+              metrics.todayPnL >= 0 ? 'text-emerald-500' : 'text-rose-500'
+            }`}
+          >
+            {metrics.todayPnL >= 0 ? '+' : ''}
+            {formatKES(metrics.todayPnL)}
+          </div>
+        </div>
+
+        <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
+          <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
+            Bonus Balance
+          </span>
+          <div className="text-base sm:text-lg font-mono font-bold text-amber-500 mt-0.5">
+            {formatKES(metrics.bonusBalanceKES)}
+          </div>
+        </div>
+
+        <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
+          <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
+            Referral Rewards ({metrics.verifiedReferralsCount} verified)
+          </span>
+          <div className="text-base sm:text-lg font-mono font-bold text-emerald-500 mt-0.5">
+            {formatKES(metrics.referralBalanceKES)}
+          </div>
+        </div>
+      </div>
+
+      {/* Verification Prompt & Referral Share Card */}
+      {user && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {!isPhoneVerified ? (
+            <div className="p-4 bg-white dark:bg-[#141416] border border-amber-500/30 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-sm font-bold text-amber-500">
+                  <ShieldCheck className="w-4 h-4 shrink-0" />
+                  <span>Complete KSh 21 Phone Verification</span>
+                </div>
+                <p className="text-xs text-[#6e6e73] dark:text-slate-400">
+                  Verify your M-Pesa number to unlock your joining bonus and activate referral tracking.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('verification')}
+                className="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white shrink-0 transition-colors"
+              >
+                Verify Now
+              </button>
+            </div>
+          ) : (
+            <div className="p-4 bg-white dark:bg-[#141416] border border-emerald-500/25 rounded-2xl flex items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-2 text-sm font-bold text-emerald-500">
+                  <ShieldCheck className="w-4 h-4 shrink-0" />
+                  <span>Phone Number Verified</span>
+                </div>
+                <p className="text-xs text-[#6e6e73] dark:text-slate-400">
+                  Your account is verified for live deposits, bonuses, and referral rewards.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {referralCode && (
+            <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1 min-w-0">
+                <div className="flex items-center gap-2 text-sm font-bold text-[#121214] dark:text-white">
+                  <Gift className="w-4 h-4 text-[#f9572a] shrink-0" />
+                  <span>Invite Friends & Earn KSh 5</span>
+                </div>
+                <p className="text-xs font-mono text-[#6e6e73] dark:text-slate-400 truncate">
+                  Code: <strong className="text-[#121214] dark:text-white">{referralCode}</strong>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopyReferral}
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#f0f0f2] dark:bg-[#1c1c1f] hover:bg-[#e5e5e8] dark:hover:bg-[#26262b] text-[#121214] dark:text-white border border-[#e5e5e8] dark:border-[#242428] flex items-center justify-center gap-1.5 shrink-0 transition-colors"
+              >
+                {copiedRef ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-500" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    {referralShareUrl ? (
+                      <Share2 className="w-3.5 h-3.5 text-[#f9572a]" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5 text-[#f9572a]" />
+                    )}
+                    <span>Copy Invite Link</span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Real-Time Market Watchlist */}
       <Watchlist onNavigate={onNavigate} />
-
     </div>
   );
 };

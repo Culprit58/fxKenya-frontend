@@ -49,7 +49,7 @@ export const ProfilePage = () => {
       )}
 
       {/* Profile Overview Card */}
-      <div className="p-6 bg-white dark:bg-[#0b0f19] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl flex flex-col sm:flex-row items-center gap-5 shadow-sm">
+      <div className="p-6 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl flex flex-col sm:flex-row items-center gap-5 shadow-sm">
         <img
           src={user?.avatarUrl || '/src/assets/images/user_avatar_trader_1794471986547.jpg'}
           alt={user?.fullName || 'Trader'}
@@ -70,7 +70,7 @@ export const ProfilePage = () => {
       </div>
 
       {/* Edit Details Form */}
-      <div className="p-6 bg-white dark:bg-[#0b0f19] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-4 shadow-sm">
+      <div className="p-6 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-4 shadow-sm">
         <h3 className="text-base font-bold text-[#121214] dark:text-white">Personal Information</h3>
         
         <form onSubmit={handleUpdate} className="space-y-4">
@@ -134,7 +134,7 @@ export const ProfilePage = () => {
       </div>
 
       {/* Two-Factor Authentication Security */}
-      <div className="p-6 bg-white dark:bg-[#0b0f19] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-4 shadow-sm">
+      <div className="p-6 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-4 shadow-sm">
         <div className="flex items-center justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-2">

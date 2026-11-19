@@ -1,94 +1,242 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useTrading } from '../context/TradingContext';
 import { useAuth } from '../context/AuthContext';
 import { formatKES } from '../data/markets';
-import { 
-  ShieldAlert, 
-  Users, 
-  Wallet, 
-  TrendingUp, 
-  Layers, 
-  CheckCircle2, 
-  XCircle, 
-  Search, 
-  Lock, 
-  Unlock, 
-  Receipt,
-  FileCheck
+import API from '../services/api';
+import {
+  ShieldAlert,
+  Search,
+  Lock,
+  Unlock,
+  RefreshCw,
+  CheckCircle2,
+  XCircle,
+  Gift
 } from 'lucide-react';
 
-export const AdminPage = () => {
-  const { currentBalance, openPositions, tradeHistory, transactions } = useTrading();
+const ADMIN_ROLES = new Set(['admin', 'superadmin', 'administrator']);
+
+export const AdminPage = ({ onNavigate }) => {
+  const { openPositions, transactions = [] } = useTrading();
   const { user, kycReview } = useAuth();
 
   const [searchUser, setSearchUser] = useState('');
   const [activeAdminTab, setActiveAdminTab] = useState('overview');
+  const [usersList, setUsersList] = useState([]);
+  const [withdrawalQueue, setWithdrawalQueue] = useState([]);
+  const [referralPayouts, setReferralPayouts] = useState([]);
+  const [stats, setStats] = useState({
+    totalUsers: 0,
+    verifiedUsers: 0,
+    totalDepositedKES: 0,
+    totalDisbursedKES: 0,
+    verificationRevenueKES: 0,
+    referralRewardsPaidKES: 0,
+  });
+  const [loading, setLoading] = useState(false);
+  const [actionMsg, setActionMsg] = useState(null);
 
-  // Simulated platform users list
-  const [usersList, setUsersList] = useState([
-    {
-      id: 'usr-ke-882190',
-      name: user?.fullName || 'Cheruiyot Kiprono',
-      email: user?.email || 'cheruiyote518@gmail.com',
-      phone: '+254 712 345 678',
-      kyc: user?.kycStatus || 'verified',
-      realBalance: 25000,
-      isSuspended: false,
-    },
-    {
-      id: 'usr-ke-190283',
-      name: 'Faith Mwangi',
-      email: 'faith.mwangi@gmail.com',
-      phone: '+254 722 998 112',
-      kyc: 'verified',
-      realBalance: 145000,
-      isSuspended: false,
-    },
-    {
-      id: 'usr-ke-548102',
-      name: 'Brian Omondi',
-      email: 'omondi.brian@yahoo.com',
-      phone: '+254 733 445 667',
-      kyc: 'pending',
-      realBalance: 0,
-      isSuspended: false,
-    },
-    {
-      id: 'usr-ke-992104',
-      name: 'Mercy Chebet',
-      email: 'mercy.chebet@outlook.com',
-      phone: '+254 718 554 321',
-      kyc: 'unverified',
-      realBalance: 0,
-      isSuspended: false,
-    },
-  ]);
+  const normalizedRole = String(user?.role || '').toLowerCase().trim();
+  const isAdmin = Boolean(user && ADMIN_ROLES.has(normalizedRole));
 
-  const toggleSuspend = (id) => {
-    setUsersList(prev => prev.map(u => u.id === id ? { ...u, isSuspended: !u.isSuspended } : u));
+  const redirectToDashboard = useCallback(() => {
+    if (typeof onNavigate === 'function') {
+      onNavigate('dashboard');
+    } else if (typeof window !== 'undefined') {
+      if (window.location.pathname !== '/dashboard') {
+        window.history.replaceState(null, '', '/dashboard');
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      }
+    }
+  }, [onNavigate]);
+
+  // Silently send non-admin visitors back to the dashboard
+  useEffect(() => {
+    if (!isAdmin) {
+      redirectToDashboard();
+    }
+  }, [isAdmin, redirectToDashboard]);
+
+  const fetchAdminData = useCallback(async () => {
+    if (!isAdmin) return;
+    setLoading(true);
+    setActionMsg(null);
+
+    try {
+      const [usersRes, txRes, refRes] = await Promise.allSettled([
+        API.get('/admin/users'),
+        API.get('/admin/transactions'),
+        API.get('/admin/referrals'),
+      ]);
+
+      let loadedUsers = [];
+      if (usersRes.status === 'fulfilled' && usersRes.value?.success) {
+        loadedUsers = usersRes.value.users || usersRes.value.data || [];
+      }
+      setUsersList(loadedUsers);
+
+      let loadedWithdrawals = [];
+      let totalDep = 0;
+      let totalWithdrawn = 0;
+      let verFees = 0;
+
+      if (txRes.status === 'fulfilled' && txRes.value?.success) {
+        const allTx = txRes.value.transactions || txRes.value.data || [];
+        loadedWithdrawals = allTx.filter((t) => t.type === 'withdrawal');
+        for (const t of allTx) {
+          const amt = Number(t.amount_kes ?? t.amount ?? 0);
+          const status = String(t.status || '').toLowerCase();
+          if (status === 'completed' || status === 'success') {
+            if (t.type === 'deposit') totalDep += amt;
+            if (t.type === 'withdrawal') totalWithdrawn += amt;
+            if (t.type === 'phone_verification') verFees += amt;
+          }
+        }
+      } else {
+        loadedWithdrawals = transactions.filter((t) => t.type === 'withdrawal');
+      }
+      setWithdrawalQueue(loadedWithdrawals);
+
+      let loadedReferrals = [];
+      let totalRefPaid = 0;
+      if (refRes.status === 'fulfilled' && refRes.value?.success) {
+        loadedReferrals = refRes.value.payouts || refRes.value.referrals || [];
+        for (const r of loadedReferrals) {
+          totalRefPaid += Number(r.referral_reward_kes ?? r.reward_amount_kes ?? 5);
+        }
+      }
+      setReferralPayouts(loadedReferrals);
+
+      const verifiedCount = loadedUsers.filter(
+        (u) => String(u.kyc_status || u.kycStatus || u.kyc || '').toLowerCase() === 'verified'
+      ).length;
+
+      setStats({
+        totalUsers: loadedUsers.length,
+        verifiedUsers: verifiedCount,
+        totalDepositedKES: totalDep,
+        totalDisbursedKES: totalWithdrawn,
+        verificationRevenueKES: verFees,
+        referralRewardsPaidKES: totalRefPaid,
+      });
+    } catch (err) {
+      setActionMsg({
+        type: 'error',
+        text: err?.message || 'Unable to load admin records from server.',
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, [isAdmin, transactions]);
+
+  useEffect(() => {
+    if (isAdmin) {
+      fetchAdminData();
+    }
+  }, [isAdmin, fetchAdminData]);
+
+  // Render nothing while redirecting non-admin users so no admin UI is ever exposed
+  if (!isAdmin) {
+    return null;
+  }
+
+  const toggleSuspend = async (targetUser) => {
+    const uid = targetUser.uid || targetUser.id;
+    const nextSuspended = !(targetUser.isSuspended ?? targetUser.is_suspended ?? false);
+
+    setUsersList((prev) =>
+      prev.map((u) =>
+        (u.uid || u.id) === uid
+          ? { ...u, isSuspended: nextSuspended, is_suspended: nextSuspended }
+          : u
+      )
+    );
+
+    try {
+      await API.post(`/admin/users/${uid}/status`, { suspended: nextSuspended });
+      setActionMsg({
+        type: 'success',
+        text: `Account ${nextSuspended ? 'suspended' : 'reactivated'} for ${targetUser.email || uid}.`,
+      });
+    } catch (err) {
+      setActionMsg({
+        type: 'error',
+        text: err?.message || 'Failed to update user account status.',
+      });
+      fetchAdminData();
+    }
   };
 
-  const approveKYC = (id) => {
-    setUsersList(prev => prev.map(u => u.id === id ? { ...u, kyc: 'verified' } : u));
-    kycReview(id, 'verified');
+  const handleKycDecision = async (targetUser, decision) => {
+    const uid = targetUser.uid || targetUser.id;
+    setUsersList((prev) =>
+      prev.map((u) =>
+        (u.uid || u.id) === uid ? { ...u, kyc_status: decision, kycStatus: decision, kyc: decision } : u
+      )
+    );
+
+    try {
+      if (kycReview) {
+        await kycReview(uid, decision);
+      } else {
+        await API.post(`/admin/kyc/${uid}`, { status: decision });
+      }
+      setActionMsg({
+        type: 'success',
+        text: `KYC marked as ${decision.toUpperCase()} for ${targetUser.email || uid}.`,
+      });
+    } catch (err) {
+      setActionMsg({
+        type: 'error',
+        text: err?.message || 'Failed to update KYC status.',
+      });
+      fetchAdminData();
+    }
   };
 
-  const rejectKYC = (id) => {
-    setUsersList(prev => prev.map(u => u.id === id ? { ...u, kyc: 'rejected' } : u));
-    kycReview(id, 'rejected');
+  const handleWithdrawalDecision = async (tx, decision) => {
+    const ref = tx.reference || tx.id;
+    try {
+      const res = await API.post(`/admin/withdrawals/${ref}/${decision}`, {});
+      if (res?.success) {
+        setWithdrawalQueue((prev) =>
+          prev.map((item) =>
+            (item.reference || item.id) === ref
+              ? { ...item, status: decision === 'approve' ? 'completed' : 'rejected' }
+              : item
+          )
+        );
+        setActionMsg({
+          type: 'success',
+          text: `Withdrawal ${ref} ${decision === 'approve' ? 'approved' : 'rejected'}.`,
+        });
+      }
+    } catch (err) {
+      setActionMsg({
+        type: 'error',
+        text: err?.message || 'Failed to process withdrawal decision.',
+      });
+    }
   };
 
-  const filteredUsers = usersList.filter(u => {
+  const filteredUsers = usersList.filter((u) => {
     if (!searchUser.trim()) return true;
     const q = searchUser.toLowerCase();
-    return u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.phone.includes(q);
+    const name = String(u.full_name || u.fullName || u.name || '').toLowerCase();
+    const email = String(u.email || '').toLowerCase();
+    const phone = String(u.phone || '').toLowerCase();
+    return name.includes(q) || email.includes(q) || phone.includes(q);
   });
 
+  const netVerificationMarginKES = Math.max(
+    0,
+    stats.verificationRevenueKES - stats.referralRewardsPaidKES
+  );
+
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
-      
-      {/* Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6 text-slate-100">
+      {/* Title & Controls */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <ShieldAlert className="w-6 h-6 text-amber-400" />
@@ -97,89 +245,117 @@ export const AdminPage = () => {
             </h1>
           </div>
           <p className="text-xs sm:text-sm text-slate-400">
-            System administration, user compliance verification, and financial ledger review.
+            Live account compliance, M-Pesa/PayHero settlements, referral rewards, and open positions.
           </p>
         </div>
 
-        {/* Tab switch */}
-        <div className="flex items-center p-1 bg-[#0b0f19] border border-slate-800 rounded-xl">
-          {[
-            { id: 'overview', label: 'Overview' },
-            { id: 'users', label: 'User Compliance' },
-            { id: 'withdrawals', label: 'Withdrawal Approvals' },
-            { id: 'trades', label: 'Open Trades Monitor' },
-          ].map(t => (
-            <button
-              key={t.id}
-              onClick={() => setActiveAdminTab(t.id)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-                activeAdminTab === t.id ? 'bg-amber-600 text-white' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center p-1 bg-[#141416] border border-slate-800 rounded-xl overflow-x-auto">
+            {[
+              { id: 'overview', label: 'Overview' },
+              { id: 'users', label: 'User Compliance' },
+              { id: 'withdrawals', label: 'Withdrawals' },
+              { id: 'referrals', label: 'KSh 21 & Referrals' },
+              { id: 'trades', label: 'Open Trades' },
+            ].map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setActiveAdminTab(t.id)}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition-colors ${
+                  activeAdminTab === t.id ? 'bg-amber-600 text-white' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={fetchAdminData}
+            disabled={loading}
+            className="px-3 py-2 bg-[#141416] hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition-colors"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <span>Refresh</span>
+          </button>
         </div>
       </div>
+
+      {actionMsg && (
+        <div
+          className={`p-3.5 rounded-xl text-xs flex items-center gap-2 border ${
+            actionMsg.type === 'success'
+              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+              : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+          }`}
+        >
+          {actionMsg.type === 'success' ? (
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+          ) : (
+            <XCircle className="w-4 h-4 shrink-0" />
+          )}
+          <span>{actionMsg.text}</span>
+        </div>
+      )}
 
       {/* OVERVIEW TAB */}
       {activeAdminTab === 'overview' && (
         <div className="space-y-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="p-5 bg-[#0b0f19] border border-slate-800 rounded-2xl space-y-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="p-5 bg-[#141416] border border-slate-800 rounded-2xl space-y-1">
               <span className="text-xs text-slate-400">Total Registered Users</span>
-              <div className="text-xl sm:text-2xl font-mono font-bold text-white">4,812</div>
-              <p className="text-[10px] text-emerald-400 font-mono">+128 this week</p>
+              <div className="text-xl sm:text-2xl font-mono font-bold text-white">
+                {stats.totalUsers.toLocaleString()}
+              </div>
+              <p className="text-[10px] text-slate-500 font-mono">Firestore users collection</p>
             </div>
 
-            <div className="p-5 bg-[#0b0f19] border border-slate-800 rounded-2xl space-y-1">
-              <span className="text-xs text-slate-400">Active Real Traders</span>
-              <div className="text-xl sm:text-2xl font-mono font-bold text-emerald-400">1,940</div>
-              <p className="text-[10px] text-slate-500 font-mono">KYC Level 2 Verified</p>
+            <div className="p-5 bg-[#141416] border border-slate-800 rounded-2xl space-y-1">
+              <span className="text-xs text-slate-400">Verified Accounts</span>
+              <div className="text-xl sm:text-2xl font-mono font-bold text-emerald-400">
+                {stats.verifiedUsers.toLocaleString()}
+              </div>
+              <p className="text-[10px] text-slate-500 font-mono">KSh 21 / KYC verified</p>
             </div>
 
-            <div className="p-5 bg-[#0b0f19] border border-slate-800 rounded-2xl space-y-1">
+            <div className="p-5 bg-[#141416] border border-slate-800 rounded-2xl space-y-1">
               <span className="text-xs text-slate-400">Total Deposited Volume</span>
               <div className="text-xl sm:text-2xl font-mono font-bold text-white">
-                {formatKES(184950000)}
+                {formatKES(stats.totalDepositedKES)}
               </div>
-              <p className="text-[10px] text-slate-500 font-mono">Via M-Pesa & Bank wires</p>
+              <p className="text-[10px] text-slate-500 font-mono">Completed real deposits</p>
             </div>
 
-            <div className="p-5 bg-[#0b0f19] border border-slate-800 rounded-2xl space-y-1">
+            <div className="p-5 bg-[#141416] border border-slate-800 rounded-2xl space-y-1">
               <span className="text-xs text-slate-400">Total Disbursed Payouts</span>
               <div className="text-xl sm:text-2xl font-mono font-bold text-blue-400">
-                {formatKES(124310000)}
+                {formatKES(stats.totalDisbursedKES)}
               </div>
-              <p className="text-[10px] text-slate-500 font-mono">Settled B2C transactions</p>
+              <p className="text-[10px] text-slate-500 font-mono">Settled withdrawals</p>
             </div>
           </div>
 
-          <div className="p-6 bg-[#0e1422] border border-slate-800 rounded-2xl space-y-3">
-            <h3 className="text-base font-bold text-white">System Status & Provider Connections</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-mono">
-              <div className="p-3 bg-[#080c14] border border-slate-800 rounded-xl space-y-1">
-                <div className="flex justify-between">
-                  <span className="text-slate-400">M-Pesa Daraja API:</span>
-                  <span className="text-emerald-400 font-bold">OPERATIONAL</span>
-                </div>
-                <div className="text-slate-500 text-[10px]">Callback latency: 280ms</div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="p-5 bg-[#141416] border border-slate-800 rounded-2xl space-y-1">
+              <span className="text-xs text-slate-400">Verification Fees Collected (KSh 21)</span>
+              <div className="text-xl font-mono font-bold text-white">
+                {formatKES(stats.verificationRevenueKES)}
               </div>
+            </div>
 
-              <div className="p-3 bg-[#080c14] border border-slate-800 rounded-xl space-y-1">
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Synthetic Tick Engine:</span>
-                  <span className="text-emerald-400 font-bold">ACTIVE (1000ms)</span>
-                </div>
-                <div className="text-slate-500 text-[10px]">Zero missed ticks</div>
+            <div className="p-5 bg-[#141416] border border-slate-800 rounded-2xl space-y-1">
+              <span className="text-xs text-slate-400">Referral Rewards Credited (KSh 5/ref)</span>
+              <div className="text-xl font-mono font-bold text-amber-400">
+                {formatKES(stats.referralRewardsPaidKES)}
               </div>
+            </div>
 
-              <div className="p-3 bg-[#080c14] border border-slate-800 rounded-xl space-y-1">
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Broker Execution Bridge:</span>
-                  <span className="text-emerald-400 font-bold">SYNCHRONIZED</span>
-                </div>
-                <div className="text-slate-500 text-[10px]">STP / ECN routing</div>
+            <div className="p-5 bg-[#141416] border border-slate-800 rounded-2xl space-y-1">
+              <span className="text-xs text-slate-400">Net Verification Margin</span>
+              <div className="text-xl font-mono font-bold text-emerald-400">
+                {formatKES(netVerificationMarginKES)}
               </div>
             </div>
           </div>
@@ -188,7 +364,7 @@ export const AdminPage = () => {
 
       {/* USERS COMPLIANCE TAB */}
       {activeAdminTab === 'users' && (
-        <div className="p-6 bg-[#0b0f19] border border-slate-800 rounded-2xl space-y-4">
+        <div className="p-6 bg-[#141416] border border-slate-800 rounded-2xl space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h3 className="text-base font-bold text-white">User Accounts & KYC Queue</h3>
             <div className="relative max-w-xs w-full">
@@ -203,133 +379,222 @@ export const AdminPage = () => {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono">
-              <thead className="bg-[#090d16] text-slate-400 border-b border-slate-800 text-[10px] uppercase">
-                <tr>
-                  <th className="py-2.5 px-4">User</th>
-                  <th className="py-2.5 px-4">Phone</th>
-                  <th className="py-2.5 px-4">KYC Status</th>
-                  <th className="py-2.5 px-4 text-right">Real Funds</th>
-                  <th className="py-2.5 px-4 text-center">Status</th>
-                  <th className="py-2.5 px-4 text-center">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/40">
-                {filteredUsers.map(u => (
-                  <tr key={u.id} className="hover:bg-slate-800/30">
-                    <td className="py-2.5 px-4 font-sans">
-                      <div className="font-bold text-white">{u.name}</div>
-                      <div className="text-[11px] text-slate-400">{u.email}</div>
-                    </td>
-                    <td className="py-2.5 px-4 text-slate-300">{u.phone}</td>
-                    <td className="py-2.5 px-4">
-                      <span
-                        className={`text-[10px] px-2 py-0.5 rounded-full uppercase font-bold ${
-                          u.kyc === 'verified'
-                            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                            : u.kyc === 'pending'
-                            ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                            : 'bg-slate-800 text-slate-400'
-                        }`}
-                      >
-                        {u.kyc}
-                      </span>
-                    </td>
-                    <td className="py-2.5 px-4 text-right text-white font-bold">
-                      {formatKES(u.realBalance)}
-                    </td>
-                    <td className="py-2.5 px-4 text-center">
-                      <span className={`text-[10px] font-bold ${u.isSuspended ? 'text-red-400' : 'text-emerald-400'}`}>
-                        {u.isSuspended ? 'SUSPENDED' : 'ACTIVE'}
-                      </span>
-                    </td>
-                    <td className="py-2.5 px-4 text-center">
-                      <div className="flex items-center justify-center gap-1.5 font-sans">
-                        {u.kyc === 'pending' && (
-                          <>
-                            <button
-                              onClick={() => approveKYC(u.id)}
-                              className="px-2 py-1 text-[10px] bg-emerald-600 hover:bg-emerald-500 text-white rounded font-semibold"
-                            >
-                              Approve
-                            </button>
-                            <button
-                              onClick={() => rejectKYC(u.id)}
-                              className="px-2 py-1 text-[10px] bg-red-600/80 hover:bg-red-600 text-white rounded font-semibold"
-                            >
-                              Reject
-                            </button>
-                          </>
-                        )}
-                        <button
-                          onClick={() => toggleSuspend(u.id)}
-                          className={`p-1 rounded ${
-                            u.isSuspended ? 'text-emerald-400 hover:bg-emerald-500/20' : 'text-red-400 hover:bg-red-500/20'
-                          }`}
-                          title={u.isSuspended ? 'Unsuspend' : 'Suspend'}
-                        >
-                          {u.isSuspended ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
-                        </button>
-                      </div>
-                    </td>
+          {filteredUsers.length === 0 ? (
+            <div className="py-8 text-center text-xs text-slate-500">
+              {loading ? 'Loading users...' : 'No user records found.'}
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs font-mono">
+                <thead className="bg-[#090d16] text-slate-400 border-b border-slate-800 text-[10px] uppercase">
+                  <tr>
+                    <th className="py-2.5 px-4">User</th>
+                    <th className="py-2.5 px-4">Phone</th>
+                    <th className="py-2.5 px-4">KYC Status</th>
+                    <th className="py-2.5 px-4 text-right">Referral Bal</th>
+                    <th className="py-2.5 px-4 text-center">Status</th>
+                    <th className="py-2.5 px-4 text-center">Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-800/40">
+                  {filteredUsers.map((u) => {
+                    const uid = u.uid || u.id;
+                    const displayName = u.full_name || u.fullName || u.name || 'Trader';
+                    const kycState = String(u.kyc_status || u.kycStatus || u.kyc || 'unverified').toLowerCase();
+                    const isSuspended = Boolean(u.isSuspended ?? u.is_suspended ?? false);
+                    const refBal = Number(u.referral_balance_kes || 0);
+
+                    return (
+                      <tr key={uid} className="hover:bg-slate-800/30">
+                        <td className="py-2.5 px-4 font-sans">
+                          <div className="font-bold text-white">{displayName}</div>
+                          <div className="text-[11px] text-slate-400">{u.email}</div>
+                        </td>
+                        <td className="py-2.5 px-4 text-slate-300">{u.phone || '—'}</td>
+                        <td className="py-2.5 px-4">
+                          <span
+                            className={`text-[10px] px-2 py-0.5 rounded-full uppercase font-bold ${
+                              kycState === 'verified'
+                                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                                : kycState === 'pending'
+                                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                                : 'bg-slate-800 text-slate-400'
+                            }`}
+                          >
+                            {kycState}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-4 text-right text-emerald-400 font-bold">
+                          {formatKES(refBal)}
+                        </td>
+                        <td className="py-2.5 px-4 text-center">
+                          <span className={`text-[10px] font-bold ${isSuspended ? 'text-red-400' : 'text-emerald-400'}`}>
+                            {isSuspended ? 'SUSPENDED' : 'ACTIVE'}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-4 text-center">
+                          <div className="flex items-center justify-center gap-1.5 font-sans">
+                            {kycState === 'pending' && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleKycDecision(u, 'verified')}
+                                  className="px-2 py-1 text-[10px] bg-emerald-600 hover:bg-emerald-500 text-white rounded font-semibold"
+                                >
+                                  Approve
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleKycDecision(u, 'rejected')}
+                                  className="px-2 py-1 text-[10px] bg-red-600/80 hover:bg-red-600 text-white rounded font-semibold"
+                                >
+                                  Reject
+                                </button>
+                              </>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => toggleSuspend(u)}
+                              className={`p-1 rounded ${
+                                isSuspended
+                                  ? 'text-emerald-400 hover:bg-emerald-500/20'
+                                  : 'text-red-400 hover:bg-red-500/20'
+                              }`}
+                              title={isSuspended ? 'Unsuspend' : 'Suspend'}
+                            >
+                              {isSuspended ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
-      {/* WITHDRAWALS APPROVALS TAB */}
+      {/* WITHDRAWALS TAB */}
       {activeAdminTab === 'withdrawals' && (
-        <div className="p-6 bg-[#0b0f19] border border-slate-800 rounded-2xl space-y-4">
-          <h3 className="text-base font-bold text-white">Pending Withdrawal Approvals</h3>
-          <p className="text-xs text-slate-400">
-            Admins authorize outbound M-Pesa B2C payments following KYC clearance.
-          </p>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono">
-              <thead className="bg-[#090d16] text-slate-400 border-b border-slate-800 text-[10px] uppercase">
-                <tr>
-                  <th className="py-2.5 px-4">Reference</th>
-                  <th className="py-2.5 px-4">Recipient</th>
-                  <th className="py-2.5 px-4">Channel</th>
-                  <th className="py-2.5 px-4 text-right">Net Amount</th>
-                  <th className="py-2.5 px-4 text-center">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/40">
-                {transactions.filter(t => t.type === 'withdrawal').map(tx => (
-                  <tr key={tx.id} className="hover:bg-slate-800/30">
-                    <td className="py-2.5 px-4 text-white font-bold">{tx.reference}</td>
-                    <td className="py-2.5 px-4 text-slate-300">{tx.phoneOrAccount || 'Verified'}</td>
-                    <td className="py-2.5 px-4 uppercase text-slate-400">{tx.method}</td>
-                    <td className="py-2.5 px-4 text-right text-emerald-400 font-bold">
-                      {formatKES(tx.netAmountKES)}
-                    </td>
-                    <td className="py-2.5 px-4 text-center">
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 uppercase font-bold">
-                        {tx.status}
-                      </span>
-                    </td>
+        <div className="p-6 bg-[#141416] border border-slate-800 rounded-2xl space-y-4">
+          <h3 className="text-base font-bold text-white">Withdrawal Requests & Settlements</h3>
+          {withdrawalQueue.length === 0 ? (
+            <div className="py-8 text-center text-xs text-slate-500">
+              No withdrawal requests found.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs font-mono">
+                <thead className="bg-[#090d16] text-slate-400 border-b border-slate-800 text-[10px] uppercase">
+                  <tr>
+                    <th className="py-2.5 px-4">Reference</th>
+                    <th className="py-2.5 px-4">Recipient</th>
+                    <th className="py-2.5 px-4">Channel</th>
+                    <th className="py-2.5 px-4 text-right">Amount</th>
+                    <th className="py-2.5 px-4 text-center">Status</th>
+                    <th className="py-2.5 px-4 text-center">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-800/40">
+                  {withdrawalQueue.map((tx) => {
+                    const ref = tx.reference || tx.id;
+                    const amt = Number(tx.netAmountKES ?? tx.amount_kes ?? tx.amount ?? 0);
+                    const statusStr = String(tx.status || 'pending').toLowerCase();
+                    return (
+                      <tr key={ref} className="hover:bg-slate-800/30">
+                        <td className="py-2.5 px-4 text-white font-bold">{ref}</td>
+                        <td className="py-2.5 px-4 text-slate-300">{tx.phoneOrAccount || tx.phone || '—'}</td>
+                        <td className="py-2.5 px-4 uppercase text-slate-400">{tx.method || 'M-Pesa'}</td>
+                        <td className="py-2.5 px-4 text-right text-emerald-400 font-bold">{formatKES(amt)}</td>
+                        <td className="py-2.5 px-4 text-center">
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-200 uppercase font-bold">
+                            {statusStr}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-4 text-center font-sans">
+                          {statusStr === 'pending' ? (
+                            <div className="flex items-center justify-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleWithdrawalDecision(tx, 'approve')}
+                                className="px-2 py-1 text-[10px] bg-emerald-600 hover:bg-emerald-500 text-white rounded font-semibold"
+                              >
+                                Approve
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleWithdrawalDecision(tx, 'reject')}
+                                className="px-2 py-1 text-[10px] bg-red-600/80 hover:bg-red-600 text-white rounded font-semibold"
+                              >
+                                Reject
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="text-[11px] text-slate-500">Settled</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* KSH 21 & REFERRALS TAB */}
+      {activeAdminTab === 'referrals' && (
+        <div className="p-6 bg-[#141416] border border-slate-800 rounded-2xl space-y-4">
+          <div className="flex items-center gap-2">
+            <Gift className="w-5 h-5 text-emerald-400" />
+            <h3 className="text-base font-bold text-white">KSh 21 Verification & KSh 5 Referral Ledger</h3>
           </div>
+
+          {referralPayouts.length === 0 ? (
+            <div className="py-8 text-center text-xs text-slate-500">
+              No referral reward payouts recorded yet.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs font-mono">
+                <thead className="bg-[#090d16] text-slate-400 border-b border-slate-800 text-[10px] uppercase">
+                  <tr>
+                    <th className="py-2.5 px-4">Referral Code</th>
+                    <th className="py-2.5 px-4">Referred User</th>
+                    <th className="py-2.5 px-4 text-right">Fee (KSh)</th>
+                    <th className="py-2.5 px-4 text-right">Reward (KSh)</th>
+                    <th className="py-2.5 px-4 text-right">Net Margin</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/40">
+                  {referralPayouts.map((item, idx) => {
+                    const fee = Number(item.verification_fee_kes ?? 21);
+                    const reward = Number(item.referral_reward_kes ?? item.reward_amount_kes ?? 5);
+                    const net = Number(item.net_platform_profit_kes ?? fee - 1 - reward);
+                    return (
+                      <tr key={item.id || idx} className="hover:bg-slate-800/30">
+                        <td className="py-2.5 px-4 text-amber-400 font-bold">{item.referral_code || '—'}</td>
+                        <td className="py-2.5 px-4 text-slate-300">{item.referred_phone || item.referred_uid || '—'}</td>
+                        <td className="py-2.5 px-4 text-right text-white">{formatKES(fee)}</td>
+                        <td className="py-2.5 px-4 text-right text-emerald-400">{formatKES(reward)}</td>
+                        <td className="py-2.5 px-4 text-right text-blue-400 font-bold">{formatKES(net)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
       {/* OPEN TRADES MONITOR TAB */}
       {activeAdminTab === 'trades' && (
-        <div className="p-6 bg-[#0b0f19] border border-slate-800 rounded-2xl space-y-4">
+        <div className="p-6 bg-[#141416] border border-slate-800 rounded-2xl space-y-4">
           <h3 className="text-base font-bold text-white">Real-Time Open Market Positions</h3>
-          <p className="text-xs text-slate-400">
-            Monitor exposure risk across all connected trading clients.
-          </p>
-
           {openPositions.length === 0 ? (
             <div className="py-8 text-center text-xs text-slate-500">
               No active open positions on server.
@@ -347,9 +612,9 @@ export const AdminPage = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/40">
-                  {openPositions.map(p => (
+                  {openPositions.map((p) => (
                     <tr key={p.id} className="hover:bg-slate-800/30">
-                      <td className="py-2.5 px-4 text-slate-400">{p.id.slice(0, 16)}...</td>
+                      <td className="py-2.5 px-4 text-slate-400">{String(p.id).slice(0, 16)}...</td>
                       <td className="py-2.5 px-4 uppercase font-bold text-white">{p.accountId}</td>
                       <td className="py-2.5 px-4 font-bold text-blue-400 font-sans">{p.symbol}</td>
                       <td className="py-2.5 px-4 text-right text-slate-200">{formatKES(p.stakeKES)}</td>
@@ -358,7 +623,8 @@ export const AdminPage = () => {
                           p.unrealizedPnL_KES >= 0 ? 'text-emerald-400' : 'text-red-400'
                         }`}
                       >
-                        {p.unrealizedPnL_KES >= 0 ? '+' : ''}{formatKES(p.unrealizedPnL_KES)}
+                        {p.unrealizedPnL_KES >= 0 ? '+' : ''}
+                        {formatKES(p.unrealizedPnL_KES)}
                       </td>
                     </tr>
                   ))}
@@ -368,7 +634,6 @@ export const AdminPage = () => {
           )}
         </div>
       )}
-
     </div>
   );
 };

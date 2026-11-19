@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { TradingProvider } from './context/TradingContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { useReferralTracker } from './hooks/useReferralTracker';
 import { RiskBanner } from './components/common/RiskBanner';
 import { Navbar } from './components/layout/Navbar';
 import { Header } from './components/layout/Header';
@@ -30,9 +31,34 @@ import { Watchlist } from './components/dashboard/Watchlist';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 
+const ADMIN_ROLES = new Set(['admin', 'superadmin', 'administrator']);
+
+const PROTECTED_PAGES = new Set([
+  'dashboard',
+  'watchlist',
+  'positions',
+  'history',
+  'portfolio',
+  'wallet',
+  'deposits',
+  'withdrawals',
+  'transactions',
+  'notifications',
+  'profile',
+  'verification',
+  'settings',
+  'trade',
+  'admin',
+]);
+
 function MainApp() {
-  const { isAuthenticated } = useAuth();
-  
+  const { user, isAuthenticated } = useAuth();
+  useReferralTracker();
+
+  const isAdmin = Boolean(
+    user && ADMIN_ROLES.has(String(user?.role || '').toLowerCase().trim())
+  );
+
   // Initialize current page based on clean URL path on initial load
   const [currentPage, setCurrentPage] = useState(() => {
     const path = window.location.pathname.replace('/', '').toLowerCase();
@@ -51,23 +77,65 @@ function MainApp() {
     mode: 'login',
   });
 
+  const resolveSafePage = useCallback(
+    (page) => {
+      if (!isAuthenticated && PROTECTED_PAGES.has(page)) {
+        return 'login';
+      }
+      if (isAuthenticated && page === 'home') {
+        return 'dashboard';
+      }
+      if (page === 'admin' && !isAdmin) {
+        return 'dashboard';
+      }
+      return page;
+    },
+    [isAuthenticated, isAdmin]
+  );
+
+  const syncUrlToPage = useCallback((page, replace = false) => {
+    const search = window.location.search || '';
+    const targetPath = page === 'home' ? `/${search}` : `/${page}${search}`;
+    if (window.location.pathname + window.location.search !== targetPath) {
+      if (replace) {
+        window.history.replaceState({ page }, '', targetPath);
+      } else {
+        window.history.pushState({ page }, '', targetPath);
+      }
+    }
+  }, []);
+
   // Sync state changes with browser URL and history navigation
   useEffect(() => {
     const handlePopState = (event) => {
-      if (event.state && event.state.page) {
-        setCurrentPage(event.state.page);
-      }
+      const nextPage =
+        event.state && event.state.page
+          ? event.state.page
+          : window.location.pathname.replace('/', '').toLowerCase() || 'home';
+      setCurrentPage(nextPage);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const handleNavigate = (page) => {
-    setCurrentPage(page);
-    const path = page === 'home' ? '/' : `/${page}`;
-    window.history.pushState({ page }, '', path);
-    window.scrollTo(0, 0);
-  };
+  // Enforce auth, home, and admin route guards whenever state changes
+  useEffect(() => {
+    const safePage = resolveSafePage(currentPage);
+    if (safePage !== currentPage) {
+      setCurrentPage(safePage);
+      syncUrlToPage(safePage, true);
+    }
+  }, [currentPage, resolveSafePage, syncUrlToPage]);
+
+  const handleNavigate = useCallback(
+    (page) => {
+      const safePage = resolveSafePage(page);
+      setCurrentPage(safePage);
+      syncUrlToPage(safePage, false);
+      window.scrollTo(0, 0);
+    },
+    [resolveSafePage, syncUrlToPage]
+  );
 
   const handleOpenAuth = (mode) => {
     if (mode === 'login') {
@@ -80,8 +148,10 @@ function MainApp() {
   };
 
   const handleCloseAuth = () => {
-    setAuthModalState(prev => ({ ...prev, isOpen: false }));
+    setAuthModalState((prev) => ({ ...prev, isOpen: false }));
   };
+
+  const resolvedPage = resolveSafePage(currentPage);
 
   // Determine if current view is a dashboard/terminal view with sidebar
   const isDashboardView = [
@@ -98,17 +168,22 @@ function MainApp() {
     'verification',
     'settings',
     'admin',
-  ].includes(currentPage);
+  ].includes(resolvedPage);
 
   // Quick alias routing
-  const activeView = currentPage === 'deposits' || currentPage === 'withdrawals' || currentPage === 'transactions'
-    ? 'wallet'
-    : currentPage === 'positions' || currentPage === 'history'
-    ? 'portfolio'
-    : currentPage;
+  const activeView =
+    resolvedPage === 'deposits' || resolvedPage === 'withdrawals' || resolvedPage === 'transactions'
+      ? 'wallet'
+      : resolvedPage === 'positions' || resolvedPage === 'history'
+      ? 'portfolio'
+      : resolvedPage;
 
   return (
-    <div className="min-h-screen bg-[#f6f6f7] dark:bg-[#0b0b0c] text-[#121214] dark:text-white flex flex-col font-sans transition-colors duration-200 pb-16 lg:pb-0">
+    <div
+      className={`min-h-screen bg-[#f6f6f7] dark:bg-[#0b0b0c] text-[#121214] dark:text-white flex flex-col font-sans transition-colors duration-200 ${
+        isAuthenticated ? 'pb-16 lg:pb-0' : ''
+      }`}
+    >
       {/* Top Regulatory Risk Disclosure */}
       <RiskBanner />
 
@@ -117,7 +192,7 @@ function MainApp() {
         <div className="flex-1 flex overflow-hidden">
           {/* Persistent Sidebar */}
           <Sidebar
-            currentPage={currentPage}
+            currentPage={resolvedPage}
             onNavigate={handleNavigate}
             isOpenMobile={isMobileSidebarOpen}
             onCloseMobile={() => setIsMobileSidebarOpen(false)}
@@ -126,48 +201,44 @@ function MainApp() {
           {/* Main Content Area */}
           <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
             <Header
-              currentPage={currentPage}
+              currentPage={resolvedPage}
               onNavigate={handleNavigate}
               onToggleMobileSidebar={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
             />
 
             <main className="flex-1">
               {activeView === 'dashboard' && (
-                <DashboardPage
-                  onNavigate={handleNavigate}
-                />
+                <DashboardPage onNavigate={handleNavigate} />
               )}
               {activeView === 'watchlist' && (
                 <div className="p-4 sm:p-6 max-w-7xl mx-auto">
                   <Watchlist onNavigate={handleNavigate} />
                 </div>
               )}
-              {activeView === 'wallet' && (
-                <WalletPage />
-              )}
+              {activeView === 'wallet' && <WalletPage />}
               {activeView === 'portfolio' && <PortfolioPage />}
               {activeView === 'verification' && <VerificationPage />}
               {activeView === 'profile' && <ProfilePage />}
               {activeView === 'settings' && <ProfilePage />}
-              {activeView === 'admin' && <AdminPage />}
+              {activeView === 'admin' && isAdmin && (
+                <AdminPage onNavigate={handleNavigate} />
+              )}
               {activeView === 'notifications' && (
-                <DashboardPage
-                  onNavigate={handleNavigate}
-                />
+                <DashboardPage onNavigate={handleNavigate} />
               )}
             </main>
           </div>
         </div>
-      ) : currentPage === 'login' || currentPage === 'register' ? (
+      ) : resolvedPage === 'login' || resolvedPage === 'register' ? (
         // Dedicated Full-Page Login & Register Views
         <div className="flex-1 flex flex-col">
           <Navbar
-            activePage={currentPage}
+            activePage={resolvedPage}
             setActivePage={handleNavigate}
             onOpenAuth={handleOpenAuth}
           />
           <main className="flex-1 flex items-center justify-center">
-            {currentPage === 'login' ? (
+            {resolvedPage === 'login' ? (
               <LoginPage
                 onSwitchToRegister={() => handleNavigate('register')}
                 onSuccess={() => handleNavigate('dashboard')}
@@ -184,38 +255,38 @@ function MainApp() {
         // Public Website or Trading Terminal view
         <div className="flex-1 flex flex-col">
           <Navbar
-            activePage={currentPage}
+            activePage={resolvedPage}
             setActivePage={handleNavigate}
             onOpenAuth={handleOpenAuth}
           />
 
           <main className="flex-1">
-            {currentPage === 'home' && (
+            {!isAuthenticated && resolvedPage === 'home' && (
               <HomePage
                 onNavigate={handleNavigate}
                 onOpenAuth={handleOpenAuth}
               />
             )}
-            {currentPage === 'markets' && (
+            {resolvedPage === 'markets' && (
               <MarketsPage onNavigate={handleNavigate} />
             )}
-            {currentPage === 'trade' && (
+            {isAuthenticated && resolvedPage === 'trade' && (
               <TradingTerminalPage />
             )}
-            {currentPage === 'how-it-works' && (
+            {resolvedPage === 'how-it-works' && (
               <HowItWorksPage
                 onOpenAuth={handleOpenAuth}
                 onNavigate={handleNavigate}
               />
             )}
-            {currentPage === 'about' && <AboutUsPage />}
-            {currentPage === 'faq' && <FaqPage />}
-            {currentPage === 'support' && <SupportPage />}
-            {currentPage === 'legal' && <LegalPage />}
+            {resolvedPage === 'about' && <AboutUsPage />}
+            {resolvedPage === 'faq' && <FaqPage />}
+            {resolvedPage === 'support' && <SupportPage />}
+            {resolvedPage === 'legal' && <LegalPage />}
           </main>
 
           {/* Footer on public pages (excluding the dense trade terminal) */}
-          {currentPage !== 'trade' && (
+          {resolvedPage !== 'trade' && (
             <footer className="bg-white dark:bg-[#141416] border-t border-[#e5e5e8] dark:border-[#242428] py-10 px-4 sm:px-6 text-xs text-[#6e6e73] dark:text-[#8e8e93] transition-colors duration-200">
               <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
                 <div>
@@ -266,8 +337,13 @@ function MainApp() {
         </div>
       )}
 
-      {/* Mobile Bottom Navigation Bar */}
-      <MobileBottomNav activePage={currentPage} setActivePage={handleNavigate} />
+      {/* Mobile Bottom Navigation Bar (Authenticated users only) */}
+      {isAuthenticated && (
+        <MobileBottomNav
+          activePage={resolvedPage}
+          setActivePage={handleNavigate}
+        />
+      )}
 
       {/* Modals */}
       <AuthModal

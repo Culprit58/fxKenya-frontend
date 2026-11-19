@@ -53,7 +53,7 @@ export const PortfolioPage = () => {
 
       {/* KPI Stats Grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="p-4 bg-[#0b0f19] border border-slate-800 rounded-xl space-y-1">
+        <div className="p-4 bg-[#141416] border border-slate-800 rounded-xl space-y-1">
           <span className="text-xs text-slate-400">Portfolio Value</span>
           <div className="text-base sm:text-lg font-mono font-bold text-white tabular-nums">
             {formatKES(currentBalance.equity)}
@@ -61,7 +61,7 @@ export const PortfolioPage = () => {
           <p className="text-[10px] text-slate-500 font-mono">Current Net Worth</p>
         </div>
 
-        <div className="p-4 bg-[#0b0f19] border border-slate-800 rounded-xl space-y-1">
+        <div className="p-4 bg-[#141416] border border-slate-800 rounded-xl space-y-1">
           <span className="text-xs text-slate-400">Realized P/L</span>
           <div
             className={`text-base sm:text-lg font-mono font-bold tabular-nums ${
@@ -73,7 +73,7 @@ export const PortfolioPage = () => {
           <p className="text-[10px] text-slate-500 font-mono">All settled trades</p>
         </div>
 
-        <div className="p-4 bg-[#0b0f19] border border-slate-800 rounded-xl space-y-1">
+        <div className="p-4 bg-[#141416] border border-slate-800 rounded-xl space-y-1">
           <span className="text-xs text-slate-400">Unrealized P/L</span>
           <div
             className={`text-base sm:text-lg font-mono font-bold tabular-nums ${
@@ -85,7 +85,7 @@ export const PortfolioPage = () => {
           <p className="text-[10px] text-slate-500 font-mono">From {open.length} open position(s)</p>
         </div>
 
-        <div className="p-4 bg-[#0b0f19] border border-slate-800 rounded-xl space-y-1">
+        <div className="p-4 bg-[#141416] border border-slate-800 rounded-xl space-y-1">
           <span className="text-xs text-slate-400">Overall Win Rate</span>
           <div className="text-base sm:text-lg font-mono font-bold text-blue-400 tabular-nums">
             {winRate}%
@@ -93,7 +93,7 @@ export const PortfolioPage = () => {
           <p className="text-[10px] text-slate-500 font-mono">Success probability</p>
         </div>
 
-        <div className="p-4 bg-[#0b0f19] border border-slate-800 rounded-xl space-y-1">
+        <div className="p-4 bg-[#141416] border border-slate-800 rounded-xl space-y-1">
           <span className="text-xs text-slate-400">Winning Trades</span>
           <div className="text-base sm:text-lg font-mono font-bold text-emerald-400 tabular-nums">
             {winningTrades}
@@ -101,7 +101,7 @@ export const PortfolioPage = () => {
           <p className="text-[10px] text-slate-500 font-mono">Profitable executions</p>
         </div>
 
-        <div className="p-4 bg-[#0b0f19] border border-slate-800 rounded-xl space-y-1">
+        <div className="p-4 bg-[#141416] border border-slate-800 rounded-xl space-y-1">
           <span className="text-xs text-slate-400">Losing Trades</span>
           <div className="text-base sm:text-lg font-mono font-bold text-red-400 tabular-nums">
             {losingTrades}
@@ -111,7 +111,7 @@ export const PortfolioPage = () => {
       </div>
 
       {/* Trade History Filter & Table */}
-      <div className="p-5 bg-[#0b0f19] border border-slate-800 rounded-2xl space-y-4">
+      <div className="p-5 bg-[#141416] border border-slate-800 rounded-2xl space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <History className="w-4 h-4 text-blue-400" />

@@ -44,7 +44,7 @@ export const SupportPage = () => {
         
         {/* Contact Info (5 cols) */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="p-6 bg-white dark:bg-[#0b0f19] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-4 shadow-sm">
+          <div className="p-6 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-4 shadow-sm">
             <h3 className="text-base font-bold text-[#121214] dark:text-white">Direct Contacts</h3>
             
             <div className="space-y-3 text-xs text-[#6e6e73] dark:text-slate-300">
@@ -91,7 +91,7 @@ export const SupportPage = () => {
         </div>
 
         {/* Support Ticket Submission Form (7 cols) */}
-        <div className="lg:col-span-7 p-6 bg-white dark:bg-[#0b0f19] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-4 shadow-sm">
+        <div className="lg:col-span-7 p-6 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-4 shadow-sm">
           <div className="flex items-center gap-2">
             <MessageSquare className="w-5 h-5 text-[#f9572a]" />
             <h3 className="text-base font-bold text-[#121214] dark:text-white">Submit a Support Ticket</h3>

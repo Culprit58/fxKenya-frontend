@@ -63,18 +63,18 @@ export const MarketSelector = () => {
       {/* Search Input */}
       <div className="p-3 border-b border-[#e5e5e8] dark:border-[#242428] bg-[#f6f6f7] dark:bg-[#0b0b0c]">
         <div className="relative">
-          <Search className="absolute inset-y-0 left-0 pl-2.5 my-auto w-4 h-4 text-[#6e6e73] dark:text-[#8e8e93] pointer-events-none" />
+          <Search className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-[#6e6e73] dark:text-[#8e8e93] pointer-events-none" />
           <input
             type="text"
             placeholder="Search markets (e.g. Vol 75, EUR, BTC)..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-3 py-2 text-xs bg-white dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] font-sans shadow-sm transition-colors"
+            className="w-full pl-9 pr-3.5 py-2.5 text-xs bg-white dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] font-sans shadow-sm transition-colors"
           />
         </div>
       </div>
 
-      {/* Category Pills/Tabs */}
+      {/* Category Pills/Tabs - Scrollable & Touch-friendly */}
       <div className="px-2.5 py-2 border-b border-[#e5e5e8] dark:border-[#242428] overflow-x-auto flex items-center gap-1.5 scrollbar-none whitespace-nowrap bg-[#f6f6f7] dark:bg-[#0b0b0c]">
         {categories.map(c => {
           const Icon = c.icon;
@@ -83,13 +83,13 @@ export const MarketSelector = () => {
             <button
               key={c.id}
               onClick={() => setActiveCategory(c.id)}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium rounded-xl transition-colors shrink-0 ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-medium rounded-xl transition-colors shrink-0 shadow-sm ${
                 isActive
-                  ? 'bg-[#f9572a] text-white font-semibold shadow-sm shadow-[#f9572a]/20'
-                  : 'text-[#6e6e73] dark:text-[#8e8e93] hover:text-[#121214] dark:hover:text-white hover:bg-[#e5e5e8]/60 dark:hover:bg-[#1c1c1f]'
+                  ? 'bg-[#f9572a] text-white font-semibold shadow-[#f9572a]/20'
+                  : 'bg-white dark:bg-[#1c1c1f] text-[#6e6e73] dark:text-[#8e8e93] hover:text-[#121214] dark:hover:text-white border border-[#e5e5e8] dark:border-[#242428]'
               }`}
             >
-              <Icon className="w-3 h-3" />
+              <Icon className="w-3.5 h-3.5" />
               <span>{c.label}</span>
             </button>
           );
@@ -99,8 +99,9 @@ export const MarketSelector = () => {
       {/* Markets List */}
       <div className="flex-1 overflow-y-auto divide-y divide-[#e5e5e8] dark:divide-[#242428]">
         {filteredMarkets.length === 0 ? (
-          <div className="py-8 text-center text-xs text-[#6e6e73] dark:text-[#8e8e93]">
-            No markets found matching "{searchQuery}"
+          <div className="py-12 text-center text-xs text-[#6e6e73] dark:text-[#8e8e93] space-y-2">
+            <p className="font-semibold text-[#121214] dark:text-slate-200">No markets found</p>
+            <p>Matching "{searchQuery}"</p>
           </div>
         ) : (
           filteredMarkets.map(m => {
@@ -111,10 +112,10 @@ export const MarketSelector = () => {
               <div
                 key={m.id}
                 onClick={() => setSelectedMarketId(m.id)}
-                className={`flex items-center justify-between p-3 cursor-pointer transition-colors ${
+                className={`flex items-center justify-between p-3.5 sm:p-3 cursor-pointer transition-colors ${
                   isSelected
                     ? 'bg-[#f9572a]/10 border-l-4 border-[#f9572a] text-[#121214] dark:text-white'
-                    : 'hover:bg-[#f6f6f7] dark:hover:bg-[#1c1c1f] text-[#121214] dark:text-slate-300'
+                    : 'hover:bg-[#f6f6f7] dark:hover:bg-[#1c1c1f] active:bg-[#f0f0f2] dark:active:bg-[#242428] text-[#121214] dark:text-slate-300'
                 }`}
               >
                 {/* Left: Star + Symbol & Name */}
@@ -124,16 +125,16 @@ export const MarketSelector = () => {
                       e.stopPropagation();
                       toggleFavorite(m.id);
                     }}
-                    className="text-slate-400 hover:text-amber-500 transition-colors shrink-0"
+                    className="p-1 -ml-1 text-slate-400 hover:text-amber-500 transition-colors shrink-0"
                     title={m.isFavorite ? 'Remove favorite' : 'Add to favorites'}
                   >
                     <Star
-                      className={`w-3.5 h-3.5 ${
+                      className={`w-4 h-4 ${
                         m.isFavorite ? 'text-amber-500 fill-amber-500' : 'text-slate-400 dark:text-slate-600'
                       }`}
                     />
                   </button>
-                  <div className="truncate">
+                  <div className="min-w-0">
                     <div className={`font-bold text-xs leading-tight truncate ${
                       isSelected ? 'text-[#f9572a]' : 'text-[#121214] dark:text-white'
                     }`}>
@@ -151,7 +152,7 @@ export const MarketSelector = () => {
                     {formatQuotePrice(m.currentBid, m.digits)}
                   </div>
                   <div
-                    className={`text-[10px] tabular-nums font-bold ${
+                    className={`text-[10px] tabular-nums font-bold mt-0.5 ${
                       isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
                     }`}
                   >
