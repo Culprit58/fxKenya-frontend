@@ -3,23 +3,39 @@ import API from "../services/api";
 
 const AuthContext = createContext(undefined);
 
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(() => {
+function readStoredUser() {
+  try {
     const savedUser = localStorage.getItem("fxke_user");
     return savedUser ? JSON.parse(savedUser) : null;
-  });
+  } catch {
+    return null;
+  }
+}
 
+export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(() => readStoredUser());
   const [token, setToken] = useState(() => {
     return localStorage.getItem("fxke_token") || null;
   });
-
   const [loading, setLoading] = useState(false);
+
+  const persistSession = (nextUser, nextToken) => {
+    setUser(nextUser);
+    setToken(nextToken);
+    if (nextUser && nextToken) {
+      localStorage.setItem("fxke_user", JSON.stringify(nextUser));
+      localStorage.setItem("fxke_token", nextToken);
+    } else {
+      localStorage.removeItem("fxke_user");
+      localStorage.removeItem("fxke_token");
+    }
+  };
 
   useEffect(() => {
     if (user && token) {
       localStorage.setItem("fxke_user", JSON.stringify(user));
       localStorage.setItem("fxke_token", token);
-    } else {
+    } else if (!token) {
       localStorage.removeItem("fxke_user");
       localStorage.removeItem("fxke_token");
     }
@@ -65,10 +81,7 @@ export const AuthProvider = ({ children }) => {
       setLoading(false);
 
       if (data.success && data.token) {
-        setUser(data.user);
-        setToken(data.token);
-        localStorage.setItem("fxke_token", data.token);
-        localStorage.setItem("fxke_user", JSON.stringify(data.user));
+        persistSession(data.user, data.token);
         return {
           success: true,
           message: data.message || "Account verified successfully.",
@@ -88,12 +101,30 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Step 1 (Login): Authenticate credentials and trigger 2FA OTP
-  const login = async (email, password) => {
+  // Step 1 (Login): Authenticate credentials (and skip OTP on trusted "Remember me" devices if supported)
+  const login = async (email, password, options = {}) => {
+    const { rememberMe = false, skipOtp = false } = options || {};
     setLoading(true);
     try {
-      const data = await API.post("/auth/login", { email, password });
+      const payload = {
+        email,
+        password,
+        remember_me: Boolean(rememberMe),
+        skip_otp: Boolean(skipOtp),
+      };
+
+      const data = await API.post("/auth/login", payload);
       setLoading(false);
+
+      if (data.success && data.token && (!data.requiresOtp || skipOtp)) {
+        persistSession(data.user, data.token);
+        return {
+          success: true,
+          requiresOtp: false,
+          email: data.email || email,
+          message: data.message || "Logged in successfully.",
+        };
+      }
 
       if (data.success && data.requiresOtp) {
         return {
@@ -105,11 +136,12 @@ export const AuthProvider = ({ children }) => {
       }
 
       if (data.success && data.token) {
-        setUser(data.user);
-        setToken(data.token);
-        localStorage.setItem("fxke_token", data.token);
-        localStorage.setItem("fxke_user", JSON.stringify(data.user));
-        return { success: true, requiresOtp: false };
+        persistSession(data.user, data.token);
+        return {
+          success: true,
+          requiresOtp: false,
+          email: data.email || email,
+        };
       }
 
       return {
@@ -126,20 +158,19 @@ export const AuthProvider = ({ children }) => {
   };
 
   // Step 2 (Login): Verify 2FA Login OTP code and establish session
-  const verifyLoginOtp = async (email, otp) => {
+  const verifyLoginOtp = async (email, otp, options = {}) => {
+    const { rememberMe = false } = options || {};
     setLoading(true);
     try {
-      const data = await API.post("/auth/verify-login-otp", { email, otp });
+      const data = await API.post("/auth/verify-login-otp", {
+        email,
+        otp,
+        remember_me: Boolean(rememberMe),
+      });
       setLoading(false);
 
       if (data.success && data.token) {
-        setUser(data.user);
-        setToken(data.token);
-
-        // Directly store the Flask JWT token in localStorage
-        localStorage.setItem("fxke_token", data.token);
-        localStorage.setItem("fxke_user", JSON.stringify(data.user));
-
+        persistSession(data.user, data.token);
         return {
           success: true,
           message: data.message || "Logged in successfully.",
@@ -160,18 +191,15 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
-    setUser(null);
-    setToken(null);
-    localStorage.removeItem("fxke_user");
-    localStorage.removeItem("fxke_token");
+    persistSession(null, null);
   };
 
   const updateProfile = async (updateData) => {
     if (!user || !token) return;
     try {
       const data = await API.put("/users/profile", updateData);
-      if (data.success) {
-        setUser(data.user);
+      if (data.success && data.user) {
+        persistSession(data.user, token);
       }
     } catch (error) {
       console.error("Failed to update profile:", error.message);
