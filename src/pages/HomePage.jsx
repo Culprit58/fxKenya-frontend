@@ -83,11 +83,11 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
     <div className="space-y-16 sm:space-y-24 pb-20 transition-colors duration-200">
       
       {/* HERO SECTION */}
-      <section className="relative pt-10 sm:pt-16 lg:pt-20 px-4 sm:px-6 max-w-7xl mx-auto">
+      <section className=" relative pt-10 sm:pt-16 lg:pt-20 px-4 sm:px-6 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           
           {/* Left Hero Text */}
-          <div className="lg:col-span-7 space-y-6 text-left">
+          <div className=" lg:col-span-7 space-y-6 text-left">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#f9572a]/10 border border-[#f9572a]/25 rounded-full text-[#f9572a] text-xs font-semibold">
               <span className="w-2 h-2 rounded-full bg-[#f9572a] animate-pulse"></span>
               <span>Kenya's Premier Multi-Market Trading Gateway</span>
@@ -146,7 +146,7 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
           <div className="lg:col-span-5 relative">
             <div className="relative rounded-2xl overflow-hidden border border-[#e5e5e8] dark:border-[#242428] shadow-xl bg-white dark:bg-[#141416] group">
               <img
-                src="/src/assets/images/hero_trading_terminal_1794471986486.jpg"
+                src="/bg2.jpg"
                 alt="FX Kenya Trading Station"
                 referrerPolicy="no-referrer"
                 className="w-full h-72 sm:h-96 object-cover brightness-95 group-hover:scale-105 transition-transform duration-700"

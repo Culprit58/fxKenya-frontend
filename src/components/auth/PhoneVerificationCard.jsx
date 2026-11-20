@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Phone,
   ShieldCheck,
@@ -13,6 +13,9 @@ import API from '../../services/api';
 import { getStoredReferralCode } from '../../hooks/useReferralTracker';
 
 const VERIFICATION_FEE_KES = 21;
+const POLL_INTERVAL_MS = 4000;
+const MAX_POLL_ATTEMPTS = 30; // ~2 minutes
+
 const FAILED_STATUS_SET = new Set([
   'cancelled',
   'canceled',
@@ -51,6 +54,17 @@ export const PhoneVerificationCard = ({
   const [message, setMessage] = useState('');
   const [checkoutRequestId, setCheckoutRequestId] = useState('');
 
+  const isMountedRef = useRef(true);
+  const pollCountRef = useRef(0);
+  const verifiedCallbackFiredRef = useRef(false);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
   useEffect(() => {
     const savedRef = getStoredReferralCode();
     if (savedRef && !referralCode) {
@@ -61,9 +75,92 @@ export const PhoneVerificationCard = ({
   const formattedPhone = normalizeKenyanPhone(phoneInput);
   const isValidKenyanPhone = /^254[17]\d{8}$/.test(formattedPhone);
 
+  const queryVerificationStatus = useCallback(
+    async ({ interactive = false } = {}) => {
+      if (!isValidKenyanPhone) return;
+
+      if (interactive && isMountedRef.current) {
+        setMessage('');
+        setStatus('verifying');
+      }
+
+      try {
+        const response = await API.post('/auth/verify-phone/status', {
+          phone: formattedPhone,
+          checkout_request_id: checkoutRequestId || undefined,
+          referral_code: referralCode.trim() || null,
+        });
+
+        if (!isMountedRef.current) return;
+
+        const txStatus = String(response?.status || '').toLowerCase().trim();
+
+        // Strictly require verified === true so canceled, failed, or pending transactions never pass
+        if (response?.verified === true) {
+          setStatus('verified');
+          setMessage(
+            response?.message ||
+              'Phone number verified! Your account and joining bonus are now active.'
+          );
+          if (onVerifiedSuccess && !verifiedCallbackFiredRef.current) {
+            verifiedCallbackFiredRef.current = true;
+            onVerifiedSuccess(response);
+          }
+          return;
+        }
+
+        if (FAILED_STATUS_SET.has(txStatus)) {
+          setStatus('error');
+          setMessage(
+            response?.message ||
+              'M-Pesa verification was canceled or did not complete. You can send a new KSh 21 prompt below.'
+          );
+          return;
+        }
+
+        if (interactive) {
+          setStatus('pending_pin');
+          setMessage(
+            response?.message ||
+              'Payment not confirmed yet. Complete the KSh 21 M-Pesa prompt on your phone, then click Check Status.'
+          );
+        }
+      } catch (err) {
+        if (!isMountedRef.current) return;
+        if (interactive) {
+          setStatus('pending_pin');
+          setMessage(
+            err?.message || 'Still waiting for M-Pesa confirmation. Try again in a moment.'
+          );
+        }
+      }
+    },
+    [checkoutRequestId, formattedPhone, isValidKenyanPhone, onVerifiedSuccess, referralCode]
+  );
+
+  // Auto-poll while waiting for the user to enter their M-Pesa PIN
+  useEffect(() => {
+    if (status !== 'pending_pin' || !isValidKenyanPhone) {
+      return undefined;
+    }
+
+    pollCountRef.current = 0;
+    const intervalId = setInterval(() => {
+      pollCountRef.current += 1;
+      if (pollCountRef.current > MAX_POLL_ATTEMPTS) {
+        clearInterval(intervalId);
+        return;
+      }
+      queryVerificationStatus({ interactive: false });
+    }, POLL_INTERVAL_MS);
+
+    return () => clearInterval(intervalId);
+  }, [status, isValidKenyanPhone, queryVerificationStatus]);
+
   const handleInitiateVerification = async (e) => {
     e.preventDefault();
     setMessage('');
+    verifiedCallbackFiredRef.current = false;
 
     if (!isValidKenyanPhone) {
       setStatus('error');
@@ -78,6 +175,8 @@ export const PhoneVerificationCard = ({
         amount_kes: VERIFICATION_FEE_KES,
         referral_code: referralCode.trim() || null,
       });
+
+      if (!isMountedRef.current) return;
 
       if (response?.success) {
         setCheckoutRequestId(
@@ -95,55 +194,18 @@ export const PhoneVerificationCard = ({
         );
       }
     } catch (err) {
+      if (!isMountedRef.current) return;
       setStatus('error');
       setMessage(err?.message || 'Network error while initiating M-Pesa verification.');
     }
   };
 
   const handleCheckPaymentStatus = async () => {
-    setMessage('');
-    setStatus('verifying');
-    try {
-      const response = await API.post('/auth/verify-phone/status', {
-        phone: formattedPhone,
-        checkout_request_id: checkoutRequestId || undefined,
-        referral_code: referralCode.trim() || null,
-      });
-
-      const txStatus = String(response?.status || '').toLowerCase().trim();
-
-      // Strictly require verified === true so canceled or pending transactions never pass
-      if (response?.verified === true) {
-        setStatus('verified');
-        setMessage(
-          response?.message ||
-            'Phone number verified! Your account and joining bonus are now active.'
-        );
-        if (onVerifiedSuccess) {
-          onVerifiedSuccess(response);
-        }
-      } else if (FAILED_STATUS_SET.has(txStatus)) {
-        setStatus('error');
-        setMessage(
-          response?.message ||
-            'M-Pesa verification was canceled or did not complete. You can send a new KSh 21 prompt below.'
-        );
-      } else {
-        setStatus('pending_pin');
-        setMessage(
-          response?.message ||
-            'Payment not confirmed yet. Complete the KSh 21 M-Pesa prompt on your phone, then click Check Status.'
-        );
-      }
-    } catch (err) {
-      setStatus('pending_pin');
-      setMessage(
-        err?.message || 'Still waiting for M-Pesa confirmation. Try again in a moment.'
-      );
-    }
+    await queryVerificationStatus({ interactive: true });
   };
 
   const handleResetPrompt = () => {
+    verifiedCallbackFiredRef.current = false;
     setCheckoutRequestId('');
     setMessage('');
     setStatus('idle');

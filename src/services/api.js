@@ -1,7 +1,13 @@
 import axios from 'axios';
 
+const PRODUCTION_API_BASE_URL = 'https://fxkenya-backend.onrender.com/api/v1';
+const DEV_API_BASE_URL = 'http://localhost:5000/api/v1';
+
 const rawBaseUrl =
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1';
+  import.meta.env.VITE_API_BASE_URL ||
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? PRODUCTION_API_BASE_URL : DEV_API_BASE_URL);
+
 const normalizedBaseUrl = String(rawBaseUrl).replace(/\/+$/, '');
 
 const API = axios.create({
