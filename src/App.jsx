@@ -52,8 +52,10 @@ const PROTECTED_PAGES = new Set([
 ]);
 
 function MainApp() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, token } = useAuth();
   useReferralTracker();
+
+  const hasSession = Boolean(isAuthenticated || (user && token));
 
   const isAdmin = Boolean(
     user && ADMIN_ROLES.has(String(user?.role || '').toLowerCase().trim())
@@ -78,11 +80,12 @@ function MainApp() {
   });
 
   const resolveSafePage = useCallback(
-    (page) => {
-      if (!isAuthenticated && PROTECTED_PAGES.has(page)) {
+    (page, forceAuthenticated = false) => {
+      const authed = forceAuthenticated || hasSession;
+      if (!authed && PROTECTED_PAGES.has(page)) {
         return 'login';
       }
-      if (isAuthenticated && page === 'home') {
+      if (authed && (page === 'home' || page === 'login' || page === 'register')) {
         return 'dashboard';
       }
       if (page === 'admin' && !isAdmin) {
@@ -90,7 +93,7 @@ function MainApp() {
       }
       return page;
     },
-    [isAuthenticated, isAdmin]
+    [hasSession, isAdmin]
   );
 
   const syncUrlToPage = useCallback((page, replace = false) => {
@@ -128,8 +131,8 @@ function MainApp() {
   }, [currentPage, resolveSafePage, syncUrlToPage]);
 
   const handleNavigate = useCallback(
-    (page) => {
-      const safePage = resolveSafePage(page);
+    (page, { forceAuthenticated = false } = {}) => {
+      const safePage = resolveSafePage(page, forceAuthenticated);
       setCurrentPage(safePage);
       syncUrlToPage(safePage, false);
       window.scrollTo(0, 0);
@@ -181,7 +184,7 @@ function MainApp() {
   return (
     <div
       className={`min-h-screen bg-[#f6f6f7] dark:bg-[#0b0b0c] text-[#121214] dark:text-white flex flex-col font-sans transition-colors duration-200 ${
-        isAuthenticated ? 'pb-16 lg:pb-0' : ''
+        hasSession ? 'pb-16 lg:pb-0' : ''
       }`}
     >
       {/* Top Regulatory Risk Disclosure */}
@@ -241,12 +244,12 @@ function MainApp() {
             {resolvedPage === 'login' ? (
               <LoginPage
                 onSwitchToRegister={() => handleNavigate('register')}
-                onSuccess={() => handleNavigate('dashboard')}
+                onSuccess={() => handleNavigate('dashboard', { forceAuthenticated: true })}
               />
             ) : (
               <RegisterPage
                 onSwitchToLogin={() => handleNavigate('login')}
-                onSuccess={() => handleNavigate('dashboard')}
+                onSuccess={() => handleNavigate('dashboard', { forceAuthenticated: true })}
               />
             )}
           </main>
@@ -261,7 +264,7 @@ function MainApp() {
           />
 
           <main className="flex-1">
-            {!isAuthenticated && resolvedPage === 'home' && (
+            {!hasSession && resolvedPage === 'home' && (
               <HomePage
                 onNavigate={handleNavigate}
                 onOpenAuth={handleOpenAuth}
@@ -270,7 +273,7 @@ function MainApp() {
             {resolvedPage === 'markets' && (
               <MarketsPage onNavigate={handleNavigate} />
             )}
-            {isAuthenticated && resolvedPage === 'trade' && (
+            {hasSession && resolvedPage === 'trade' && (
               <TradingTerminalPage />
             )}
             {resolvedPage === 'how-it-works' && (
@@ -338,7 +341,7 @@ function MainApp() {
       )}
 
       {/* Mobile Bottom Navigation Bar (Authenticated users only) */}
-      {isAuthenticated && (
+      {hasSession && (
         <MobileBottomNav
           activePage={resolvedPage}
           setActivePage={handleNavigate}
@@ -351,7 +354,7 @@ function MainApp() {
         initialMode={authModalState.mode}
         onClose={handleCloseAuth}
         onSuccess={() => {
-          handleNavigate('dashboard');
+          handleNavigate('dashboard', { forceAuthenticated: true });
         }}
       />
     </div>
