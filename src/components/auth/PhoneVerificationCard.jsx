@@ -10,6 +10,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import API from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 import { getStoredReferralCode } from '../../hooks/useReferralTracker';
 
 const VERIFICATION_FEE_KES = 21;
@@ -48,10 +49,32 @@ export const PhoneVerificationCard = ({
   initialPhone = '',
   onVerifiedSuccess,
 }) => {
-  const [phoneInput, setPhoneInput] = useState(initialPhone);
-  const [referralCode, setReferralCode] = useState(() => getStoredReferralCode() || '');
-  const [status, setStatus] = useState('idle'); // 'idle' | 'initiating' | 'pending_pin' | 'verifying' | 'verified' | 'error'
-  const [message, setMessage] = useState('');
+  const { user, refreshUser } = useAuth() || {};
+
+  const isAlreadyVerifiedUser = Boolean(
+    user?.phone_verified ||
+      user?.phoneVerified ||
+      String(user?.kyc_status || user?.kycStatus || '').toLowerCase() === 'verified'
+  );
+
+  const defaultPhone =
+    initialPhone ||
+    user?.verified_phone ||
+    user?.phone ||
+    '';
+
+  const [phoneInput, setPhoneInput] = useState(defaultPhone);
+  const [referralCode, setReferralCode] = useState(
+    () => getStoredReferralCode() || user?.referred_by_code || ''
+  );
+  const [status, setStatus] = useState(() =>
+    isAlreadyVerifiedUser ? 'verified' : 'idle'
+  ); // 'idle' | 'initiating' | 'pending_pin' | 'verifying' | 'verified' | 'error'
+  const [message, setMessage] = useState(() =>
+    isAlreadyVerifiedUser
+      ? 'Your phone number is already verified and your account is active.'
+      : ''
+  );
   const [checkoutRequestId, setCheckoutRequestId] = useState('');
 
   const isMountedRef = useRef(true);
@@ -64,6 +87,19 @@ export const PhoneVerificationCard = ({
       isMountedRef.current = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!phoneInput && defaultPhone) {
+      setPhoneInput(defaultPhone);
+    }
+  }, [defaultPhone, phoneInput]);
+
+  useEffect(() => {
+    if (isAlreadyVerifiedUser && status !== 'verified') {
+      setStatus('verified');
+      setMessage('Your phone number is already verified and your account is active.');
+    }
+  }, [isAlreadyVerifiedUser, status]);
 
   useEffect(() => {
     const savedRef = getStoredReferralCode();
@@ -102,6 +138,9 @@ export const PhoneVerificationCard = ({
             response?.message ||
               'Phone number verified! Your account and joining bonus are now active.'
           );
+          if (typeof refreshUser === 'function') {
+            refreshUser();
+          }
           if (onVerifiedSuccess && !verifiedCallbackFiredRef.current) {
             verifiedCallbackFiredRef.current = true;
             onVerifiedSuccess(response);
@@ -122,7 +161,7 @@ export const PhoneVerificationCard = ({
           setStatus('pending_pin');
           setMessage(
             response?.message ||
-              'Payment not confirmed yet. Complete the KSh 21 M-Pesa prompt on your phone, then click Check Status.'
+              'Payment not confirmed yet. Complete the KSh 21 M-Pesa prompt on your phone, then click Confirm Verification.'
           );
         }
       } catch (err) {
@@ -135,7 +174,14 @@ export const PhoneVerificationCard = ({
         }
       }
     },
-    [checkoutRequestId, formattedPhone, isValidKenyanPhone, onVerifiedSuccess, referralCode]
+    [
+      checkoutRequestId,
+      formattedPhone,
+      isValidKenyanPhone,
+      onVerifiedSuccess,
+      referralCode,
+      refreshUser,
+    ]
   );
 
   // Auto-poll while waiting for the user to enter their M-Pesa PIN
@@ -162,6 +208,12 @@ export const PhoneVerificationCard = ({
     setMessage('');
     verifiedCallbackFiredRef.current = false;
 
+    if (isAlreadyVerifiedUser) {
+      setStatus('verified');
+      setMessage('Your phone number is already verified.');
+      return;
+    }
+
     if (!isValidKenyanPhone) {
       setStatus('error');
       setMessage('Enter a valid Kenyan M-Pesa number (e.g., 0712 345 678 or 254712345678).');
@@ -177,6 +229,21 @@ export const PhoneVerificationCard = ({
       });
 
       if (!isMountedRef.current) return;
+
+      if (response?.alreadyVerified || response?.verified === true) {
+        setStatus('verified');
+        setMessage(
+          response?.message || 'Phone number is already verified.'
+        );
+        if (typeof refreshUser === 'function') {
+          refreshUser();
+        }
+        if (onVerifiedSuccess && !verifiedCallbackFiredRef.current) {
+          verifiedCallbackFiredRef.current = true;
+          onVerifiedSuccess(response);
+        }
+        return;
+      }
 
       if (response?.success) {
         setCheckoutRequestId(
@@ -221,15 +288,25 @@ export const PhoneVerificationCard = ({
           </div>
           <div>
             <h2 className="text-sm sm:text-base font-bold text-[#121214] dark:text-white">
-              Phone Verification (KSh {VERIFICATION_FEE_KES})
+              {status === 'verified'
+                ? 'Phone Verified'
+                : `Phone Verification (KSh ${VERIFICATION_FEE_KES})`}
             </h2>
             <p className="text-[11px] text-[#6e6e73] dark:text-[#8e8e93]">
-              Anti-fraud M-Pesa check to unlock trading & bonuses
+              {status === 'verified'
+                ? 'Anti-fraud check complete · Account & bonuses active'
+                : 'Anti-fraud M-Pesa check to unlock trading & bonuses'}
             </p>
           </div>
         </div>
-        <span className="px-2 py-1 text-[10px] font-mono font-bold rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shrink-0">
-          KSh {VERIFICATION_FEE_KES}
+        <span
+          className={`px-2 py-1 text-[10px] font-mono font-bold rounded-lg border shrink-0 ${
+            status === 'verified'
+              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40'
+              : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+          }`}
+        >
+          {status === 'verified' ? 'VERIFIED' : `KSh ${VERIFICATION_FEE_KES}`}
         </span>
       </div>
 
@@ -237,35 +314,41 @@ export const PhoneVerificationCard = ({
       <div className="p-3 rounded-xl bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] space-y-1.5 text-xs">
         <div className="flex items-center gap-1.5 font-semibold text-[#121214] dark:text-white">
           <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-          <span>Why KSh {VERIFICATION_FEE_KES}?</span>
+          <span>
+            {status === 'verified' ? 'Verification Benefits Active' : `Why KSh ${VERIFICATION_FEE_KES}?`}
+          </span>
         </div>
         <p className="text-[11px] text-[#6e6e73] dark:text-[#8e8e93] leading-relaxed">
-          Prevents fake accounts and bot abuse while activating your new-user joining bonus and full FX Kenya terminal access.
+          {status === 'verified'
+            ? 'Your M-Pesa number is confirmed. You will not be prompted again for KSh 21 verification.'
+            : 'Prevents fake accounts and bot abuse while activating your new-user joining bonus and full FX Kenya terminal access.'}
         </p>
       </div>
 
       {/* Active Referral Code Banner / Input */}
-      <div className="space-y-1.5">
-        <label className="flex items-center justify-between text-[11px] font-semibold text-[#121214] dark:text-slate-300">
-          <span className="flex items-center gap-1">
-            <Users className="w-3.5 h-3.5 text-[#f9572a]" />
-            <span>Referral Code (Optional)</span>
-          </span>
-          {referralCode && (
-            <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">
-              Applied
+      {status !== 'verified' && (
+        <div className="space-y-1.5">
+          <label className="flex items-center justify-between text-[11px] font-semibold text-[#121214] dark:text-slate-300">
+            <span className="flex items-center gap-1">
+              <Users className="w-3.5 h-3.5 text-[#f9572a]" />
+              <span>Referral Code (Optional)</span>
             </span>
-          )}
-        </label>
-        <input
-          type="text"
-          value={referralCode}
-          onChange={(e) => setReferralCode(e.target.value)}
-          placeholder="e.g. ENOCK58"
-          disabled={status === 'verified' || status === 'initiating' || status === 'verifying'}
-          className="w-full px-3 py-2 text-xs font-mono bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white focus:outline-none focus:border-[#f9572a]"
-        />
-      </div>
+            {referralCode && (
+              <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">
+                Applied
+              </span>
+            )}
+          </label>
+          <input
+            type="text"
+            value={referralCode}
+            onChange={(e) => setReferralCode(e.target.value)}
+            placeholder="e.g. ENOCK58"
+            disabled={status === 'initiating' || status === 'verifying'}
+            className="w-full px-3 py-2 text-xs font-mono bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white focus:outline-none focus:border-[#f9572a]"
+          />
+        </div>
+      )}
 
       {/* Form */}
       <form onSubmit={handleInitiateVerification} className="space-y-3.5">
@@ -311,6 +394,8 @@ export const PhoneVerificationCard = ({
           >
             {status === 'verified' ? (
               <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+            ) : status === 'pending_pin' || status === 'verifying' ? (
+              <Loader2 className="w-4 h-4 animate-spin shrink-0 mt-0.5" />
             ) : (
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             )}

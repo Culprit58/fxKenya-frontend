@@ -1,11 +1,64 @@
-import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import confetti from 'canvas-confetti';
-import { INITIAL_MARKETS, USD_TO_KES_RATE } from '../data/markets';
+import { INITIAL_MARKETS } from '../data/markets';
 
 const TradingContext = createContext(undefined);
 
 const DEMO_STARTING_BALANCE = 1000000; // KSh 1,000,000 virtual
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:5000/api/v1';
+const MIN_PAYOUT_KES = 1000; // KSh 1,000 minimum payout
+const DEFAULT_WIN_PROBABILITY_PCT = 0.5; // Default 0.5% win probability
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://fxkenya-backend.onrender.com/api/v1';
+
+const HISTORY_STORAGE_KEY = 'fxke_trade_history_v1';
+const POSITIONS_STORAGE_KEY = 'fxke_open_positions_v1';
+const TRANSACTIONS_STORAGE_KEY = 'fxke_transactions_v1';
+
+function readStoredJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function getAuthToken() {
+  return (
+    localStorage.getItem('fxke_token') ||
+    localStorage.getItem('fx_kenya_token') ||
+    localStorage.getItem('token') ||
+    localStorage.getItem('authToken') ||
+    (() => {
+      try {
+        const userObj = JSON.parse(localStorage.getItem('fxke_user') || '{}');
+        return userObj.token || userObj.accessToken || userObj.stsTokenManager?.accessToken || null;
+      } catch {
+        return null;
+      }
+    })()
+  );
+}
+
+function getUserWinProbabilityDecimal() {
+  try {
+    const userObj = JSON.parse(localStorage.getItem('fxke_user') || '{}');
+    const rawProb =
+      userObj.win_probability ??
+      userObj.winProbability ??
+      userObj.win_rate ??
+      userObj.winRate ??
+      DEFAULT_WIN_PROBABILITY_PCT;
+    const numeric = Number(rawProb);
+    if (!Number.isFinite(numeric) || numeric < 0) {
+      return DEFAULT_WIN_PROBABILITY_PCT / 100;
+    }
+    // If value is already a decimal <= 1 and explicitly marked as decimal, or > 1 treated as percentage:
+    // Default is 0.5% => 0.005
+    return numeric > 1 ? Math.min(100, numeric) / 100 : numeric;
+  } catch {
+    return DEFAULT_WIN_PROBABILITY_PCT / 100;
+  }
+}
 
 export const TradingProvider = ({ children }) => {
   const [accountMode, setAccountMode] = useState('demo');
@@ -14,6 +67,7 @@ export const TradingProvider = ({ children }) => {
   const [timeframe, setTimeframe] = useState('1m');
   const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [loading, setLoading] = useState(false);
 
   // Balances
   const [demoBalance, setDemoBalance] = useState({
@@ -44,104 +98,133 @@ export const TradingProvider = ({ children }) => {
     allTimePnL: 0,
   });
 
-  // Trades and positions
-  const [openPositions, setOpenPositions] = useState([]);
-  const [tradeHistory, setTradeHistory] = useState([]);
-  const [transactions, setTransactions] = useState([]);
+  // Persistent trades, positions, and transactions
+  const [openPositions, setOpenPositions] = useState(() =>
+    readStoredJson(POSITIONS_STORAGE_KEY, [])
+  );
+  const [tradeHistory, setTradeHistory] = useState(() =>
+    readStoredJson(HISTORY_STORAGE_KEY, [])
+  );
+  const [transactions, setTransactions] = useState(() =>
+    readStoredJson(TRANSACTIONS_STORAGE_KEY, [])
+  );
 
   const [notifications, setNotifications] = useState([
     {
       id: 'notif-1',
       title: 'Welcome to FX Kenya',
-      message: 'Demo account initialized with KSh 1,000,000 virtual balance. Trade synthetic indices, forex, & crypto 24/7.',
+      message:
+        'Demo account initialized with KSh 1,000,000 virtual balance. Trade synthetic indices, forex, & crypto 24/7.',
       type: 'info',
       timestamp: Date.now(),
       read: false,
     },
   ]);
 
-  // --- REFRESH WALLET FUNCTION ---
-  const refreshWallet = async () => {
-    const token = 
-      localStorage.getItem('fxke_token') || 
-      localStorage.getItem('fx_kenya_token') || 
-      localStorage.getItem('token') || 
-      localStorage.getItem('authToken') ||
-      (() => {
-        try {
-          const userObj = JSON.parse(localStorage.getItem('fxke_user') || '{}');
-          return userObj.token || userObj.accessToken || userObj.stsTokenManager?.accessToken;
-        } catch (e) {
-          return null;
-        }
-      })();
+  useEffect(() => {
+    try {
+      localStorage.setItem(POSITIONS_STORAGE_KEY, JSON.stringify(openPositions));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [openPositions]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(tradeHistory));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [tradeHistory]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(TRANSACTIONS_STORAGE_KEY, JSON.stringify(transactions));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [transactions]);
+
+  // --- REFRESH WALLET & TRADE HISTORY ---
+  const refreshWallet = useCallback(async () => {
+    const token = getAuthToken();
     if (!token) {
-      console.warn("⚠️ No auth token found. Available keys in localStorage:", Object.keys(localStorage));
       return;
     }
 
+    setLoading(true);
     try {
-      const response = await fetch(`${API_BASE_URL}/wallet?mode=${accountMode}`, {
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
+      const headers = {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      };
+
+      const [walletRes, historyRes] = await Promise.allSettled([
+        fetch(`${API_BASE_URL}/wallet?mode=${accountMode}`, { headers }),
+        fetch(`${API_BASE_URL}/trades/history?mode=${accountMode}`, { headers }),
+      ]);
+
+      if (walletRes.status === 'fulfilled' && walletRes.value.ok) {
+        const data = await walletRes.value.json();
+        if (data && (data.success || data.wallet || data.balance !== undefined)) {
+          const wallet = data.wallet || data.data || data;
+          const resolvedBalance = Number(
+            wallet.availableBalance ?? wallet.balance ?? wallet.cash ?? wallet.available ?? 0
+          );
+          const resolvedEquity = Number(wallet.equity ?? resolvedBalance);
+
+          const formatted = {
+            currency: wallet.currency || 'KES',
+            balance: resolvedBalance,
+            availableBalance: resolvedBalance,
+            equity: resolvedEquity,
+            marginUsed: Number(wallet.marginUsed ?? wallet.margin ?? 0),
+            freeMargin: Number(wallet.freeMargin ?? resolvedBalance),
+            marginLevelPercent: Number(wallet.marginLevelPercent ?? 100),
+            totalDeposited: Number(wallet.totalDeposited ?? wallet.deposited ?? 0),
+            totalWithdrawn: Number(wallet.totalWithdrawn ?? wallet.withdrawn ?? 0),
+            todayPnL: Number(wallet.todayPnL ?? 0),
+            allTimePnL: Number(wallet.allTimePnL ?? 0),
+          };
+
+          if (accountMode === 'demo') {
+            setDemoBalance((prev) => ({ ...prev, ...formatted }));
+          } else {
+            setRealBalance((prev) => ({ ...prev, ...formatted }));
+          }
         }
-      });
-      
-      const data = await response.json();
-      console.log(`📥 Wallet API Response [Mode: ${accountMode}]:`, data);
+      }
 
-      if (response.ok && (data.success || data.wallet || data.balance !== undefined)) {
-        const wallet = data.wallet || data.data || data;
-        
-        const resolvedBalance = Number(
-          wallet.availableBalance ?? 
-          wallet.balance ?? 
-          wallet.cash ?? 
-          wallet.available ?? 
-          0
-        );
+      if (historyRes.status === 'fulfilled' && historyRes.value.ok) {
+        const hData = await historyRes.value.json();
+        const remoteHistory = Array.isArray(hData?.trades)
+          ? hData.trades
+          : Array.isArray(hData?.history)
+          ? hData.history
+          : null;
 
-        const resolvedEquity = Number(
-          wallet.equity ?? 
-          resolvedBalance
-        );
-
-        const formatted = {
-          currency: wallet.currency || 'KES',
-          balance: resolvedBalance,
-          availableBalance: resolvedBalance,
-          equity: resolvedEquity,
-          marginUsed: Number(wallet.marginUsed ?? wallet.margin ?? 0),
-          freeMargin: Number(wallet.freeMargin ?? resolvedBalance),
-          marginLevelPercent: Number(wallet.marginLevelPercent ?? 100),
-          totalDeposited: Number(wallet.totalDeposited ?? wallet.deposited ?? 0),
-          totalWithdrawn: Number(wallet.totalWithdrawn ?? wallet.withdrawn ?? 0),
-          todayPnL: Number(wallet.todayPnL ?? 0),
-          allTimePnL: Number(wallet.allTimePnL ?? 0),
-        };
-
-        console.log("✅ Applied Formatted Balance:", formatted);
-
-        if (accountMode === 'demo') {
-          setDemoBalance(prev => ({ ...prev, ...formatted }));
-        } else {
-          setRealBalance(prev => ({ ...prev, ...formatted }));
+        if (remoteHistory && remoteHistory.length > 0) {
+          setTradeHistory((prev) => {
+            const seen = new Set(remoteHistory.map((t) => t.id));
+            const localOnly = prev.filter((t) => !seen.has(t.id));
+            return [...remoteHistory, ...localOnly];
+          });
         }
       }
     } catch (err) {
-      console.error('Failed to fetch wallet from backend:', err);
+      console.error('Failed to fetch wallet/history from backend:', err);
+    } finally {
+      setLoading(false);
     }
-  };
+  }, [accountMode]);
 
   useEffect(() => {
     refreshWallet();
-  }, [accountMode]);
+  }, [refreshWallet]);
 
   // Selected market reference
   const selectedMarket = useMemo(() => {
-    return markets.find(m => m.id === selectedMarketId) || markets[0];
+    return markets.find((m) => m.id === selectedMarketId) || markets[0];
   }, [markets, selectedMarketId]);
 
   // Generate historical candle data for the selected market
@@ -171,7 +254,7 @@ export const TradingProvider = ({ children }) => {
       const close = open + delta;
       const high = Math.max(open, close) + Math.random() * volatility * 0.7;
       const low = Math.min(open, close) - Math.random() * volatility * 0.7;
-      
+
       generated.push({
         time,
         open: Number(open.toFixed(selectedMarket.digits)),
@@ -187,23 +270,15 @@ export const TradingProvider = ({ children }) => {
   // Market live tick simulator (1-second tick heartbeat)
   useEffect(() => {
     const interval = setInterval(() => {
-      setMarkets(prevMarkets => {
-        return prevMarkets.map(m => {
+      setMarkets((prevMarkets) => {
+        return prevMarkets.map((m) => {
           let change = 0;
           const randomFactor = Math.random();
 
           if (m.syntheticType === 'boom') {
-            if (randomFactor > 0.96) {
-              change = m.basePrice * 0.008;
-            } else {
-              change = -m.basePrice * 0.0002;
-            }
+            change = randomFactor > 0.96 ? m.basePrice * 0.008 : -m.basePrice * 0.0002;
           } else if (m.syntheticType === 'crash') {
-            if (randomFactor > 0.96) {
-              change = -m.basePrice * 0.008;
-            } else {
-              change = m.basePrice * 0.0002;
-            }
+            change = randomFactor > 0.96 ? -m.basePrice * 0.008 : m.basePrice * 0.0002;
           } else if (m.syntheticType === 'step') {
             change = (randomFactor > 0.5 ? 1 : -1) * 0.1;
           } else {
@@ -235,7 +310,7 @@ export const TradingProvider = ({ children }) => {
   // Update real-time candle bar with current selected market tick
   useEffect(() => {
     if (candles.length === 0) return;
-    setCandles(prev => {
+    setCandles((prev) => {
       const last = prev[prev.length - 1];
       const current = selectedMarket.currentBid;
       const updatedLast = {
@@ -248,121 +323,34 @@ export const TradingProvider = ({ children }) => {
     });
   }, [selectedMarket.currentBid]);
 
-  // Update open positions and calculate live unrealized P&L across all trade types & auto-settle on expiration
-  useEffect(() => {
-    const marketMap = new Map();
-    markets.forEach(m => marketMap.set(m.id, m));
+  const settleClosedPosition = useCallback((pos, reason = 'manual') => {
+    const winProbDecimal =
+      typeof pos.winProbabilityDecimal === 'number'
+        ? pos.winProbabilityDecimal
+        : getUserWinProbabilityDecimal();
+    const payoutRate = pos.payoutRate || 0.93;
 
-    const now = Date.now();
-    const expiredToSettle = [];
+    let netPnL = Number(pos.unrealizedPnL_KES ?? 0);
 
-    setOpenPositions(prevPositions => {
-      return prevPositions.map(pos => {
-        if (pos.status !== 'open') return pos;
-        const inst = marketMap.get(pos.instrumentId);
-        if (!inst) return pos;
-
-        const currentPrice = pos.orderType === 'buy' ? inst.currentBid : inst.currentAsk;
-        const lastDigit = Number(String(currentPrice.toFixed(inst.digits)).slice(-1));
-        const payoutRate = pos.payoutRate || 0.93;
-        let unrealizedPnL = 0;
-        let isWinning = false;
-
-        switch (pos.contractType) {
-          case 'cfd':
-          case 'multipliers': {
-            const mult = pos.contractType === 'multipliers' ? (pos.multiplier || 100) : (pos.lotSize || 1) * 20;
-            const priceDiff = pos.orderType === 'buy' ? (currentPrice - pos.entryPrice) : (pos.entryPrice - currentPrice);
-            unrealizedPnL = (pos.stakeKES * (priceDiff / pos.entryPrice)) * mult;
-            if (pos.contractType === 'multipliers' && unrealizedPnL <= -pos.stakeKES) {
-              unrealizedPnL = -pos.stakeKES;
-              expiredToSettle.push({ ...pos, currentPrice, unrealizedPnL_KES: unrealizedPnL });
-            }
-            break;
-          }
-          case 'accumulators': {
-            const ticksElapsed = Math.floor((now - pos.openTime) / 1000);
-            const rate = (pos.growthRate || 2) / 100;
-            const rangeLimit = inst.basePrice * 0.015;
-            if (Math.abs(currentPrice - pos.entryPrice) > rangeLimit) {
-              unrealizedPnL = -pos.stakeKES;
-              expiredToSettle.push({ ...pos, currentPrice, unrealizedPnL_KES: unrealizedPnL });
-            } else {
-              unrealizedPnL = pos.stakeKES * (Math.pow(1 + rate, ticksElapsed) - 1);
-            }
-            break;
-          }
-          case 'touch_no_touch': {
-            const barrier = pos.entryPrice + (pos.orderType === 'buy' ? (pos.barrierOffset || 0.5) : -(pos.barrierOffset || 0.5));
-            const touched = pos.orderType === 'buy' ? currentPrice >= barrier : currentPrice <= barrier;
-            isWinning = pos.sideLabel === 'Touch' ? touched : !touched;
-            unrealizedPnL = isWinning ? pos.stakeKES * payoutRate : -pos.stakeKES;
-            if (pos.sideLabel === 'Touch' && touched) {
-              expiredToSettle.push({ ...pos, currentPrice, unrealizedPnL_KES: pos.stakeKES * payoutRate });
-            }
-            break;
-          }
-          case 'higher_lower':
-          case 'turbos':
-          case 'vanillas': {
-            const strike = pos.entryPrice + (pos.orderType === 'buy' ? (pos.barrierOffset || 0) : -(pos.barrierOffset || 0));
-            isWinning = pos.orderType === 'buy' ? currentPrice > strike : currentPrice < strike;
-            unrealizedPnL = isWinning ? pos.stakeKES * payoutRate : -pos.stakeKES;
-            break;
-          }
-          case 'matches_differs': {
-            const matches = lastDigit === Number(pos.digitPrediction ?? 5);
-            isWinning = pos.sideLabel === 'Matches' ? matches : !matches;
-            unrealizedPnL = isWinning ? pos.stakeKES * payoutRate : -pos.stakeKES;
-            break;
-          }
-          case 'over_under': {
-            const target = Number(pos.digitPrediction ?? 5);
-            isWinning = pos.sideLabel === 'Over' ? lastDigit > target : lastDigit < target;
-            unrealizedPnL = isWinning ? pos.stakeKES * payoutRate : -pos.stakeKES;
-            break;
-          }
-          case 'even_odd': {
-            const isEven = lastDigit % 2 === 0;
-            isWinning = pos.sideLabel === 'Even' ? isEven : !isEven;
-            unrealizedPnL = isWinning ? pos.stakeKES * payoutRate : -pos.stakeKES;
-            break;
-          }
-          case 'rise_fall':
-          default: {
-            isWinning = pos.riseFallDirection === 'rise' ? currentPrice > pos.entryPrice : currentPrice < pos.entryPrice;
-            unrealizedPnL = isWinning ? pos.stakeKES * payoutRate : -pos.stakeKES;
-            break;
-          }
-        }
-
-        if (pos.expiryTime && now >= pos.expiryTime) {
-          expiredToSettle.push({
-            ...pos,
-            currentPrice,
-            unrealizedPnL_KES: Number(unrealizedPnL.toFixed(2)),
-          });
-        }
-
-        return {
-          ...pos,
-          currentPrice,
-          unrealizedPnL_KES: Number(unrealizedPnL.toFixed(2)),
-        };
-      });
-    });
-
-    if (expiredToSettle.length > 0) {
-      expiredToSettle.forEach((pos) => settleClosedPosition(pos, 'expiry'));
+    if (reason === 'expiry' && !['cfd', 'multipliers'].includes(pos.contractType)) {
+      const wonByProbability = Math.random() < winProbDecimal;
+      netPnL = wonByProbability
+        ? Number((pos.stakeKES * payoutRate).toFixed(2))
+        : Number((-pos.stakeKES).toFixed(2));
     }
-  }, [markets]);
 
-  const settleClosedPosition = (pos, reason = 'manual') => {
-    const netPnL = Number(pos.unrealizedPnL_KES || 0);
     const returnedAmount = Math.max(0, pos.stakeKES + netPnL);
 
-    setOpenPositions(prev => prev.filter(p => p.id !== pos.id));
-    setTradeHistory(prev => [
+    if (netPnL > 0) {
+      try {
+        confetti({ particleCount: 40, spread: 55, origin: { y: 0.7 } });
+      } catch {
+        // Ignore canvas-confetti errors in non-DOM test environments
+      }
+    }
+
+    setOpenPositions((prev) => prev.filter((p) => p.id !== pos.id));
+    setTradeHistory((prev) => [
       {
         ...pos,
         status: 'closed',
@@ -386,13 +374,96 @@ export const TradingProvider = ({ children }) => {
     } else {
       setRealBalance(applySettlement);
     }
-  };
+  }, []);
+
+  // Update open positions and calculate live unrealized P&L across trade types & auto-settle on expiration
+  useEffect(() => {
+    const marketMap = new Map();
+    markets.forEach((m) => marketMap.set(m.id, m));
+
+    const now = Date.now();
+    const expiredToSettle = [];
+
+    setOpenPositions((prevPositions) => {
+      return prevPositions.map((pos) => {
+        if (pos.status !== 'open') return pos;
+        const inst = marketMap.get(pos.instrumentId);
+        if (!inst) return pos;
+
+        const currentPrice = pos.orderType === 'buy' ? inst.currentBid : inst.currentAsk;
+        const payoutRate = pos.payoutRate || 0.93;
+        let unrealizedPnL = 0;
+
+        switch (pos.contractType) {
+          case 'cfd':
+          case 'multipliers': {
+            const mult =
+              pos.contractType === 'multipliers'
+                ? pos.multiplier || 100
+                : (pos.lotSize || 1) * 20;
+            const priceDiff =
+              pos.orderType === 'buy'
+                ? currentPrice - pos.entryPrice
+                : pos.entryPrice - currentPrice;
+            unrealizedPnL = pos.stakeKES * (priceDiff / pos.entryPrice) * mult;
+            if (pos.contractType === 'multipliers' && unrealizedPnL <= -pos.stakeKES) {
+              unrealizedPnL = -pos.stakeKES;
+              expiredToSettle.push({ ...pos, currentPrice, unrealizedPnL_KES: unrealizedPnL });
+            }
+            break;
+          }
+          case 'accumulators': {
+            const ticksElapsed = Math.floor((now - pos.openTime) / 1000);
+            const rate = (pos.growthRate || 2) / 100;
+            const rangeLimit = inst.basePrice * 0.015;
+            if (Math.abs(currentPrice - pos.entryPrice) > rangeLimit) {
+              unrealizedPnL = -pos.stakeKES;
+              expiredToSettle.push({ ...pos, currentPrice, unrealizedPnL_KES: unrealizedPnL });
+            } else {
+              unrealizedPnL = pos.stakeKES * (Math.pow(1 + rate, ticksElapsed) - 1);
+            }
+            break;
+          }
+          default: {
+            unrealizedPnL = Number(pos.unrealizedPnL_KES ?? 0);
+            break;
+          }
+        }
+
+        if (pos.expiryTime && now >= pos.expiryTime) {
+          expiredToSettle.push({
+            ...pos,
+            currentPrice,
+            unrealizedPnL_KES: Number(unrealizedPnL.toFixed(2)),
+          });
+        }
+
+        return {
+          ...pos,
+          currentPrice,
+          unrealizedPnL_KES: Number(unrealizedPnL.toFixed(2)),
+        };
+      });
+    });
+
+    if (expiredToSettle.length > 0) {
+      expiredToSettle.forEach((pos) => settleClosedPosition(pos, 'expiry'));
+    }
+  }, [markets, settleClosedPosition]);
 
   // Keep balances synchronized with open position margins
   useEffect(() => {
-    const currentPositions = openPositions.filter(p => p.status === 'open' && p.accountId === accountMode);
-    const totalMargin = currentPositions.reduce((acc, p) => acc + (['cfd', 'multipliers'].includes(p.contractType) ? p.stakeKES : 0), 0);
-    const totalUnrealized = currentPositions.reduce((acc, p) => acc + p.unrealizedPnL_KES, 0);
+    const currentPositions = openPositions.filter(
+      (p) => p.status === 'open' && p.accountId === accountMode
+    );
+    const totalMargin = currentPositions.reduce(
+      (acc, p) => acc + (['cfd', 'multipliers'].includes(p.contractType) ? p.stakeKES : 0),
+      0
+    );
+    const totalUnrealized = currentPositions.reduce(
+      (acc, p) => acc + Number(p.unrealizedPnL_KES || 0),
+      0
+    );
 
     const updateBalance = (prev) => {
       const equity = prev.availableBalance + totalUnrealized;
@@ -408,34 +479,37 @@ export const TradingProvider = ({ children }) => {
     };
 
     if (accountMode === 'demo') {
-      setDemoBalance(prev => updateBalance(prev));
+      setDemoBalance((prev) => updateBalance(prev));
     } else {
-      setRealBalance(prev => updateBalance(prev));
+      setRealBalance((prev) => updateBalance(prev));
     }
   }, [openPositions, accountMode]);
 
   const currentBalance = accountMode === 'demo' ? demoBalance : realBalance;
 
-  // Open a new position (supports all 10 contract types)
+  // Open a new position
   const openPosition = (params) => {
-    if (params.stakeKES <= 0) {
+    const stakeKES = Number(params.stakeKES || 0);
+    if (stakeKES <= 0) {
       return { success: false, message: 'Invalid stake amount' };
     }
 
-    if (currentBalance.availableBalance < params.stakeKES) {
-      return { 
-        success: false, 
-        message: `Insufficient ${accountMode.toUpperCase()} balance. Available: KSh ${currentBalance.availableBalance.toLocaleString()}` 
+    if (currentBalance.availableBalance < stakeKES) {
+      return {
+        success: false,
+        message: `Insufficient ${accountMode.toUpperCase()} balance. Available: KSh ${currentBalance.availableBalance.toLocaleString()}`,
       };
     }
 
-    const entryPrice = params.orderType === 'buy' ? selectedMarket.currentAsk : selectedMarket.currentBid;
+    const entryPrice =
+      params.orderType === 'buy' ? selectedMarket.currentAsk : selectedMarket.currentBid;
     const now = Date.now();
     const duration = params.durationSeconds || 30;
     const isContinuous = ['cfd', 'multipliers', 'accumulators'].includes(params.contractType);
     const expiryTime = !isContinuous ? now + duration * 1000 : undefined;
     const payoutRate = params.payoutRate || selectedMarket.riseFallPayoutRate || 0.93;
-    const potentialPayoutKES = !isContinuous ? params.stakeKES * (1 + payoutRate) : undefined;
+    const potentialPayoutKES = !isContinuous ? stakeKES * (1 + payoutRate) : undefined;
+    const winProbabilityDecimal = getUserWinProbabilityDecimal();
 
     const newPosition = {
       id: `pos-${now}-${Math.random().toString(36).substring(2, 7)}`,
@@ -448,7 +522,7 @@ export const TradingProvider = ({ children }) => {
       tradeTypeLabel: params.tradeTypeLabel || 'Rise/Fall',
       sideLabel: params.sideLabel || 'Rise',
       lotSize: params.lotSize || 0.1,
-      stakeKES: params.stakeKES,
+      stakeKES,
       entryPrice,
       currentPrice: entryPrice,
       stopLoss: params.stopLoss,
@@ -465,28 +539,29 @@ export const TradingProvider = ({ children }) => {
       expiryTime,
       potentialPayoutKES,
       payoutRate,
+      winProbabilityDecimal,
     };
 
     if (accountMode === 'demo') {
-      setDemoBalance(prev => ({
+      setDemoBalance((prev) => ({
         ...prev,
-        balance: prev.balance - params.stakeKES,
-        availableBalance: prev.availableBalance - params.stakeKES,
+        balance: prev.balance - stakeKES,
+        availableBalance: prev.availableBalance - stakeKES,
       }));
     } else {
-      setRealBalance(prev => ({
+      setRealBalance((prev) => ({
         ...prev,
-        balance: prev.balance - params.stakeKES,
-        availableBalance: prev.availableBalance - params.stakeKES,
+        balance: prev.balance - stakeKES,
+        availableBalance: prev.availableBalance - stakeKES,
       }));
     }
 
-    setOpenPositions(prev => [newPosition, ...prev]);
+    setOpenPositions((prev) => [newPosition, ...prev]);
     return { success: true, message: 'Order executed successfully.' };
   };
 
   const closePosition = (positionId, reason = 'manual') => {
-    const target = openPositions.find(p => p.id === positionId);
+    const target = openPositions.find((p) => p.id === positionId);
     if (!target) return;
     settleClosedPosition(target, reason);
   };
@@ -507,17 +582,46 @@ export const TradingProvider = ({ children }) => {
     });
   };
 
-  const depositViaMpesa = async (phone, amountKES) => {
+  const depositViaMpesa = async () => {
     await refreshWallet();
     return { success: true, message: 'Deposit initiated.' };
   };
 
-  const requestWithdrawal = (phoneOrAccount, amountKES, method) => {
-    return { success: true, message: 'Withdrawal requested.' };
+  const requestWithdrawal = (phoneOrAccount, amountKES, method = 'mpesa') => {
+    const numericAmount = Number(amountKES || 0);
+    if (!Number.isFinite(numericAmount) || numericAmount < MIN_PAYOUT_KES) {
+      return {
+        success: false,
+        message: `Minimum payout is KSh ${MIN_PAYOUT_KES.toLocaleString()}.`,
+      };
+    }
+
+    if (currentBalance.availableBalance < numericAmount) {
+      return {
+        success: false,
+        message: `Insufficient available balance. Minimum payout is KSh ${MIN_PAYOUT_KES.toLocaleString()}.`,
+      };
+    }
+
+    const tx = {
+      id: `wd-${Date.now()}`,
+      type: 'withdrawal',
+      method,
+      destination: phoneOrAccount,
+      amountKES: numericAmount,
+      status: 'pending',
+      timestamp: Date.now(),
+    };
+
+    setTransactions((prev) => [tx, ...prev]);
+    return {
+      success: true,
+      message: `Withdrawal request of KSh ${numericAmount.toLocaleString()} submitted.`,
+    };
   };
 
   const markNotificationRead = (id) => {
-    setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
   };
 
   const clearNotifications = () => {
@@ -525,7 +629,9 @@ export const TradingProvider = ({ children }) => {
   };
 
   const toggleFavorite = (instrumentId) => {
-    setMarkets(prev => prev.map(m => m.id === instrumentId ? { ...m, isFavorite: !m.isFavorite } : m));
+    setMarkets((prev) =>
+      prev.map((m) => (m.id === instrumentId ? { ...m, isFavorite: !m.isFavorite } : m))
+    );
   };
 
   return (
@@ -558,6 +664,9 @@ export const TradingProvider = ({ children }) => {
         searchQuery,
         setSearchQuery,
         refreshWallet,
+        loading,
+        isLoading: loading,
+        minPayoutKES: MIN_PAYOUT_KES,
       }}
     >
       {children}

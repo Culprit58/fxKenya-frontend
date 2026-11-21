@@ -60,7 +60,7 @@ export const SupportPage = () => {
                 <Phone className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <div>
                   <strong className="text-[#121214] dark:text-white block">Safaricom Direct Helpline</strong>
-                  <span className="text-[#6e6e73] dark:text-slate-400 font-mono">+254 700 892 040</span>
+                  <span className="text-[#6e6e73] dark:text-slate-400 font-mono">+254 772 540 171</span>
                 </div>
               </div>
 
@@ -85,7 +85,7 @@ export const SupportPage = () => {
           <div className="p-5 bg-white dark:bg-[#0e1422] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-2 text-xs text-[#6e6e73] dark:text-slate-400 shadow-sm">
             <h4 className="font-bold text-[#121214] dark:text-white">Need immediate M-Pesa assistance?</h4>
             <p>
-              Quote your Daraja reference code (e.g. QHK82937JD) on any transaction-related inquiry for expedited resolution within 10 minutes.
+              Quote your transaction reference code (e.g. QHK82937JD) on any transaction-related inquiry for expedited resolution within 10 minutes.
             </p>
           </div>
         </div>

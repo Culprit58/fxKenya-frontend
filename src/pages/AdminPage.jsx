@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useTrading } from '../context/TradingContext';
 import { useAuth } from '../context/AuthContext';
 import { formatKES } from '../data/markets';
@@ -11,10 +11,26 @@ import {
   RefreshCw,
   CheckCircle2,
   XCircle,
-  Gift
+  Gift,
+  Loader2,
+  Percent,
+  Save,
 } from 'lucide-react';
 
 const ADMIN_ROLES = new Set(['admin', 'superadmin', 'administrator']);
+const DEFAULT_WIN_PROBABILITY_PCT = 0.5;
+
+function getUserWinProbPct(u) {
+  const raw =
+    u?.win_probability ??
+    u?.winProbability ??
+    u?.win_rate ??
+    u?.winRate ??
+    DEFAULT_WIN_PROBABILITY_PCT;
+  const num = Number(raw);
+  if (!Number.isFinite(num) || num < 0) return DEFAULT_WIN_PROBABILITY_PCT;
+  return Number(num.toFixed(2));
+}
 
 export const AdminPage = ({ onNavigate }) => {
   const { openPositions, transactions = [] } = useTrading();
@@ -23,6 +39,8 @@ export const AdminPage = ({ onNavigate }) => {
   const [searchUser, setSearchUser] = useState('');
   const [activeAdminTab, setActiveAdminTab] = useState('overview');
   const [usersList, setUsersList] = useState([]);
+  const [probDrafts, setProbDrafts] = useState({});
+  const [savingProbUid, setSavingProbUid] = useState(null);
   const [withdrawalQueue, setWithdrawalQueue] = useState([]);
   const [referralPayouts, setReferralPayouts] = useState([]);
   const [stats, setStats] = useState({
@@ -50,7 +68,6 @@ export const AdminPage = ({ onNavigate }) => {
     }
   }, [onNavigate]);
 
-  // Silently send non-admin visitors back to the dashboard
   useEffect(() => {
     if (!isAdmin) {
       redirectToDashboard();
@@ -75,6 +92,15 @@ export const AdminPage = ({ onNavigate }) => {
       }
       setUsersList(loadedUsers);
 
+      const nextDrafts = {};
+      for (const u of loadedUsers) {
+        const uid = u.uid || u.id;
+        if (uid) {
+          nextDrafts[uid] = String(getUserWinProbPct(u));
+        }
+      }
+      setProbDrafts(nextDrafts);
+
       let loadedWithdrawals = [];
       let totalDep = 0;
       let totalWithdrawn = 0;
@@ -86,10 +112,10 @@ export const AdminPage = ({ onNavigate }) => {
         for (const t of allTx) {
           const amt = Number(t.amount_kes ?? t.amount ?? 0);
           const status = String(t.status || '').toLowerCase();
-          if (status === 'completed' || status === 'success') {
+          if (status === 'completed' || status === 'success' || status === 'verified') {
             if (t.type === 'deposit') totalDep += amt;
             if (t.type === 'withdrawal') totalWithdrawn += amt;
-            if (t.type === 'phone_verification') verFees += amt;
+            if (t.type === 'phone_verification' || t.type === 'verification') verFees += amt;
           }
         }
       } else {
@@ -97,19 +123,29 @@ export const AdminPage = ({ onNavigate }) => {
       }
       setWithdrawalQueue(loadedWithdrawals);
 
+      const verifiedCount = loadedUsers.filter((u) => {
+        const kycVal = String(u.kyc_status || u.kycStatus || u.kyc || '').toLowerCase();
+        return Boolean(u.phone_verified || u.phoneVerified || kycVal === 'verified');
+      }).length;
+
+      if (verFees === 0 && verifiedCount > 0) {
+        verFees = verifiedCount * 21;
+      }
+
       let loadedReferrals = [];
       let totalRefPaid = 0;
       if (refRes.status === 'fulfilled' && refRes.value?.success) {
         loadedReferrals = refRes.value.payouts || refRes.value.referrals || [];
         for (const r of loadedReferrals) {
-          totalRefPaid += Number(r.referral_reward_kes ?? r.reward_amount_kes ?? 5);
+          totalRefPaid += Number(
+            r.accumulated_kes ??
+              r.referral_reward_kes ??
+              r.reward_amount_kes ??
+              5
+          );
         }
       }
       setReferralPayouts(loadedReferrals);
-
-      const verifiedCount = loadedUsers.filter(
-        (u) => String(u.kyc_status || u.kycStatus || u.kyc || '').toLowerCase() === 'verified'
-      ).length;
 
       setStats({
         totalUsers: loadedUsers.length,
@@ -135,10 +171,63 @@ export const AdminPage = ({ onNavigate }) => {
     }
   }, [isAdmin, fetchAdminData]);
 
-  // Render nothing while redirecting non-admin users so no admin UI is ever exposed
+  const userLookupByIdOrCode = useMemo(() => {
+    const map = new Map();
+    for (const u of usersList) {
+      const uid = u.uid || u.id;
+      const label = u.full_name || u.fullName || u.email || uid;
+      if (uid) map.set(String(uid), { ...u, label });
+      if (u.referral_code) map.set(String(u.referral_code).toUpperCase(), { ...u, label });
+    }
+    return map;
+  }, [usersList]);
+
   if (!isAdmin) {
     return null;
   }
+
+  const handleSaveWinProbability = async (targetUser) => {
+    const uid = targetUser.uid || targetUser.id;
+    const rawVal = Number(probDrafts[uid]);
+    if (!Number.isFinite(rawVal) || rawVal < 0 || rawVal > 100) {
+      setActionMsg({
+        type: 'error',
+        text: 'Win probability must be a percentage between 0% and 100% (e.g., 0.5).',
+      });
+      return;
+    }
+
+    const cleanProb = Number(rawVal.toFixed(2));
+    setSavingProbUid(uid);
+    setActionMsg(null);
+
+    try {
+      await API.post(`/admin/users/${uid}/win-probability`, {
+        win_probability: cleanProb,
+        winProbability: cleanProb,
+      });
+
+      setUsersList((prev) =>
+        prev.map((u) =>
+          (u.uid || u.id) === uid
+            ? { ...u, win_probability: cleanProb, winProbability: cleanProb }
+            : u
+        )
+      );
+
+      setActionMsg({
+        type: 'success',
+        text: `Updated ${targetUser.email || uid} win probability to ${cleanProb}%.`,
+      });
+    } catch (err) {
+      setActionMsg({
+        type: 'error',
+        text: err?.message || 'Failed to update user win probability.',
+      });
+    } finally {
+      setSavingProbUid(null);
+    }
+  };
 
   const toggleSuspend = async (targetUser) => {
     const uid = targetUser.uid || targetUser.id;
@@ -171,7 +260,9 @@ export const AdminPage = ({ onNavigate }) => {
     const uid = targetUser.uid || targetUser.id;
     setUsersList((prev) =>
       prev.map((u) =>
-        (u.uid || u.id) === uid ? { ...u, kyc_status: decision, kycStatus: decision, kyc: decision } : u
+        (u.uid || u.id) === uid
+          ? { ...u, kyc_status: decision, kycStatus: decision, kyc: decision }
+          : u
       )
     );
 
@@ -245,7 +336,7 @@ export const AdminPage = ({ onNavigate }) => {
             </h1>
           </div>
           <p className="text-xs sm:text-sm text-slate-400">
-            Live account compliance, M-Pesa/PayHero settlements, referral rewards, and open positions.
+            Live account compliance, per-user win probability (0.5% default), KSh 21 totals, and referral accumulation.
           </p>
         </div>
 
@@ -253,9 +344,9 @@ export const AdminPage = ({ onNavigate }) => {
           <div className="flex items-center p-1 bg-[#141416] border border-slate-800 rounded-xl overflow-x-auto">
             {[
               { id: 'overview', label: 'Overview' },
-              { id: 'users', label: 'User Compliance' },
+              { id: 'users', label: 'Users & Win Prob' },
               { id: 'withdrawals', label: 'Withdrawals' },
-              { id: 'referrals', label: 'KSh 21 & Referrals' },
+              { id: 'referrals', label: 'Referrals & KSh 21' },
               { id: 'trades', label: 'Open Trades' },
             ].map((t) => (
               <button
@@ -263,7 +354,9 @@ export const AdminPage = ({ onNavigate }) => {
                 type="button"
                 onClick={() => setActiveAdminTab(t.id)}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition-colors ${
-                  activeAdminTab === t.id ? 'bg-amber-600 text-white' : 'text-slate-400 hover:text-white'
+                  activeAdminTab === t.id
+                    ? 'bg-amber-600 text-white'
+                    : 'text-slate-400 hover:text-white'
                 }`}
               >
                 {t.label}
@@ -278,7 +371,7 @@ export const AdminPage = ({ onNavigate }) => {
             className="px-3 py-2 bg-[#141416] hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition-colors"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+            <span>{loading ? 'Loading...' : 'Refresh'}</span>
           </button>
         </div>
       </div>
@@ -307,9 +400,13 @@ export const AdminPage = ({ onNavigate }) => {
             <div className="p-5 bg-[#141416] border border-slate-800 rounded-2xl space-y-1">
               <span className="text-xs text-slate-400">Total Registered Users</span>
               <div className="text-xl sm:text-2xl font-mono font-bold text-white">
-                {stats.totalUsers.toLocaleString()}
+                {loading && stats.totalUsers === 0 ? (
+                  <Loader2 className="w-5 h-5 animate-spin text-amber-400" />
+                ) : (
+                  stats.totalUsers.toLocaleString()
+                )}
               </div>
-              <p className="text-[10px] text-slate-500 font-mono">Firestore users collection</p>
+              <p className="text-[10px] text-slate-500 font-mono">Default win prob: 0.5%</p>
             </div>
 
             <div className="p-5 bg-[#141416] border border-slate-800 rounded-2xl space-y-1">
@@ -317,7 +414,7 @@ export const AdminPage = ({ onNavigate }) => {
               <div className="text-xl sm:text-2xl font-mono font-bold text-emerald-400">
                 {stats.verifiedUsers.toLocaleString()}
               </div>
-              <p className="text-[10px] text-slate-500 font-mono">KSh 21 / KYC verified</p>
+              <p className="text-[10px] text-slate-500 font-mono">KSh 21 verified</p>
             </div>
 
             <div className="p-5 bg-[#141416] border border-slate-800 rounded-2xl space-y-1">
@@ -333,20 +430,20 @@ export const AdminPage = ({ onNavigate }) => {
               <div className="text-xl sm:text-2xl font-mono font-bold text-blue-400">
                 {formatKES(stats.totalDisbursedKES)}
               </div>
-              <p className="text-[10px] text-slate-500 font-mono">Settled withdrawals</p>
+              <p className="text-[10px] text-slate-500 font-mono">Min payout: KSh 1,000</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="p-5 bg-[#141416] border border-slate-800 rounded-2xl space-y-1">
-              <span className="text-xs text-slate-400">Verification Fees Collected (KSh 21)</span>
+              <span className="text-xs text-slate-400">Total KSh 21 Accumulated</span>
               <div className="text-xl font-mono font-bold text-white">
                 {formatKES(stats.verificationRevenueKES)}
               </div>
             </div>
 
             <div className="p-5 bg-[#141416] border border-slate-800 rounded-2xl space-y-1">
-              <span className="text-xs text-slate-400">Referral Rewards Credited (KSh 5/ref)</span>
+              <span className="text-xs text-slate-400">Total Referral Amount Accumulated</span>
               <div className="text-xl font-mono font-bold text-amber-400">
                 {formatKES(stats.referralRewardsPaidKES)}
               </div>
@@ -362,11 +459,16 @@ export const AdminPage = ({ onNavigate }) => {
         </div>
       )}
 
-      {/* USERS COMPLIANCE TAB */}
+      {/* USERS & WIN PROBABILITY TAB */}
       {activeAdminTab === 'users' && (
         <div className="p-6 bg-[#141416] border border-slate-800 rounded-2xl space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h3 className="text-base font-bold text-white">User Accounts & KYC Queue</h3>
+            <div>
+              <h3 className="text-base font-bold text-white">User Accounts, KYC & Win Probability</h3>
+              <p className="text-xs text-slate-400">
+                New users default to 0.5% win probability. Adjust percentage (0%–100%) per user below.
+              </p>
+            </div>
             <div className="relative max-w-xs w-full">
               <Search className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-slate-500 pointer-events-none" />
               <input
@@ -379,9 +481,14 @@ export const AdminPage = ({ onNavigate }) => {
             </div>
           </div>
 
-          {filteredUsers.length === 0 ? (
+          {loading && filteredUsers.length === 0 ? (
+            <div className="py-10 flex items-center justify-center gap-2 text-xs text-slate-400">
+              <Loader2 className="w-5 h-5 animate-spin text-amber-400" />
+              <span>Loading users...</span>
+            </div>
+          ) : filteredUsers.length === 0 ? (
             <div className="py-8 text-center text-xs text-slate-500">
-              {loading ? 'Loading users...' : 'No user records found.'}
+              No user records found.
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -389,8 +496,8 @@ export const AdminPage = ({ onNavigate }) => {
                 <thead className="bg-[#090d16] text-slate-400 border-b border-slate-800 text-[10px] uppercase">
                   <tr>
                     <th className="py-2.5 px-4">User</th>
-                    <th className="py-2.5 px-4">Phone</th>
                     <th className="py-2.5 px-4">KYC Status</th>
+                    <th className="py-2.5 px-4">Win Prob (%)</th>
                     <th className="py-2.5 px-4 text-right">Referral Bal</th>
                     <th className="py-2.5 px-4 text-center">Status</th>
                     <th className="py-2.5 px-4 text-center">Action</th>
@@ -400,9 +507,13 @@ export const AdminPage = ({ onNavigate }) => {
                   {filteredUsers.map((u) => {
                     const uid = u.uid || u.id;
                     const displayName = u.full_name || u.fullName || u.name || 'Trader';
-                    const kycState = String(u.kyc_status || u.kycStatus || u.kyc || 'unverified').toLowerCase();
+                    const kycState = String(
+                      u.kyc_status || u.kycStatus || u.kyc || (u.phone_verified ? 'verified' : 'unverified')
+                    ).toLowerCase();
                     const isSuspended = Boolean(u.isSuspended ?? u.is_suspended ?? false);
                     const refBal = Number(u.referral_balance_kes || 0);
+                    const draftVal = probDrafts[uid] ?? String(getUserWinProbPct(u));
+                    const isSavingProb = savingProbUid === uid;
 
                     return (
                       <tr key={uid} className="hover:bg-slate-800/30">
@@ -410,7 +521,6 @@ export const AdminPage = ({ onNavigate }) => {
                           <div className="font-bold text-white">{displayName}</div>
                           <div className="text-[11px] text-slate-400">{u.email}</div>
                         </td>
-                        <td className="py-2.5 px-4 text-slate-300">{u.phone || '—'}</td>
                         <td className="py-2.5 px-4">
                           <span
                             className={`text-[10px] px-2 py-0.5 rounded-full uppercase font-bold ${
@@ -424,11 +534,50 @@ export const AdminPage = ({ onNavigate }) => {
                             {kycState}
                           </span>
                         </td>
+                        <td className="py-2.5 px-4">
+                          <div className="flex items-center gap-1.5">
+                            <div className="relative flex items-center">
+                              <input
+                                type="number"
+                                step="0.1"
+                                min="0"
+                                max="100"
+                                value={draftVal}
+                                onChange={(e) =>
+                                  setProbDrafts((prev) => ({
+                                    ...prev,
+                                    [uid]: e.target.value,
+                                  }))
+                                }
+                                className="w-20 px-2 py-1 pr-6 text-xs bg-[#090d15] border border-slate-700 rounded-lg text-amber-300 font-bold focus:outline-none focus:border-amber-500"
+                              />
+                              <Percent className="w-3 h-3 text-slate-400 absolute right-2 pointer-events-none" />
+                            </div>
+                            <button
+                              type="button"
+                              disabled={isSavingProb}
+                              onClick={() => handleSaveWinProbability(u)}
+                              className="px-2 py-1 bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white rounded-lg text-[10px] font-sans font-semibold inline-flex items-center gap-1 transition-colors"
+                              title="Save win probability"
+                            >
+                              {isSavingProb ? (
+                                <Loader2 className="w-3 h-3 animate-spin" />
+                              ) : (
+                                <Save className="w-3 h-3" />
+                              )}
+                              <span>Save</span>
+                            </button>
+                          </div>
+                        </td>
                         <td className="py-2.5 px-4 text-right text-emerald-400 font-bold">
                           {formatKES(refBal)}
                         </td>
                         <td className="py-2.5 px-4 text-center">
-                          <span className={`text-[10px] font-bold ${isSuspended ? 'text-red-400' : 'text-emerald-400'}`}>
+                          <span
+                            className={`text-[10px] font-bold ${
+                              isSuspended ? 'text-red-400' : 'text-emerald-400'
+                            }`}
+                          >
                             {isSuspended ? 'SUSPENDED' : 'ACTIVE'}
                           </span>
                         </td>
@@ -462,7 +611,11 @@ export const AdminPage = ({ onNavigate }) => {
                               }`}
                               title={isSuspended ? 'Unsuspend' : 'Suspend'}
                             >
-                              {isSuspended ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+                              {isSuspended ? (
+                                <Unlock className="w-3.5 h-3.5" />
+                              ) : (
+                                <Lock className="w-3.5 h-3.5" />
+                              )}
                             </button>
                           </div>
                         </td>
@@ -479,7 +632,13 @@ export const AdminPage = ({ onNavigate }) => {
       {/* WITHDRAWALS TAB */}
       {activeAdminTab === 'withdrawals' && (
         <div className="p-6 bg-[#141416] border border-slate-800 rounded-2xl space-y-4">
-          <h3 className="text-base font-bold text-white">Withdrawal Requests & Settlements</h3>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-base font-bold text-white">Withdrawal Requests & Settlements</h3>
+            <span className="text-[11px] font-mono text-amber-400">
+              Minimum Payout: KSh 1,000
+            </span>
+          </div>
+
           {withdrawalQueue.length === 0 ? (
             <div className="py-8 text-center text-xs text-slate-500">
               No withdrawal requests found.
@@ -505,9 +664,15 @@ export const AdminPage = ({ onNavigate }) => {
                     return (
                       <tr key={ref} className="hover:bg-slate-800/30">
                         <td className="py-2.5 px-4 text-white font-bold">{ref}</td>
-                        <td className="py-2.5 px-4 text-slate-300">{tx.phoneOrAccount || tx.phone || '—'}</td>
-                        <td className="py-2.5 px-4 uppercase text-slate-400">{tx.method || 'M-Pesa'}</td>
-                        <td className="py-2.5 px-4 text-right text-emerald-400 font-bold">{formatKES(amt)}</td>
+                        <td className="py-2.5 px-4 text-slate-300">
+                          {tx.phoneOrAccount || tx.phone || '—'}
+                        </td>
+                        <td className="py-2.5 px-4 uppercase text-slate-400">
+                          {tx.method || 'M-Pesa'}
+                        </td>
+                        <td className="py-2.5 px-4 text-right text-emerald-400 font-bold">
+                          {formatKES(amt)}
+                        </td>
                         <td className="py-2.5 px-4 text-center">
                           <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-200 uppercase font-bold">
                             {statusStr}
@@ -545,12 +710,24 @@ export const AdminPage = ({ onNavigate }) => {
         </div>
       )}
 
-      {/* KSH 21 & REFERRALS TAB */}
+      {/* REFERRALS & KSH 21 TAB */}
       {activeAdminTab === 'referrals' && (
-        <div className="p-6 bg-[#141416] border border-slate-800 rounded-2xl space-y-4">
-          <div className="flex items-center gap-2">
-            <Gift className="w-5 h-5 text-emerald-400" />
-            <h3 className="text-base font-bold text-white">KSh 21 Verification & KSh 5 Referral Ledger</h3>
+        <div className="p-6 bg-[#141416] border border-slate-800 rounded-2xl space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Gift className="w-5 h-5 text-emerald-400" />
+              <h3 className="text-base font-bold text-white">
+                Referrer Accumulation & Total KSh 21 Collected
+              </h3>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
+              <span className="px-3 py-1 rounded-lg bg-slate-900 border border-slate-800 text-white">
+                KSh 21 Total: <strong>{formatKES(stats.verificationRevenueKES)}</strong>
+              </span>
+              <span className="px-3 py-1 rounded-lg bg-slate-900 border border-slate-800 text-amber-400">
+                Referral Total: <strong>{formatKES(stats.referralRewardsPaidKES)}</strong>
+              </span>
+            </div>
           </div>
 
           {referralPayouts.length === 0 ? (
@@ -562,25 +739,53 @@ export const AdminPage = ({ onNavigate }) => {
               <table className="w-full text-left text-xs font-mono">
                 <thead className="bg-[#090d16] text-slate-400 border-b border-slate-800 text-[10px] uppercase">
                   <tr>
+                    <th className="py-2.5 px-4">Referrer</th>
                     <th className="py-2.5 px-4">Referral Code</th>
                     <th className="py-2.5 px-4">Referred User</th>
-                    <th className="py-2.5 px-4 text-right">Fee (KSh)</th>
-                    <th className="py-2.5 px-4 text-right">Reward (KSh)</th>
-                    <th className="py-2.5 px-4 text-right">Net Margin</th>
+                    <th className="py-2.5 px-4 text-right">KSh 21 Fee</th>
+                    <th className="py-2.5 px-4 text-right">Amount Accumulated</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/40">
                   {referralPayouts.map((item, idx) => {
+                    const code = String(item.referral_code || '').toUpperCase();
+                    const matchedReferrer =
+                      (item.referrer_uid && userLookupByIdOrCode.get(String(item.referrer_uid))) ||
+                      (code && userLookupByIdOrCode.get(code));
+                    const referrerLabel =
+                      item.referrer_name ||
+                      item.referrer_email ||
+                      matchedReferrer?.label ||
+                      item.referrer_uid ||
+                      code ||
+                      'Referrer';
+
                     const fee = Number(item.verification_fee_kes ?? 21);
-                    const reward = Number(item.referral_reward_kes ?? item.reward_amount_kes ?? 5);
-                    const net = Number(item.net_platform_profit_kes ?? fee - 1 - reward);
+                    const accumulatedAmt = Number(
+                      item.accumulated_kes ??
+                        matchedReferrer?.referral_balance_kes ??
+                        item.referral_reward_kes ??
+                        item.reward_amount_kes ??
+                        5
+                    );
+
                     return (
                       <tr key={item.id || idx} className="hover:bg-slate-800/30">
-                        <td className="py-2.5 px-4 text-amber-400 font-bold">{item.referral_code || '—'}</td>
-                        <td className="py-2.5 px-4 text-slate-300">{item.referred_phone || item.referred_uid || '—'}</td>
-                        <td className="py-2.5 px-4 text-right text-white">{formatKES(fee)}</td>
-                        <td className="py-2.5 px-4 text-right text-emerald-400">{formatKES(reward)}</td>
-                        <td className="py-2.5 px-4 text-right text-blue-400 font-bold">{formatKES(net)}</td>
+                        <td className="py-2.5 px-4 text-white font-bold font-sans">
+                          {referrerLabel}
+                        </td>
+                        <td className="py-2.5 px-4 text-amber-400 font-bold">
+                          {code || '—'}
+                        </td>
+                        <td className="py-2.5 px-4 text-slate-300">
+                          {item.referred_phone || item.referred_email || item.referred_uid || '—'}
+                        </td>
+                        <td className="py-2.5 px-4 text-right text-white">
+                          {formatKES(fee)}
+                        </td>
+                        <td className="py-2.5 px-4 text-right text-emerald-400 font-bold">
+                          {formatKES(accumulatedAmt)}
+                        </td>
                       </tr>
                     );
                   })}
@@ -614,10 +819,18 @@ export const AdminPage = ({ onNavigate }) => {
                 <tbody className="divide-y divide-slate-800/40">
                   {openPositions.map((p) => (
                     <tr key={p.id} className="hover:bg-slate-800/30">
-                      <td className="py-2.5 px-4 text-slate-400">{String(p.id).slice(0, 16)}...</td>
-                      <td className="py-2.5 px-4 uppercase font-bold text-white">{p.accountId}</td>
-                      <td className="py-2.5 px-4 font-bold text-blue-400 font-sans">{p.symbol}</td>
-                      <td className="py-2.5 px-4 text-right text-slate-200">{formatKES(p.stakeKES)}</td>
+                      <td className="py-2.5 px-4 text-slate-400">
+                        {String(p.id).slice(0, 16)}...
+                      </td>
+                      <td className="py-2.5 px-4 uppercase font-bold text-white">
+                        {p.accountId}
+                      </td>
+                      <td className="py-2.5 px-4 font-bold text-blue-400 font-sans">
+                        {p.symbol}
+                      </td>
+                      <td className="py-2.5 px-4 text-right text-slate-200">
+                        {formatKES(p.stakeKES)}
+                      </td>
                       <td
                         className={`py-2.5 px-4 text-right font-bold ${
                           p.unrealizedPnL_KES >= 0 ? 'text-emerald-400' : 'text-red-400'

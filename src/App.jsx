@@ -9,6 +9,7 @@ import { Header } from './components/layout/Header';
 import { Sidebar } from './components/layout/Sidebar';
 import { MobileBottomNav } from './components/common/MobileBottomNav';
 import { AuthModal } from './components/auth/AuthModal';
+import { TrendingUp } from 'lucide-react';
 
 // Pages & Auth Views
 import { HomePage } from './pages/HomePage';
@@ -32,6 +33,7 @@ import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 
 const ADMIN_ROLES = new Set(['admin', 'superadmin', 'administrator']);
+const SPLASH_SEEN_KEY = 'fxke_entry_splash_seen_v1';
 
 const PROTECTED_PAGES = new Set([
   'dashboard',
@@ -51,9 +53,167 @@ const PROTECTED_PAGES = new Set([
   'admin',
 ]);
 
+function EntrySplash({ onFinish }) {
+  const [stage, setStage] = useState('init'); // 'init' | 'active' | 'exit'
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced) {
+      try {
+        sessionStorage.setItem(SPLASH_SEEN_KEY, '1');
+      } catch {
+        // ignore storage errors
+      }
+      onFinish();
+      return undefined;
+    }
+
+    const enterRaf = requestAnimationFrame(() => setStage('active'));
+
+    const exitTimer = setTimeout(() => {
+      setStage('exit');
+    }, 10000);
+
+    const finishTimer = setTimeout(() => {
+      try {
+        sessionStorage.setItem(SPLASH_SEEN_KEY, '1');
+      } catch {
+        // ignore storage errors
+      }
+      onFinish();
+    }, 10000);
+
+    return () => {
+      cancelAnimationFrame(enterRaf);
+      clearTimeout(exitTimer);
+      clearTimeout(finishTimer);
+    };
+  }, [onFinish]);
+
+  const handleSkip = () => {
+    try {
+      sessionStorage.setItem(SPLASH_SEEN_KEY, '1');
+    } catch {
+      // ignore storage errors
+    }
+    onFinish();
+  };
+
+  return (
+    <div
+      role="status"
+      aria-label="Welcome to FX Kenya"
+      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center px-6 bg-[#0b0b0c] text-white overflow-hidden select-none transition-all duration-500 ease-out ${
+        stage === 'exit'
+          ? 'opacity-0 scale-105 pointer-events-none'
+          : 'opacity-100 scale-100'
+      }`}
+    >
+      <style>{`
+        @keyframes fxSplashPulse {
+          0%, 100% { transform: scale(1); opacity: 0.45; }
+          50% { transform: scale(1.12); opacity: 0.8; }
+        }
+        @keyframes fxSplashBar {
+          0% { transform: scaleX(0); }
+          100% { transform: scaleX(1); }
+        }
+        .fx-splash-orb {
+          animation: fxSplashPulse 3s ease-in-out infinite;
+        }
+        .fx-splash-progress {
+          transform-origin: left center;
+          animation: fxSplashBar 7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+      `}</style>
+
+      {/* Ambient radial lighting */}
+      <div
+        aria-hidden="true"
+        className="fx-splash-orb absolute w-72 sm:w-96 h-72 sm:h-96 rounded-full bg-[#f9572a]/20 blur-3xl pointer-events-none"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,#0b0b0c_80%)] pointer-events-none"
+      />
+
+      {/* Brand Emblem + Title + Slogan */}
+      <div className="relative z-10 flex flex-col items-center text-center max-w-md space-y-5">
+        <div
+          className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#f9572a] to-[#d93d12] flex items-center justify-center text-white shadow-2xl shadow-[#f9572a]/40 border border-white/15 transform transition-all duration-700 ease-out ${
+            stage === 'active'
+              ? 'opacity-100 translate-y-0 scale-100'
+              : 'opacity-0 translate-y-6 scale-90'
+          }`}
+        >
+          <TrendingUp className="w-8 h-8 sm:w-10 sm:h-10 stroke-[2.5]" />
+        </div>
+
+        <div
+          style={{ transitionDelay: '120ms' }}
+          className={`space-y-2 transform transition-all duration-700 ease-out ${
+            stage === 'active'
+              ? 'opacity-100 translate-y-0'
+              : 'opacity-0 translate-y-5'
+          }`}
+        >
+          
+
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+            FX <span className="text-[#f9572a]">Kenya</span>
+          </h1>
+
+          <p className="text-sm sm:text-base font-semibold text-slate-200 tracking-tight">
+            Trade Multiple Markets. One Powerful Platform.
+          </p>
+
+          <p className="text-xs text-slate-400 leading-relaxed max-w-sm mx-auto">
+            Forex, Synthetic Indices, Crypto & Global Stocks — funded natively in{' '}
+            <span className="text-white font-semibold">KSh</span> with instant{' '}
+            <span className="text-emerald-400 font-semibold">M-Pesa</span>.
+          </p>
+        </div>
+
+        {/* Animated loading bar */}
+        <div
+          style={{ transitionDelay: '220ms' }}
+          className={`w-48 sm:w-56 h-1.5 bg-white/10 rounded-full overflow-hidden transform transition-opacity duration-500 ${
+            stage === 'active' ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          <div className="fx-splash-progress w-full h-full bg-gradient-to-r from-[#f9572a] via-[#ff8764] to-emerald-400 rounded-full" />
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onClick={handleSkip}
+        className="relative z-10 mt-10 px-3.5 py-1.5 rounded-full text-[11px] font-mono text-slate-400 hover:text-white hover:bg-white/5 transition-colors"
+      >
+        Enter Platform →
+      </button>
+    </div>
+  );
+}
+
 function MainApp() {
   const { user, isAuthenticated, token } = useAuth();
   useReferralTracker();
+
+  const [showSplash, setShowSplash] = useState(() => {
+    try {
+      return sessionStorage.getItem(SPLASH_SEEN_KEY) !== '1';
+    } catch {
+      return true;
+    }
+  });
+
+  const handleSplashFinish = useCallback(() => {
+    setShowSplash(false);
+  }, []);
 
   const hasSession = Boolean(isAuthenticated || (user && token));
 
@@ -187,8 +347,11 @@ function MainApp() {
         hasSession ? 'pb-16 lg:pb-0' : ''
       }`}
     >
-      {/* Top Regulatory Risk Disclosure */}
-      <RiskBanner />
+      {/* Entry Splash Animation */}
+      {showSplash && <EntrySplash onFinish={handleSplashFinish} />}
+
+      
+      
 
       {/* Conditional Layout: Dashboard vs Public vs Dedicated Auth Pages */}
       {isDashboardView ? (
@@ -294,7 +457,12 @@ function MainApp() {
               <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
                 <div>
                   <div className="text-[#121214] dark:text-white font-bold text-sm tracking-tight mb-1 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#f9572a]" />
+                    <img
+    src="/logo.jpeg"
+    alt="FX Kenya Logo"
+    className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-[#e5e5e8] dark:border-[#242428] shadow-sm group-hover:scale-105 group-hover:border-[#f9572a]/60 transition-all duration-300"
+  />
+                    
                     <span>FX Kenya Multi-Market Platform</span>
                   </div>
                   <p className="text-[#6e6e73] dark:text-[#8e8e93]">

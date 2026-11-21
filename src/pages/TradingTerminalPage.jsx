@@ -4,19 +4,24 @@ import { TradePanel } from '../components/trading/TradePanel';
 import { PositionsTable } from '../components/trading/PositionsTable';
 import { MarketSelector } from '../components/trading/MarketSelector';
 import { useTrading } from '../context/TradingContext';
+import { useAuth } from '../context/AuthContext';
 import { formatKES } from '../data/markets';
 import API from '../services/api';
-import { 
-  RotateCcw, 
-  PlusCircle, 
+import {
+  RotateCcw,
+  PlusCircle,
   ChevronDown,
   X,
-  AlertCircle,
   Layers,
   Flame,
   Sliders,
-  ShieldAlert
+  ShieldAlert,
+  Loader2,
+  Copy,
+  Check,
 } from 'lucide-react';
+
+const DEFAULT_WIN_PROBABILITY = 0.5;
 
 export const TRADE_TYPE_CATEGORIES = [
   {
@@ -47,22 +52,27 @@ export const TRADE_TYPE_CATEGORIES = [
 ];
 
 export const TradingTerminalPage = () => {
-  const { 
-    accountMode, 
-    currentBalance, 
-    resetDemoBalance, 
+  const {
+    accountMode,
+    currentBalance,
+    resetDemoBalance,
     refreshWallet,
     selectedMarket
   } = useTrading();
+  const { user } = useAuth() || {};
 
   const [showAssetSelectorMobile, setShowAssetSelectorMobile] = useState(false);
   const [showTradeTypeDrawer, setShowTradeTypeDrawer] = useState(false);
   const [showAdminWinRateModal, setShowAdminWinRateModal] = useState(false);
+  const [isResettingDemo, setIsResettingDemo] = useState(false);
 
-  // Admin User Win Probability Setting (0 to 100)
+  // Admin User Win Probability Setting (0 to 100, default 0.5%)
   const [userWinProbability, setUserWinProbability] = useState(() => {
     const saved = localStorage.getItem('fxke_admin_user_win_prob');
-    return saved !== null ? Number(saved) : 50;
+    if (saved !== null && saved !== '' && !Number.isNaN(Number(saved))) {
+      return Number(saved);
+    }
+    return DEFAULT_WIN_PROBABILITY;
   });
   const [adminFeedback, setAdminFeedback] = useState('');
 
@@ -79,19 +89,38 @@ export const TradingTerminalPage = () => {
   const [verifyingPayment, setVerifyingPayment] = useState(false);
 
   useEffect(() => {
+    const profileProb = user?.win_probability ?? user?.winProbability;
+    if (profileProb !== undefined && profileProb !== null && !Number.isNaN(Number(profileProb))) {
+      const parsed = Number(profileProb);
+      setUserWinProbability(parsed);
+      localStorage.setItem('fxke_admin_user_win_prob', String(parsed));
+    }
+  }, [user]);
+
+  useEffect(() => {
     if (refreshWallet) {
       refreshWallet();
     }
-  }, [accountMode]);
+  }, [accountMode, refreshWallet]);
+
+  const handleResetDemoClick = async () => {
+    if (!resetDemoBalance || isResettingDemo) return;
+    setIsResettingDemo(true);
+    try {
+      await resetDemoBalance();
+    } finally {
+      setIsResettingDemo(false);
+    }
+  };
 
   const handleSaveWinProbability = (e) => {
     e.preventDefault();
     const prob = Number(userWinProbability);
-    if (isNaN(prob) || prob < 0 || prob > 100) {
+    if (Number.isNaN(prob) || prob < 0 || prob > 100) {
       setAdminFeedback('Please enter a valid win probability between 0 and 100.');
       return;
     }
-    localStorage.setItem('fxke_admin_user_win_prob', prob);
+    localStorage.setItem('fxke_admin_user_win_prob', String(prob));
     setAdminFeedback(`Success! User win probability set to ${prob}% for simulated execution.`);
     setTimeout(() => {
       setAdminFeedback('');
@@ -106,6 +135,7 @@ export const TradingTerminalPage = () => {
 
   const handleGenerateBinanceDeposit = async (e) => {
     e.preventDefault();
+    if (isGenerating) return;
     setDepositError('');
     setIsGenerating(true);
 
@@ -113,7 +143,6 @@ export const TradingTerminalPage = () => {
       const amountNum = parseFloat(depositAmountKES);
       if (!amountNum || amountNum <= 0) {
         setDepositError('Please enter a valid deposit amount in KSh.');
-        setIsGenerating(false);
         return;
       }
 
@@ -122,19 +151,20 @@ export const TradingTerminalPage = () => {
         currency: 'KES'
       });
 
-      if (response.success && response.wallet_address) {
+      if (response?.success && response?.wallet_address) {
         setBinanceData(response);
       } else {
-        setDepositError(response.message || 'Backend did not return a valid Binance deposit address.');
+        setDepositError(response?.message || 'Backend did not return a valid Binance deposit address.');
       }
     } catch (err) {
-      setDepositError(err.message || 'Network error communicating with payment server.');
+      setDepositError(err?.message || 'Network error communicating with payment server.');
     } finally {
       setIsGenerating(false);
     }
   };
 
   const handleConfirmBinancePayment = async () => {
+    if (verifyingPayment) return;
     if (!binanceData?.reference) {
       setDepositError('Missing deposit reference ID.');
       return;
@@ -148,22 +178,22 @@ export const TradingTerminalPage = () => {
         amount_kes: parseFloat(depositAmountKES)
       });
 
-      if (response.success) {
+      if (response?.success) {
         if (refreshWallet) await refreshWallet();
         setIsBinanceModalOpen(false);
         setBinanceData(null);
       } else {
-        setDepositError(response.message || 'Payment confirmation failed.');
+        setDepositError(response?.message || 'Payment confirmation failed.');
       }
     } catch (err) {
-      setDepositError(err.message || 'Error confirming deposit.');
+      setDepositError(err?.message || 'Error confirming deposit.');
     } finally {
       setVerifyingPayment(false);
     }
   };
 
   const handleCopyText = (text) => {
-    if (!text) return;
+    if (!text || !navigator?.clipboard) return;
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -171,7 +201,7 @@ export const TradingTerminalPage = () => {
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-4rem)] w-full p-2 sm:p-4 gap-3 bg-[#f6f6f7] dark:bg-[#141416] text-[#121214] dark:text-slate-100 overflow-x-hidden transition-colors duration-200">
-      
+
       {/* Top terminal bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-white dark:bg-[#0d1320] border border-[#e5e5e8] dark:border-slate-800/80 rounded-xl text-xs shrink-0 shadow-sm">
         <div className="flex items-center gap-2 sm:gap-3">
@@ -213,40 +243,98 @@ export const TradingTerminalPage = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowAdminWinRateModal(true)}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-bold text-amber-700 dark:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 rounded-lg transition-colors shadow-sm"
-            title="Admin: Set User Win Probability"
-          >
-            <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />
-            <span>Win Rate: {userWinProbability}%</span>
-          </button>
-
-          {accountMode === 'demo' ? (
-            <button
-              onClick={resetDemoBalance}
-              className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-medium text-amber-700 dark:text-amber-300 hover:text-white bg-amber-500/10 hover:bg-amber-500 border border-amber-500/30 rounded-lg transition-colors shadow-sm"
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span>Reset Balance</span>
-            </button>
-          ) : (
-            <button
-              onClick={() => {
-                setBinanceData(null);
-                setDepositError('');
-                setIsBinanceModalOpen(true);
-              }}
-              className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold text-slate-950 bg-amber-500 hover:bg-amber-400 rounded-lg transition-colors shadow-sm"
-            >
-              <PlusCircle className="w-3 h-3" />
-              <span>Binance Pay Deposit</span>
-            </button>
-          )}
-        </div>
+        
       </div>
+
+      {/* Binance Pay Deposit Modal */}
+      {isBinanceModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div className="w-full max-w-md bg-white dark:bg-[#101726] border border-[#e5e5e8] dark:border-slate-700/80 rounded-2xl shadow-2xl p-6 text-[#121214] dark:text-slate-100 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#e5e5e8] dark:border-slate-800 pb-3">
+              <div className="flex items-center gap-2">
+                <PlusCircle className="w-5 h-5 text-amber-500" />
+                <h3 className="text-base font-bold text-[#121214] dark:text-white">Binance Pay Deposit</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsBinanceModalOpen(false);
+                  setBinanceData(null);
+                  setDepositError('');
+                }}
+                className="p-1 text-[#6e6e73] dark:text-slate-400 hover:text-[#121214] dark:hover:text-white rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {depositError && (
+              <div className="p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-600 dark:text-rose-400 text-xs font-medium">
+                {depositError}
+              </div>
+            )}
+
+            {!binanceData ? (
+              <form onSubmit={handleGenerateBinanceDeposit} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-[#121214] dark:text-slate-300 mb-1.5">
+                    Deposit Amount (KSh)
+                  </label>
+                  <input
+                    type="number"
+                    min="100"
+                    step="1"
+                    required
+                    value={depositAmountKES}
+                    onChange={(e) => setDepositAmountKES(e.target.value)}
+                    disabled={isGenerating}
+                    className="w-full px-3.5 py-2.5 text-xs font-mono bg-[#f6f6f7] dark:bg-[#090d15] border border-[#e5e5e8] dark:border-slate-700 rounded-xl text-[#121214] dark:text-white focus:outline-none focus:border-amber-500"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isGenerating}
+                  className="w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-2"
+                >
+                  {isGenerating && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <span>{isGenerating ? 'Generating Deposit Address...' : 'Generate Deposit Address'}</span>
+                </button>
+              </form>
+            ) : (
+              <div className="space-y-4 text-xs">
+                <div className="p-3.5 bg-[#f6f6f7] dark:bg-[#090d15] border border-[#e5e5e8] dark:border-slate-800 rounded-xl space-y-2 font-mono">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#6e6e73] dark:text-slate-400">Address:</span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyText(binanceData.wallet_address)}
+                      className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-bold"
+                    >
+                      <span className="truncate max-w-[190px]">{binanceData.wallet_address}</span>
+                      {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#6e6e73] dark:text-slate-400">Reference:</span>
+                    <span className="font-bold text-[#121214] dark:text-white">{binanceData.reference}</span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleConfirmBinancePayment}
+                  disabled={verifyingPayment}
+                  className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-2"
+                >
+                  {verifyingPayment && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <span>{verifyingPayment ? 'Confirming Deposit...' : 'Confirm Payment'}</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Admin Win Probability Modal */}
       {showAdminWinRateModal && (
@@ -255,9 +343,9 @@ export const TradingTerminalPage = () => {
             <div className="flex items-center justify-between border-b border-[#e5e5e8] dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
                 <ShieldAlert className="w-5 h-5 text-amber-500" />
-                <h3 className="text-base font-bold text-[#121214] dark:text-white">Admin Win Rate Control</h3>
               </div>
-              <button 
+              <button
+                type="button"
                 onClick={() => setShowAdminWinRateModal(false)}
                 className="p-1 text-[#6e6e73] dark:text-slate-400 hover:text-[#121214] dark:hover:text-white rounded-lg"
               >
@@ -281,12 +369,12 @@ export const TradingTerminalPage = () => {
                     type="range"
                     min="0"
                     max="100"
-                    step="1"
+                    step="0.5"
                     value={userWinProbability}
                     onChange={(e) => setUserWinProbability(Number(e.target.value))}
                     className="flex-1 accent-[#f9572a]"
                   />
-                  <span className="w-12 text-center font-mono font-bold text-sm text-[#f9572a]">
+                  <span className="w-14 text-center font-mono font-bold text-sm text-[#f9572a]">
                     {userWinProbability}%
                   </span>
                 </div>
@@ -325,6 +413,7 @@ export const TradingTerminalPage = () => {
                 <p className="text-[11px] text-[#6e6e73] dark:text-slate-400">Select a contract strategy to trade</p>
               </div>
               <button
+                type="button"
                 onClick={() => setShowTradeTypeDrawer(false)}
                 className="p-1.5 bg-[#f0f0f2] dark:bg-slate-800 hover:bg-[#e5e5e8] dark:hover:bg-slate-700 rounded-lg text-[#6e6e73] dark:text-slate-300"
               >
@@ -375,6 +464,7 @@ export const TradingTerminalPage = () => {
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-white uppercase tracking-wider">Select Instrument</span>
             <button
+              type="button"
               onClick={() => setShowAssetSelectorMobile(false)}
               className="p-1.5 bg-[#f0f0f2] dark:bg-slate-800 rounded-lg text-[#6e6e73] dark:text-slate-300 hover:text-white"
             >
@@ -389,7 +479,7 @@ export const TradingTerminalPage = () => {
 
       {/* Main Terminal Grid: Left (Asset list), Center (Chart), Right (Trade Execution) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-        
+
         {/* Left: Market Categories & Asset List (3 cols on xl) */}
         <div className="hidden xl:block xl:col-span-3 h-[540px]">
           <MarketSelector />

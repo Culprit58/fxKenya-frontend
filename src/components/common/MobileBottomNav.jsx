@@ -31,7 +31,7 @@ export const MobileBottomNav = ({ activePage, setActivePage }) => {
     { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
     { id: 'trade', label: 'CFDs', icon: LineChart },
     { id: 'markets', label: 'Exchange', icon: TrendingUp },
-    { id: 'portfolio', label: 'Portfolio', icon: PieChart },
+    { id: 'deposits', label: 'Deposit', icon: PieChart },
     { id: 'wallet', label: 'Wallet', icon: Wallet },
   ];
 

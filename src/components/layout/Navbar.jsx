@@ -55,9 +55,12 @@ export const Navbar = ({ activePage, setActivePage, onOpenAuth }) => {
           onClick={() => handleNavClick(isAuthenticated ? 'dashboard' : 'home')}
           className="flex items-center gap-2 sm:gap-2.5 text-left whitespace-nowrap shrink-0 group focus:outline-none"
         >
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#f9572a] flex items-center justify-center text-white shadow-md shadow-[#f9572a]/20">
-            <TrendingUp className="w-4 h-4 stroke-[2.5]" />
-          </div>
+         
+          <img
+    src="/logo.jpeg"
+   
+    className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-[#e5e5e8] dark:border-[#242428] shadow-sm group-hover:scale-105 group-hover:border-[#f9572a]/60 transition-all duration-300"
+  />
           <span className="text-base sm:text-xl font-bold tracking-tight text-[#121214] dark:text-white group-hover:text-[#f9572a] transition-colors">
             FX Kenya
           </span>

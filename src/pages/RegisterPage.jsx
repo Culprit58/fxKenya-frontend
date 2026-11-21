@@ -2,21 +2,22 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { getStoredReferralCode } from '../hooks/useReferralTracker';
 import { PhoneVerificationCard } from '../components/auth/PhoneVerificationCard';
-import { 
-  TrendingUp, 
-  Lock, 
-  Mail, 
-  User, 
-  Phone, 
-  Calendar, 
-  Check, 
+import {
+  TrendingUp,
+  Lock,
+  Mail,
+  User,
+  Phone,
+  Calendar,
+  Check,
   AlertCircle,
   ShieldCheck,
   Eye,
   EyeOff,
   KeyRound,
   ArrowLeft,
-  Users
+  Users,
+  Loader2,
 } from 'lucide-react';
 
 export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSuccess }) => {
@@ -78,6 +79,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
 
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setErrorMsg('');
     setInfoMsg('');
 
@@ -117,7 +119,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
       });
 
       setIsSubmitting(false);
-      if (res.success) {
+      if (res?.success) {
         if (res.requiresOtp) {
           setPendingEmail(res.email || email);
           setInfoMsg(res.message || 'Enter the 6-digit verification code sent to your email.');
@@ -126,7 +128,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
           setStep('phone_verify');
         }
       } else {
-        setErrorMsg(res.message);
+        setErrorMsg(res?.message || 'Registration could not be completed.');
       }
     } catch {
       setIsSubmitting(false);
@@ -136,6 +138,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
 
   const handleOtpSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setErrorMsg('');
     if (otpCode.trim().length !== 6) {
       setErrorMsg('Please enter a valid 6-digit verification code.');
@@ -146,12 +149,12 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
     try {
       const res = await verifyOtp(pendingEmail, otpCode.trim());
       setIsSubmitting(false);
-      if (res.success) {
+      if (res?.success) {
         setErrorMsg('');
         setInfoMsg('');
         setStep('phone_verify');
       } else {
-        setErrorMsg(res.message || 'Invalid verification code.');
+        setErrorMsg(res?.message || 'Invalid verification code.');
       }
     } catch {
       setIsSubmitting(false);
@@ -166,7 +169,9 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
           initialPhone={phone}
           onVerifiedSuccess={() => {
             setTimeout(() => {
-              onSuccess();
+              if (typeof onSuccess === 'function') {
+                onSuccess();
+              }
             }, 1200);
           }}
         />
@@ -184,7 +189,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
   return (
     <div className="min-h-[85vh] flex items-center justify-center px-4 py-10 transition-colors duration-200">
       <div className="w-full max-w-md bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl shadow-2xl overflow-hidden text-[#121214] dark:text-slate-100 flex flex-col">
-        
+
         {/* Header */}
         <div className="px-6 py-6 border-b border-[#e5e5e8] dark:border-[#242428] bg-[#f6f6f7] dark:bg-[#0b0b0c] text-center">
           <div className="inline-flex w-10 h-10 rounded-xl bg-[#f9572a] items-center justify-center text-white shadow-lg shadow-[#f9572a]/25 mb-3">
@@ -228,6 +233,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                     maxLength={6}
                     required
                     value={otpCode}
+                    disabled={isSubmitting}
                     onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
                     placeholder="Enter 6-digit code"
                     className="w-full pl-9 pr-3 py-2.5 text-center tracking-[0.4em] text-base font-bold bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] font-mono shadow-sm"
@@ -243,14 +249,19 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                 disabled={isSubmitting || otpCode.length !== 6}
                 className="w-full py-3 px-4 bg-[#f9572a] hover:bg-[#e0461b] disabled:opacity-50 text-white font-semibold text-xs rounded-xl shadow-lg shadow-[#f9572a]/25 transition-all flex items-center justify-center gap-2"
               >
-                <ShieldCheck className="w-4 h-4" />
+                {isSubmitting ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <ShieldCheck className="w-4 h-4" />
+                )}
                 <span>{isSubmitting ? 'Verifying OTP...' : 'Continue to Phone Verification'}</span>
               </button>
 
               <button
                 type="button"
+                disabled={isSubmitting}
                 onClick={() => setStep('form')}
-                className="w-full py-2 text-xs text-[#6e6e73] dark:text-slate-400 hover:text-[#121214] dark:hover:text-white flex items-center justify-center gap-1.5 transition-colors"
+                className="w-full py-2 text-xs text-[#6e6e73] dark:text-slate-400 hover:text-[#121214] dark:hover:text-white disabled:opacity-50 flex items-center justify-center gap-1.5 transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to Registration Details</span>
@@ -266,6 +277,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                     type="text"
                     required
                     value={fullName}
+                    disabled={isSubmitting}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Enter your full legal name"
                     className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] shadow-sm transition-colors"
@@ -282,6 +294,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                       type="tel"
                       required
                       value={phone}
+                      disabled={isSubmitting}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="07XXXXXXXX"
                       className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] font-mono shadow-sm transition-colors"
@@ -297,6 +310,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                       type="date"
                       required
                       value={dateOfBirth}
+                      disabled={isSubmitting}
                       onChange={(e) => setDateOfBirth(e.target.value)}
                       className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] shadow-sm transition-colors"
                     />
@@ -312,6 +326,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                     type="email"
                     required
                     value={email}
+                    disabled={isSubmitting}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
                     className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] shadow-sm transition-colors"
@@ -335,6 +350,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                   <input
                     type="text"
                     value={referralCode}
+                    disabled={isSubmitting}
                     onChange={(e) => setReferralCode(e.target.value)}
                     placeholder="Enter referral code if invited"
                     className="w-full pl-9 pr-3 py-2.5 text-xs font-mono bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] shadow-sm transition-colors"
@@ -357,6 +373,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                     type={showPassword ? 'text' : 'password'}
                     required
                     value={password}
+                    disabled={isSubmitting}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter strong password"
                     className="w-full pl-9 pr-9 py-2.5 text-xs bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] font-mono shadow-sm transition-colors"
@@ -394,6 +411,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                     type={showConfirmPassword ? 'text' : 'password'}
                     required
                     value={confirmPassword}
+                    disabled={isSubmitting}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter password"
                     className="w-full pl-9 pr-9 py-2.5 text-xs bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] font-mono shadow-sm transition-colors"
@@ -412,6 +430,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                 <input
                   type="checkbox"
                   checked={agreeTerms}
+                  disabled={isSubmitting}
                   onChange={(e) => setAgreeTerms(e.target.checked)}
                   className="mt-0.5 rounded border-[#e5e5e8] dark:border-[#242428] text-[#f9572a] focus:ring-0"
                 />
@@ -425,8 +444,12 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                 disabled={isSubmitting}
                 className="w-full py-3 px-4 bg-[#f9572a] hover:bg-[#e0461b] disabled:opacity-50 text-white font-semibold text-xs rounded-xl shadow-lg shadow-[#f9572a]/25 transition-all flex items-center justify-center gap-2 mt-3"
               >
-                <ShieldCheck className="w-4 h-4" />
-                <span>{isSubmitting ? 'Processing...' : 'Continue to Verification'}</span>
+                {isSubmitting ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <ShieldCheck className="w-4 h-4" />
+                )}
+                <span>{isSubmitting ? 'Sending Verification Code...' : 'Continue to Verification'}</span>
               </button>
 
               <div className="pt-2 text-center text-xs text-[#6e6e73] dark:text-[#8e8e93] border-t border-[#e5e5e8] dark:border-[#242428]">

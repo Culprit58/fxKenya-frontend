@@ -99,7 +99,7 @@ export const ReferralShareCard = ({
               Refer & Earn KSh {REFERRAL_REWARD_KES}
             </h3>
             <p className="text-[11px] text-[#6e6e73] dark:text-[#8e8e93]">
-              Credited automatically once your referral completes KSh 21 verification
+              Credited automatically once your referral completes verification
             </p>
           </div>
         </div>

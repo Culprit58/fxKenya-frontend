@@ -69,9 +69,12 @@ export const Header = ({
             onClick={() => onNavigate('dashboard')}
             className="flex items-center gap-2 text-[#121214] dark:text-white font-bold text-base sm:text-lg tracking-tight hover:text-[#f9572a] transition-colors shrink-0"
           >
-            <div className="w-7 h-7 rounded-xl bg-[#f9572a] flex items-center justify-center text-white shadow-sm shadow-[#f9572a]/20">
-              <TrendingUp className="w-4 h-4 stroke-[2.5]" />
-            </div>
+            
+            <img
+    src="/logo.jpeg"
+    alt="FX Kenya Logo"
+    className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-[#e5e5e8] dark:border-[#242428] shadow-sm group-hover:scale-105 group-hover:border-[#f9572a]/60 transition-all duration-300"
+  />
             <span className="hidden md:inline">FX Kenya</span>
           </button>
           <span className="text-[#6e6e73] dark:text-[#8e8e93] hidden md:inline">/</span>

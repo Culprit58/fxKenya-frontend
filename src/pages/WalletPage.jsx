@@ -16,11 +16,20 @@ import {
   CheckCircle2,
   PlusCircle,
   Gift,
+  Loader2,
 } from 'lucide-react';
 
+const MIN_PAYOUT_KES = 1000;
+
 export const WalletPage = () => {
-  const { currentBalance, accountMode, transactions = [], requestWithdrawal, refreshWallet } =
-    useTrading();
+  const {
+    currentBalance,
+    accountMode,
+    transactions = [],
+    requestWithdrawal,
+    refreshWallet,
+    minPayoutKES = MIN_PAYOUT_KES,
+  } = useTrading();
   const { user, refreshUser } = useAuth();
 
   const [activeTab, setActiveTab] = useState('overview');
@@ -30,7 +39,7 @@ export const WalletPage = () => {
   const [withdrawMethod, setWithdrawMethod] = useState('mpesa');
   const [recipientNumber, setRecipientNumber] = useState('');
   const [bankName, setBankName] = useState('Equity Bank');
-  const [withdrawAmount, setWithdrawAmount] = useState(1000);
+  const [withdrawAmount, setWithdrawAmount] = useState(MIN_PAYOUT_KES);
   const [withdrawFeedback, setWithdrawFeedback] = useState(null);
   const [isSubmittingWithdraw, setIsSubmittingWithdraw] = useState(false);
 
@@ -39,6 +48,9 @@ export const WalletPage = () => {
   const [isClaimingBonus, setIsClaimingBonus] = useState(false);
 
   const isDemo = accountMode === 'demo';
+  const effectiveMinPayout = Number(minPayoutKES) || MIN_PAYOUT_KES;
+  const availableBal = Number(currentBalance?.availableBalance ?? 0);
+
   const bonusBalanceKES = Number(
     currentBalance?.bonusBalanceKES ?? user?.bonus_balance_kes ?? 0
   );
@@ -58,6 +70,22 @@ export const WalletPage = () => {
     setWithdrawFeedback(null);
     if (isDemo || isSubmittingWithdraw) return;
 
+    if (Number(withdrawAmount) < effectiveMinPayout) {
+      setWithdrawFeedback({
+        success: false,
+        message: `Minimum payout is ${formatKES(effectiveMinPayout)}.`,
+      });
+      return;
+    }
+
+    if (availableBal < Number(withdrawAmount)) {
+      setWithdrawFeedback({
+        success: false,
+        message: `Insufficient available balance (${formatKES(availableBal)}). Minimum payout is ${formatKES(effectiveMinPayout)}.`,
+      });
+      return;
+    }
+
     const recipient =
       withdrawMethod === 'mpesa'
         ? recipientNumber.trim()
@@ -65,7 +93,7 @@ export const WalletPage = () => {
 
     setIsSubmittingWithdraw(true);
     try {
-      const res = await requestWithdrawal(recipient, withdrawAmount, withdrawMethod);
+      const res = await requestWithdrawal(recipient, Number(withdrawAmount), withdrawMethod);
       setWithdrawFeedback(
         res || {
           success: true,
@@ -117,7 +145,7 @@ export const WalletPage = () => {
             Financial Wallet & Payments
           </h1>
           <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-slate-400">
-            Secure deposit, withdrawal, bonus, and transactional records in Kenyan Shillings (KSh).
+            Secure deposit, withdrawal, bonus, and transactional records in Kenyan Shillings (KSh). Minimum payout is {formatKES(effectiveMinPayout)}.
           </p>
         </div>
 
@@ -164,7 +192,7 @@ export const WalletPage = () => {
             </strong>
             <p>
               You are currently viewing virtual demo funds (
-              {formatKES(currentBalance.availableBalance)}). Virtual demo funds
+              {formatKES(availableBal)}). Virtual demo funds
               cannot be deposited or withdrawn. Switch to{' '}
               <strong>Real Account</strong> in the top header to manage genuine
               funds.
@@ -183,10 +211,10 @@ export const WalletPage = () => {
                 Available Liquid Balance
               </span>
               <div className="text-xl sm:text-2xl font-mono font-bold text-[#121214] dark:text-white tabular-nums">
-                {formatKES(currentBalance.availableBalance)}
+                {formatKES(availableBal)}
               </div>
               <p className="text-[10px] text-[#6e6e73] dark:text-slate-500 font-mono">
-                Available for trading or withdrawal
+                Min payout: {formatKES(effectiveMinPayout)}
               </p>
             </div>
 
@@ -195,7 +223,7 @@ export const WalletPage = () => {
                 Total Account Equity
               </span>
               <div className="text-xl sm:text-2xl font-mono font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
-                {formatKES(currentBalance.equity)}
+                {formatKES(currentBalance?.equity ?? availableBal)}
               </div>
               <p className="text-[10px] text-[#6e6e73] dark:text-slate-500 font-mono">
                 Includes live open position valuations
@@ -207,7 +235,7 @@ export const WalletPage = () => {
                 Total Lifetime Deposits
               </span>
               <div className="text-xl sm:text-2xl font-mono font-bold text-[#121214] dark:text-slate-200 tabular-nums">
-                {formatKES(currentBalance.totalDeposited)}
+                {formatKES(currentBalance?.totalDeposited ?? 0)}
               </div>
               <p className="text-[10px] text-[#6e6e73] dark:text-slate-500 font-mono">
                 Verified PayHero / M-Pesa remittances
@@ -219,7 +247,7 @@ export const WalletPage = () => {
                 Total Processed Withdrawals
               </span>
               <div className="text-xl sm:text-2xl font-mono font-bold text-[#121214] dark:text-slate-200 tabular-nums">
-                {formatKES(currentBalance.totalWithdrawn)}
+                {formatKES(currentBalance?.totalWithdrawn ?? 0)}
               </div>
               <p className="text-[10px] text-[#6e6e73] dark:text-slate-500 font-mono">
                 Disbursed to M-Pesa / Bank account
@@ -248,11 +276,14 @@ export const WalletPage = () => {
                     type="button"
                     onClick={handleClaimReferralRewards}
                     disabled={isClaimingBonus}
-                    className="px-4 py-2 text-xs font-bold rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white transition-colors shrink-0"
+                    className="px-4 py-2 text-xs font-bold rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white transition-colors shrink-0 inline-flex items-center gap-1.5"
                   >
-                    {isClaimingBonus
-                      ? 'Transferring...'
-                      : `Transfer ${formatKES(referralBalanceKES)} to Balance`}
+                    {isClaimingBonus && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    <span>
+                      {isClaimingBonus
+                        ? 'Transferring...'
+                        : `Transfer ${formatKES(referralBalanceKES)} to Balance`}
+                    </span>
                   </button>
                 )}
               </div>
@@ -302,7 +333,7 @@ export const WalletPage = () => {
                 <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
                   <Smartphone className="w-5 h-5" />
                   <h3 className="text-base font-bold text-[#121214] dark:text-white">
-                    Instant M-Pesa STK Deposit
+                    Instant M-Pesa Deposit
                   </h3>
                 </div>
                 <p className="text-xs text-[#6e6e73] dark:text-slate-400 leading-relaxed">
@@ -316,7 +347,7 @@ export const WalletPage = () => {
                 className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-xl shadow-md shadow-emerald-600/20 transition-colors flex items-center justify-center gap-2"
               >
                 <PlusCircle className="w-4 h-4" />
-                <span>Launch M-Pesa STK Prompt</span>
+                <span>Deposit Via M-Pesa</span>
               </button>
             </div>
 
@@ -329,7 +360,7 @@ export const WalletPage = () => {
                   </h3>
                 </div>
                 <p className="text-xs text-[#6e6e73] dark:text-slate-400 leading-relaxed">
-                  Fast payout directly to your registered Safaricom M-Pesa line or Kenyan commercial bank account.
+                  Minimum payout is {formatKES(effectiveMinPayout)}. Fast payout directly to your registered Safaricom M-Pesa line or Kenyan bank account.
                 </p>
               </div>
 
@@ -338,7 +369,7 @@ export const WalletPage = () => {
                 onClick={() => setActiveTab('withdraw')}
                 className="w-full py-3 bg-[#f0f0f2] dark:bg-[#141b2d] hover:bg-[#e5e5e8] dark:hover:bg-slate-800 text-[#121214] dark:text-slate-200 font-semibold text-xs rounded-xl border border-[#e5e5e8] dark:border-slate-700 transition-colors flex items-center justify-center gap-2"
               >
-                <span>Request Payout</span>
+                <span>Request Payout (Min {formatKES(effectiveMinPayout)})</span>
               </button>
             </div>
           </div>
@@ -348,7 +379,6 @@ export const WalletPage = () => {
       {/* TAB 2: DEPOSIT */}
       {activeTab === 'deposit' && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Option 1: M-Pesa STK Push */}
           <div className="p-5 bg-white dark:bg-[#141416] border-2 border-emerald-500/40 rounded-2xl space-y-4 flex flex-col justify-between shadow-sm">
             <div className="space-y-2">
               <div className="w-10 h-10 rounded-xl bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
@@ -374,7 +404,6 @@ export const WalletPage = () => {
             </button>
           </div>
 
-          {/* Option 2: Visa & Mastercard */}
           <div className="p-5 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-4 flex flex-col justify-between shadow-sm">
             <div className="space-y-2">
               <div className="w-10 h-10 rounded-xl bg-blue-600/20 text-blue-600 dark:text-blue-400 flex items-center justify-center">
@@ -400,7 +429,6 @@ export const WalletPage = () => {
             </button>
           </div>
 
-          {/* Option 3: Bank Transfer / EFT */}
           <div className="p-5 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-4 flex flex-col justify-between shadow-sm">
             <div className="space-y-2">
               <div className="w-10 h-10 rounded-xl bg-indigo-600/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
@@ -434,7 +462,7 @@ export const WalletPage = () => {
               Request Funds Withdrawal
             </h3>
             <p className="text-xs text-[#6e6e73] dark:text-slate-400">
-              Withdraw to your verified M-Pesa line or commercial bank account.
+              Minimum payout is {formatKES(effectiveMinPayout)}. Withdraw to your verified M-Pesa line or commercial bank account.
             </p>
           </div>
 
@@ -540,23 +568,28 @@ export const WalletPage = () => {
             <div>
               <div className="flex justify-between items-center text-xs mb-1.5">
                 <span className="font-semibold text-[#121214] dark:text-slate-300">
-                  Withdrawal Amount (KSh)
+                  Withdrawal Amount (KSh · Min {formatKES(effectiveMinPayout)})
                 </span>
                 <span className="font-mono text-[#6e6e73] dark:text-slate-400">
-                  Available: {formatKES(currentBalance.availableBalance)}
+                  Available: {formatKES(availableBal)}
                 </span>
               </div>
               <input
                 type="number"
                 required
-                min={100}
-                max={currentBalance.availableBalance}
+                min={effectiveMinPayout}
+                max={Math.max(effectiveMinPayout, availableBal)}
                 value={withdrawAmount}
                 onChange={(e) =>
                   setWithdrawAmount(Math.max(0, Number(e.target.value)))
                 }
                 className="w-full px-3.5 py-2.5 text-xs font-mono bg-[#f6f6f7] dark:bg-[#090d15] border border-[#e5e5e8] dark:border-slate-700 rounded-xl text-[#121214] dark:text-white focus:outline-none focus:border-[#f9572a] shadow-sm"
               />
+              {Number(withdrawAmount) > 0 && Number(withdrawAmount) < effectiveMinPayout && (
+                <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1">
+                  Minimum payout is {formatKES(effectiveMinPayout)}.
+                </p>
+              )}
             </div>
 
             <div className="p-3.5 bg-[#f6f6f7] dark:bg-[#0d1424] border border-[#e5e5e8] dark:border-slate-800 rounded-xl space-y-1.5 text-xs font-mono shadow-sm">
@@ -585,16 +618,20 @@ export const WalletPage = () => {
               disabled={
                 isDemo ||
                 isSubmittingWithdraw ||
-                withdrawAmount < 100 ||
-                currentBalance.availableBalance < withdrawAmount
+                Number(withdrawAmount) < effectiveMinPayout ||
+                availableBal < Number(withdrawAmount)
               }
               className="w-full py-3 px-4 bg-[#f9572a] hover:bg-[#e0461b] disabled:opacity-50 text-white font-semibold text-xs rounded-xl shadow-lg shadow-[#f9572a]/20 transition-colors flex items-center justify-center gap-2"
             >
-              <ArrowUpRight className="w-4 h-4" />
+              {isSubmittingWithdraw ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <ArrowUpRight className="w-4 h-4" />
+              )}
               <span>
                 {isSubmittingWithdraw
-                  ? 'Submitting...'
-                  : 'Submit Withdrawal Request'}
+                  ? 'Submitting Payout...'
+                  : `Submit Withdrawal Request (Min ${formatKES(effectiveMinPayout)})`}
               </span>
             </button>
           </form>
@@ -678,10 +715,13 @@ export const WalletPage = () => {
         </div>
       )}
 
-      {/* Integrated PayHero MpesaModal Component */}
+      {/* M-Pesa STK Deposit Modal */}
       <MpesaModal
         isOpen={isMpesaModalOpen}
         onClose={() => setIsMpesaModalOpen(false)}
+        onSuccess={() => {
+          if (refreshWallet) refreshWallet();
+        }}
       />
     </div>
   );

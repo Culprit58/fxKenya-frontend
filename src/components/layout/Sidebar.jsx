@@ -89,7 +89,11 @@ export const Sidebar = ({
             className="flex items-center gap-2.5 text-left focus:outline-none"
           >
             <div className="w-8 h-8 rounded-xl bg-[#f9572a] flex items-center justify-center text-white shadow-md shadow-[#f9572a]/20">
-              <span className="font-bold text-sm">FX</span>
+              <img
+    src="/logo.jpeg"
+    alt="FX Kenya Logo"
+    className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-[#e5e5e8] dark:border-[#242428] shadow-sm group-hover:scale-105 group-hover:border-[#f9572a]/60 transition-all duration-300"
+  />
             </div>
             <div>
               <span className="text-base font-bold tracking-tight text-[#121214] dark:text-white">
