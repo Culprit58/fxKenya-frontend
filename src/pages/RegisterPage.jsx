@@ -199,7 +199,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
             {step === 'otp' ? 'Verify Your Email' : 'Create FX Kenya Account'}
           </h2>
           <p className="text-xs text-[#6e6e73] dark:text-[#8e8e93] mt-1">
-            {step === 'otp' ? `Code sent to ${pendingEmail}` : 'Free Demo Account with KSh 1,000,000 Virtual Funds'}
+            {step === 'otp' ? `Code sent to ${pendingEmail}` : 'Free Demo Account with KSh 100,000 Virtual Funds'}
           </p>
         </div>
 
