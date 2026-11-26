@@ -97,7 +97,7 @@ export const VerificationPage = () => {
           M-Pesa Account Verification
         </h1>
         <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-slate-400">
-          Complete your KSh 21 M-Pesa verification to unlock your joining bonus, full trading access, and rewards per every successful referral.
+          Complete your KSh 21 M-Pesa Number verification to unlock your joining bonus, full trading access, and rewards per every successful referral.
         </p>
       </div>
 
@@ -186,7 +186,7 @@ export const VerificationPage = () => {
             Tier 2: Verified Real Trading & Joining Bonus
           </div>
           <p className="text-xs text-[#6e6e73] dark:text-slate-400 leading-relaxed">
-            Unlocked upon KSh 21 M-Pesa phone verification. Activates your new-user trading bonus, M-Pesa deposits/withdrawals, and KSh 5 referral commissions.
+            Unlocked upon KSh 21 M-Pesa phone verification. Activates your new-user trading bonus, M-Pesa deposits/withdrawals, and referral commissions.
           </p>
         </div>
       </div>
