@@ -177,7 +177,7 @@ export const VerificationPage = () => {
             Tier 1: Basic Demo & Limited Access
           </div>
           <p className="text-xs text-[#6e6e73] dark:text-slate-400 leading-relaxed">
-            Automatic upon registration. Includes unlimited demo trading with KSh 1,000,000 virtual balance and live market charts.
+            Automatic upon registration. Includes unlimited demo trading with KSh 100,000 virtual balance and live market charts.
           </p>
         </div>
 
