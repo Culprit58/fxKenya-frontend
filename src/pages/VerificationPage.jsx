@@ -97,7 +97,7 @@ export const VerificationPage = () => {
           M-Pesa Account Verification
         </h1>
         <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-slate-400">
-          Complete your KSh 21 M-Pesa verification to unlock your joining bonus, full trading access, and KSh 5 per-referral rewards.
+          Complete your KSh 21 M-Pesa verification to unlock your joining bonus, full trading access, and rewards per every successful referral.
         </p>
       </div>
 
