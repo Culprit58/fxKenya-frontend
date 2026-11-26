@@ -4,7 +4,7 @@ import { INITIAL_MARKETS } from '../data/markets';
 
 const TradingContext = createContext(undefined);
 
-const DEMO_STARTING_BALANCE = 1000000; // KSh 1,000,000 virtual
+const DEMO_STARTING_BALANCE = 100000; // KSh 100,000 virtual
 const MIN_PAYOUT_KES = 1000; // KSh 1,000 minimum payout
 const DEFAULT_WIN_PROBABILITY_PCT = 0.5; // Default 0.5% win probability
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://fxkenya-backend.onrender.com/api/v1';
@@ -114,7 +114,7 @@ export const TradingProvider = ({ children }) => {
       id: 'notif-1',
       title: 'Welcome to FX Kenya',
       message:
-        'Demo account initialized with KSh 1,000,000 virtual balance. Trade synthetic indices, forex, & crypto 24/7.',
+        'Demo account initialized with KSh 100,000 virtual balance. Trade synthetic indices, forex, & crypto 24/7.',
       type: 'info',
       timestamp: Date.now(),
       read: false,
