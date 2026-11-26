@@ -54,8 +54,8 @@ export const MpesaModal = ({ isOpen, onClose }) => {
       return;
     }
 
-    if (amount < 1) {
-      setErrorMsg("Minimum M-Pesa deposit is KSh 10.00");
+    if (amount < 300) {
+      setErrorMsg("Minimum M-Pesa deposit is KSh 300.00");
       return;
     }
 
