@@ -396,7 +396,7 @@ export const DashboardPage = ({ onNavigate }) => {
               <div className="space-y-1 min-w-0">
                 <div className="flex items-center gap-2 text-sm font-bold text-[#121214] dark:text-white">
                   <Gift className="w-4 h-4 text-[#f9572a] shrink-0" />
-                  <span>Invite Friends & Earn KSh 5</span>
+                  <span>Invite Friends & Earn more rewards</span>
                 </div>
                 <p className="text-xs font-mono text-[#6e6e73] dark:text-slate-400 truncate">
                   Code: <strong className="text-[#121214] dark:text-white">{referralCode}</strong>
