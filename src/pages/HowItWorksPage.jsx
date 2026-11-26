@@ -14,7 +14,7 @@ export const HowItWorksPage = ({ onOpenAuth, onNavigate }) => {
       num: '01',
       title: 'Registration & Onboarding',
       icon: UserPlus,
-      desc: 'Sign up in under 30 seconds with your email and Safaricom phone number. You are immediately assigned a Demo account loaded with KSh 1,000,000 virtual balance.',
+      desc: 'Sign up in under 30 seconds with your email and Safaricom phone number. You are immediately assigned a Demo account loaded with KSh 100,000 virtual balance.',
       tip: 'Requires 18+ age verification.',
     },
     {
