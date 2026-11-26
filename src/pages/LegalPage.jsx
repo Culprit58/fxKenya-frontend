@@ -79,7 +79,7 @@ export const LegalPage = () => {
 
               <h3 className="text-sm font-bold text-white pt-2">3. Demo Account & Virtual Funds</h3>
               <p>
-                Demo accounts provide simulated trading with virtual currency (KSh 1,000,000.00). Under no circumstances do virtual funds represent real legal tender, nor are they redeemable, withdrawable, or transferable to any real account.
+                Demo accounts provide simulated trading with virtual currency (KSh 100,000.00). Under no circumstances do virtual funds represent real legal tender, nor are they redeemable, withdrawable, or transferable to any real account.
               </p>
             </div>
           )}
