@@ -226,7 +226,7 @@ export const AuthModal = ({
                   ? `Code sent to ${pendingEmail}`
                   : mode === 'login'
                   ? 'Access your KSh multi-market trading account'
-                  : 'Free Demo Account with KSh 1,000,000 Virtual Funds'}
+                  : 'Free Demo Account with KSh 100,000 Virtual Funds'}
               </p>
             </div>
           </div>
