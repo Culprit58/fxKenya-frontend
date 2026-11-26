@@ -50,12 +50,12 @@ export const ProfilePage = () => {
 
       {/* Profile Overview Card */}
       <div className="p-6 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl flex flex-col sm:flex-row items-center gap-5 shadow-sm">
-        <img
+        {/*<img
           src={user?.avatarUrl || '/src/assets/images/user_avatar_trader_1794471986547.jpg'}
           alt={user?.fullName || 'Trader'}
           referrerPolicy="no-referrer"
           className="w-20 h-20 rounded-2xl object-cover border-2 border-[#f9572a]/50 shadow-md"
-        />
+        />*/}
 
         <div className="space-y-1 text-center sm:text-left">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
