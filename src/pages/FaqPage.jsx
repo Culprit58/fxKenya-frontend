@@ -19,7 +19,7 @@ export const FaqPage = () => {
     {
       category: 'demo',
       question: 'How do Demo accounts work and can virtual funds be withdrawn?',
-      answer: 'Every registered user automatically receives a Demo Account loaded with KSh 1,000,000 in virtual funds. Demo accounts provide identical pricing, spreads, and execution speeds as real accounts, allowing risk-free practice. Virtual funds are strictly simulated and cannot be withdrawn or transferred into real money accounts under any circumstances.',
+      answer: 'Every registered user automatically receives a Demo Account loaded with KSh 100,000 in virtual funds. Demo accounts provide identical pricing, spreads, and execution speeds as real accounts, allowing risk-free practice. Virtual funds are strictly simulated and cannot be withdrawn or transferred into real money accounts under any circumstances.',
     },
     {
       category: 'deposits',
