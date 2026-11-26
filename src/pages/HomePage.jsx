@@ -230,7 +230,7 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
             >
               <div className="p-3 sm:p-3.5 rounded-xl bg-black/45 sm:bg-black/35 backdrop-blur-md border border-white/15 hover:border-[#f9572a]/50 transition-colors">
                 <div className="text-white font-bold text-base sm:text-lg tabular-nums">
-                  KSh 1,000,000
+                  KSh 100,000
                 </div>
                 <div className="text-slate-300/90">Free Demo Funds</div>
               </div>
@@ -397,7 +397,7 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
             {[
               { step: '01', title: 'Create Account', desc: 'Sign up in 30 seconds with email and Kenyan phone number.' },
               { step: '02', title: 'Verify Phone', desc: 'Complete quick KSh 21 M-Pesa verification to unlock Real trading.' },
-              { step: '03', title: 'Choose Mode', desc: 'Practise with KSh 1,000,000 Demo funds or switch to Real account.' },
+              { step: '03', title: 'Choose Mode', desc: 'Practise with KSh 100,000 Demo funds or switch to Real account.' },
               { step: '04', title: 'Deposit via M-Pesa', desc: 'Instant STK Push deposits directly into your KSh wallet.' },
               { step: '05', title: 'Trade & Monitor', desc: 'Execute CFDs or Rise/Fall contracts and withdraw profits seamlessly.' },
             ].map((s, idx) => (
@@ -487,7 +487,7 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
               Ready to experience modern multi-market trading?
             </h2>
             <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-[#8e8e93] max-w-xl mx-auto">
-              Open your demo account today with KSh 1,000,000 virtual balance. No deposit required.
+              Open your demo account today with KSh 100,000 virtual balance. No deposit required.
             </p>
             <button
               type="button"
