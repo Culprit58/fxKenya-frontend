@@ -4,7 +4,7 @@ import { formatKES } from '../../data/markets';
 import API from '../../services/api';
 
 const REFERRAL_REWARD_KES = 5;
-const DEFAULT_MIN_CLAIM_KES = 100;
+const DEFAULT_MIN_CLAIM_KES = 500;
 
 export const ReferralShareCard = ({
   referralCode = 'FXKE-USER',
