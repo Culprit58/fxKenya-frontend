@@ -21,7 +21,7 @@ export const ReferralShareCard = ({
   const origin =
     typeof window !== 'undefined' && window.location?.origin
       ? window.location.origin
-      : 'https://fxkenya-com.onrender.com';
+      : 'https://fxkenya.co.ke';
 
   const inviteUrl = `${origin}/register?ref=${encodeURIComponent(referralCode)}`;
   const displayedEarnings =
