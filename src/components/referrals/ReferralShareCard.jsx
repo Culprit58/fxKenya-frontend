@@ -96,7 +96,7 @@ export const ReferralShareCard = ({
           </div>
           <div>
             <h3 className="text-sm font-bold text-[#121214] dark:text-white">
-              Refer & Earn KSh {REFERRAL_REWARD_KES}
+              Refer & Earn Cash Rewards.
             </h3>
             <p className="text-[11px] text-[#6e6e73] dark:text-[#8e8e93]">
               Credited automatically once your referral completes verification
