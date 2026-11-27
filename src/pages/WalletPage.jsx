@@ -337,7 +337,7 @@ export const WalletPage = () => {
                   </h3>
                 </div>
                 <p className="text-xs text-[#6e6e73] dark:text-slate-400 leading-relaxed">
-                  Send an automatic prompt via PayHero to your Safaricom handset and fund your real trading account instantly.
+                  Send an automatic prompt to your Safaricom handset and fund your real trading account instantly.
                 </p>
               </div>
 
