@@ -39,7 +39,7 @@ export const Sidebar = ({
       icon: Layers,
       badge: openPositionsCount > 0 ? openPositionsCount : undefined,
     },
-    { id: 'verification', label: 'Verification (KSh 21)', icon: ShieldCheck },
+    { id: 'verification', label: 'Verification', icon: ShieldCheck },
     { id: 'profile', label: 'Profile & Settings', icon: User },
     { id: 'support', label: 'Support & Tickets', icon: HelpCircle },
   ];
