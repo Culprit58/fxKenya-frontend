@@ -62,7 +62,7 @@ export const VerificationPage = () => {
 
       const verifiedPhone = apiResponse?.phone || user?.phone || '';
       const receipt =
-        apiResponse?.mpesa_receipt || 'mpesa_verified_21ksh.receipt';
+        apiResponse?.mpesa_receipt || 'mpesa_verified_99ksh.receipt';
 
       try {
         if (typeof updateProfile === 'function') {
@@ -97,7 +97,7 @@ export const VerificationPage = () => {
           M-Pesa Account Verification
         </h1>
         <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-slate-400">
-          Complete your KSh 21 M-Pesa Number verification to unlock your joining bonus, full trading access, and rewards per every successful referral.
+          Complete your KSh 99 M-Pesa Number verification to unlock your joining bonus, full trading access, and rewards per every successful referral.
         </p>
       </div>
 
@@ -141,7 +141,7 @@ export const VerificationPage = () => {
                 ? `${userName} — Your phone is verified via M-Pesa. Joining bonus and real trading are active.`
                 : isSyncingVerification
                 ? 'Finalizing your verified account status...'
-                : 'Pay KSh 21 via M-Pesa STK push to verify your phone number and activate your joining bonus.'}
+                : 'Pay KSh 99 via M-Pesa STK push to verify your phone number and activate your joining bonus.'}
             </p>
           </div>
         </div>
@@ -186,7 +186,7 @@ export const VerificationPage = () => {
             Tier 2: Verified Real Trading & Joining Bonus
           </div>
           <p className="text-xs text-[#6e6e73] dark:text-slate-400 leading-relaxed">
-            Unlocked upon KSh 21 M-Pesa phone verification. Activates your new-user trading bonus, M-Pesa deposits/withdrawals, and referral commissions.
+            Unlocked upon KSh 99 M-Pesa phone verification. Activates your new-user trading bonus, M-Pesa deposits/withdrawals, and referral commissions.
           </p>
         </div>
       </div>
