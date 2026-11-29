@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { auth, googleProvider } from '../lib/firebase';
 import { signInWithPopup } from 'firebase/auth';
+import { PhoneVerificationCard } from '../components/auth/PhoneVerificationCard';
 import {
   TrendingUp,
   Lock,
@@ -58,12 +59,38 @@ function setDeviceTrustedForEmail(rawEmail, trusted) {
   }
 }
 
+function hasVerifiedPhone(payload = {}, firebaseUser = null) {
+  const userObj = payload?.user || payload?.data?.user || {};
+  if (
+    payload?.phoneVerified === true ||
+    payload?.phone_verified === true ||
+    userObj?.phoneVerified === true ||
+    userObj?.phone_verified === true ||
+    userObj?.isPhoneVerified === true
+  ) {
+    return true;
+  }
+  if (
+    payload?.requiresPhoneVerification === true ||
+    payload?.phoneVerified === false ||
+    payload?.phone_verified === false ||
+    userObj?.phoneVerified === false ||
+    userObj?.phone_verified === false
+  ) {
+    return false;
+  }
+  // If no explicit unverified flag is returned, require KSh 21 phone verification unless already marked verified
+  return Boolean(firebaseUser?.phoneNumber && firebaseUser?.metadata?.creationTime && false);
+}
+
 export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
   const { login, verifyLoginOtp, updateProfile } = useAuth();
-  const [step, setStep] = useState('credentials'); // 'credentials' | 'otp' | 'verified'
+  const [step, setStep] = useState('credentials'); // 'credentials' | 'otp' | 'phone_verify' | 'verified'
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [phoneForVerify, setPhoneForVerify] = useState('');
+  const [isPhoneVerified, setIsPhoneVerified] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(() => {
     try {
@@ -88,13 +115,44 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
     }
   }, [rememberMe]);
 
-  const completeSignIn = (targetEmail) => {
+  const extractPhoneFromResponse = (res = {}) => {
+    const userObj = res?.user || res?.data?.user || {};
+    return (
+      res?.phone ||
+      res?.phoneNumber ||
+      userObj?.phone ||
+      userObj?.phone_number ||
+      userObj?.phoneNumber ||
+      ''
+    );
+  };
+
+  const completeSignIn = (targetEmail, authResult = {}, firebaseUser = null) => {
     const resolvedEmail = targetEmail || pendingEmail || email;
     if (resolvedEmail) {
       setDeviceTrustedForEmail(resolvedEmail, rememberMe);
     }
-    setStep('verified');
+
+    const extractedPhone = extractPhoneFromResponse(authResult) || firebaseUser?.phoneNumber || '';
+    if (extractedPhone) {
+      setPhoneForVerify(extractedPhone);
+    }
+
+    const phoneAlreadyVerified = hasVerifiedPhone(authResult, firebaseUser);
     setIsSubmitting(false);
+
+    if (!phoneAlreadyVerified) {
+      setIsPhoneVerified(false);
+      setErrorMsg('');
+      setInfoMsg(
+        'Complete the KSh 21 phone verification step below to unlock your account and dashboard.'
+      );
+      setStep('phone_verify');
+      return;
+    }
+
+    setIsPhoneVerified(true);
+    setStep('verified');
     if (typeof onSuccess === 'function') {
       onSuccess();
     }
@@ -117,6 +175,11 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
       });
 
       if (res?.success) {
+        const extractedPhone = extractPhoneFromResponse(res);
+        if (extractedPhone) {
+          setPhoneForVerify(extractedPhone);
+        }
+
         if (res.requiresOtp && !skipOtpOnTrustedDevice) {
           setPendingEmail(res.email || normalized);
           setInfoMsg(
@@ -125,7 +188,7 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
           setStep('otp');
           setIsSubmitting(false);
         } else {
-          completeSignIn(res.email || normalized);
+          completeSignIn(res.email || normalized, res);
         }
       } else {
         setIsSubmitting(false);
@@ -157,7 +220,7 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
       });
 
       if (res?.success) {
-        completeSignIn(pendingEmail || email);
+        completeSignIn(pendingEmail || email, res);
       } else {
         setIsSubmitting(false);
         setErrorMsg(res?.message || 'Invalid verification code.');
@@ -181,7 +244,7 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
           email: googleEmail,
           avatarUrl: cred.user.photoURL || '',
         });
-        completeSignIn(googleEmail);
+        completeSignIn(googleEmail, {}, cred.user);
       } else {
         setIsSubmitting(false);
       }
@@ -190,6 +253,63 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
       setErrorMsg(err.message || 'Google Sign-In was cancelled.');
     }
   };
+
+  if (step === 'phone_verify') {
+    return (
+      <div className="min-h-[80vh] flex flex-col items-center justify-center px-4 py-10 gap-3 transition-colors duration-200">
+        {errorMsg && (
+          <div className="w-full max-w-md flex items-center gap-2 p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-600 dark:text-rose-400 text-xs">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        {infoMsg && (
+          <div className="w-full max-w-md flex items-center gap-2 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-600 dark:text-emerald-400 text-xs">
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            <span>{infoMsg}</span>
+          </div>
+        )}
+
+        <PhoneVerificationCard
+          initialPhone={phoneForVerify}
+          verificationFee={21}
+          onVerifiedSuccess={() => {
+            setErrorMsg('');
+            setIsPhoneVerified(true);
+            setStep('verified');
+            setTimeout(() => {
+              if (typeof onSuccess === 'function') {
+                onSuccess();
+              }
+            }, 1200);
+          }}
+        />
+
+        <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#6e6e73] dark:text-[#8e8e93]">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#f9572a]" />
+          <span>KSh 21 phone verification is required before entering the Dashboard</span>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            if (!isPhoneVerified) {
+              setErrorMsg('Please complete the KSh 21 phone verification first to continue.');
+              return;
+            }
+            if (typeof onSuccess === 'function') {
+              onSuccess();
+            }
+          }}
+          className="text-xs text-[#6e6e73] dark:text-slate-400 hover:text-[#121214] dark:hover:text-white flex items-center gap-1.5 transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Use Another Account</span>
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12 transition-colors duration-200">
