@@ -13,7 +13,7 @@ import API from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { getStoredReferralCode } from '../../hooks/useReferralTracker';
 
-const VERIFICATION_FEE_KES = 99;
+const VERIFICATION_FEE_KES = 21;
 const POLL_INTERVAL_MS = 4000;
 const MAX_POLL_ATTEMPTS = 30; // ~2 minutes
 
@@ -152,7 +152,7 @@ export const PhoneVerificationCard = ({
           setStatus('error');
           setMessage(
             response?.message ||
-              'M-Pesa verification was canceled or did not complete. You can send a new KSh 99 prompt below.'
+              'M-Pesa verification was canceled or did not complete. You can send a new KSh 21 prompt below.'
           );
           return;
         }
@@ -161,7 +161,7 @@ export const PhoneVerificationCard = ({
           setStatus('pending_pin');
           setMessage(
             response?.message ||
-              'Payment not confirmed yet. Complete the KSh 99 M-Pesa prompt on your phone, then click Confirm Verification.'
+              'Payment not confirmed yet. Complete the KSh 21 M-Pesa prompt on your phone, then click Confirm Verification.'
           );
         }
       } catch (err) {
@@ -252,12 +252,12 @@ export const PhoneVerificationCard = ({
         setStatus('pending_pin');
         setMessage(
           response.message ||
-            'M-Pesa prompt sent! Enter your PIN on your phone to complete KSh 99 verification.'
+            'M-Pesa prompt sent! Enter your PIN on your phone to complete KSh 21 verification.'
         );
       } else {
         setStatus('error');
         setMessage(
-          response?.message || 'Could not send KSh 99 M-Pesa prompt. Please try again.'
+          response?.message || 'Could not send KSh 21 M-Pesa prompt. Please try again.'
         );
       }
     } catch (err) {
