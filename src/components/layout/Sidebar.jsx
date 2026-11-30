@@ -12,9 +12,11 @@ import {
   Star,
   User,
   ShieldCheck,
+  Lock,
 } from 'lucide-react';
 
 const ADMIN_ROLES = new Set(['admin', 'superadmin', 'administrator']);
+const UNVERIFIED_ALLOWED_PAGES = new Set(['dashboard', 'verification']);
 
 export const Sidebar = ({
   currentPage,
@@ -28,6 +30,8 @@ export const Sidebar = ({
   const openPositionsCount = openPositions.length;
   const normalizedRole = String(user?.role || '').toLowerCase().trim();
   const canAccessAdmin = Boolean(isAdmin || ADMIN_ROLES.has(normalizedRole));
+  const isPhoneVerified = Boolean(user?.phone_verified || user?.phoneVerified);
+  const isLocked = Boolean(user && !isPhoneVerified);
 
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -45,6 +49,11 @@ export const Sidebar = ({
   ];
 
   const handleSelect = (id) => {
+    if (isLocked && !UNVERIFIED_ALLOWED_PAGES.has(id)) {
+      onNavigate('verification');
+      onCloseMobile();
+      return;
+    }
     if (id === 'admin' && !canAccessAdmin) {
       onNavigate('dashboard');
       onCloseMobile();
@@ -85,15 +94,15 @@ export const Sidebar = ({
         <div className="h-16 px-5 border-b border-[#e5e5e8] dark:border-slate-800/80 flex items-center justify-between shrink-0">
           <button
             type="button"
-            onClick={() => handleSelect('home')}
+            onClick={() => handleSelect(isLocked ? 'dashboard' : 'home')}
             className="flex items-center gap-2.5 text-left focus:outline-none"
           >
             <div className="w-8 h-8 rounded-xl bg-[#f9572a] flex items-center justify-center text-white shadow-md shadow-[#f9572a]/20">
               <img
-    src="/logo.jpeg"
-    alt="FX Kenya Logo"
-    className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-[#e5e5e8] dark:border-[#242428] shadow-sm group-hover:scale-105 group-hover:border-[#f9572a]/60 transition-all duration-300"
-  />
+                src="/logo.jpeg"
+                alt="FX Kenya Logo"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-[#e5e5e8] dark:border-[#242428] shadow-sm group-hover:scale-105 group-hover:border-[#f9572a]/60 transition-all duration-300"
+              />
             </div>
             <div>
               <span className="text-base font-bold tracking-tight text-[#121214] dark:text-white">
@@ -119,13 +128,22 @@ export const Sidebar = ({
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = currentPage === item.id;
+            const isItemLocked = isLocked && !UNVERIFIED_ALLOWED_PAGES.has(item.id);
             return (
               <button
                 key={item.id}
                 type="button"
+                disabled={isItemLocked}
                 onClick={() => handleSelect(item.id)}
+                title={
+                  isItemLocked
+                    ? 'Complete KSh 21 Phone Verification to unlock'
+                    : item.label
+                }
                 className={`w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-medium rounded-xl transition-colors ${
-                  isActive
+                  isItemLocked
+                    ? 'opacity-45 cursor-not-allowed text-[#6e6e73] dark:text-slate-500'
+                    : isActive
                     ? 'bg-[#f9572a] text-white font-semibold shadow-sm shadow-[#f9572a]/25'
                     : 'text-[#6e6e73] dark:text-slate-400 hover:text-[#121214] dark:hover:text-slate-100 hover:bg-[#f6f6f7] dark:hover:bg-slate-800/50'
                 }`}
@@ -133,30 +151,34 @@ export const Sidebar = ({
                 <div className="flex items-center gap-3">
                   <Icon
                     className={`w-4 h-4 ${
-                      isActive
+                      isActive && !isItemLocked
                         ? 'text-white'
                         : 'text-[#6e6e73] dark:text-slate-400'
                     }`}
                   />
                   <span>{item.label}</span>
                 </div>
-                {item.badge !== undefined && (
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold ${
-                      isActive
-                        ? 'bg-white/20 text-white'
-                        : 'bg-[#f9572a]/10 text-[#f9572a]'
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
+                {isItemLocked ? (
+                  <Lock className="w-3.5 h-3.5 text-[#6e6e73] dark:text-slate-500" />
+                ) : (
+                  item.badge !== undefined && (
+                    <span
+                      className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold ${
+                        isActive
+                          ? 'bg-white/20 text-white'
+                          : 'bg-[#f9572a]/10 text-[#f9572a]'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )
                 )}
               </button>
             );
           })}
 
           {/* Admin console link only visible to verified admins */}
-          {canAccessAdmin && (
+          {canAccessAdmin && !isLocked && (
             <button
               type="button"
               onClick={() => handleSelect('admin')}
