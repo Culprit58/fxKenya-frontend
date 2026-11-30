@@ -34,6 +34,7 @@ import { RegisterPage } from './pages/RegisterPage';
 
 const ADMIN_ROLES = new Set(['admin', 'superadmin', 'administrator']);
 const SPLASH_SEEN_KEY = 'fxke_entry_splash_seen_v1';
+const UNVERIFIED_ALLOWED_PAGES = new Set(['dashboard', 'verification']);
 
 const PROTECTED_PAGES = new Set([
   'dashboard',
@@ -160,8 +161,6 @@ function EntrySplash({ onFinish }) {
               : 'opacity-0 translate-y-5'
           }`}
         >
-          
-
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
             FX <span className="text-[#f9572a]">Kenya</span>
           </h1>
@@ -171,7 +170,7 @@ function EntrySplash({ onFinish }) {
           </p>
 
           <p className="text-xs text-slate-400 leading-relaxed max-w-sm mx-auto">
-            Forex, Synthetic Indices, Crypto & Global Stocks — funded natively in{' '}
+            Forex, Synthetic Indices, Crypto &amp; Global Stocks — funded natively in{' '}
             <span className="text-white font-semibold">KSh</span> with instant{' '}
             <span className="text-emerald-400 font-semibold">M-Pesa</span>.
           </p>
@@ -216,6 +215,8 @@ function MainApp() {
   }, []);
 
   const hasSession = Boolean(isAuthenticated || (user && token));
+  const isPhoneVerified = Boolean(user?.phone_verified || user?.phoneVerified);
+  const isUnverifiedLocked = Boolean(hasSession && user && !isPhoneVerified);
 
   const isAdmin = Boolean(
     user && ADMIN_ROLES.has(String(user?.role || '').toLowerCase().trim())
@@ -225,10 +226,29 @@ function MainApp() {
   const [currentPage, setCurrentPage] = useState(() => {
     const path = window.location.pathname.replace('/', '').toLowerCase();
     const validPages = [
-      'home', 'markets', 'trade', 'dashboard', 'watchlist', 'positions',
-      'history', 'wallet', 'deposits', 'withdrawals', 'transactions',
-      'notifications', 'profile', 'verification', 'settings', 'admin',
-      'how-it-works', 'about', 'faq', 'support', 'legal', 'login', 'register'
+      'home',
+      'markets',
+      'trade',
+      'dashboard',
+      'watchlist',
+      'positions',
+      'history',
+      'wallet',
+      'deposits',
+      'withdrawals',
+      'transactions',
+      'notifications',
+      'profile',
+      'verification',
+      'settings',
+      'admin',
+      'how-it-works',
+      'about',
+      'faq',
+      'support',
+      'legal',
+      'login',
+      'register',
     ];
     return validPages.includes(path) ? path : 'home';
   });
@@ -245,15 +265,28 @@ function MainApp() {
       if (!authed && PROTECTED_PAGES.has(page)) {
         return 'login';
       }
-      if (authed && (page === 'home' || page === 'login' || page === 'register')) {
-        return 'dashboard';
+      if (authed) {
+        // Unverified users may only navigate between 'dashboard' and 'verification'
+        if (user && !isPhoneVerified) {
+          if (UNVERIFIED_ALLOWED_PAGES.has(page)) {
+            return page;
+          }
+          if (page === 'home' || page === 'login' || page === 'register') {
+            return 'dashboard';
+          }
+          return 'verification';
+        }
+
+        if (page === 'home' || page === 'login' || page === 'register') {
+          return 'dashboard';
+        }
       }
       if (page === 'admin' && !isAdmin) {
         return 'dashboard';
       }
       return page;
     },
-    [hasSession, isAdmin]
+    [hasSession, user, isPhoneVerified, isAdmin]
   );
 
   const syncUrlToPage = useCallback((page, replace = false) => {
@@ -281,7 +314,7 @@ function MainApp() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Enforce auth, home, and admin route guards whenever state changes
+  // Enforce auth, phone verification, home, and admin route guards whenever state changes
   useEffect(() => {
     const safePage = resolveSafePage(currentPage);
     if (safePage !== currentPage) {
@@ -350,9 +383,6 @@ function MainApp() {
       {/* Entry Splash Animation */}
       {showSplash && <EntrySplash onFinish={handleSplashFinish} />}
 
-      
-      
-
       {/* Conditional Layout: Dashboard vs Public vs Dedicated Auth Pages */}
       {isDashboardView ? (
         <div className="flex-1 flex overflow-hidden">
@@ -376,17 +406,19 @@ function MainApp() {
               {activeView === 'dashboard' && (
                 <DashboardPage onNavigate={handleNavigate} />
               )}
-              {activeView === 'watchlist' && (
+              {!isUnverifiedLocked && activeView === 'watchlist' && (
                 <div className="p-4 sm:p-6 max-w-7xl mx-auto">
                   <Watchlist onNavigate={handleNavigate} />
                 </div>
               )}
-              {activeView === 'wallet' && <WalletPage />}
-              {activeView === 'portfolio' && <PortfolioPage />}
-              {activeView === 'verification' && <VerificationPage />}
-              {activeView === 'profile' && <ProfilePage />}
-              {activeView === 'settings' && <ProfilePage />}
-              {activeView === 'admin' && isAdmin && (
+              {!isUnverifiedLocked && activeView === 'wallet' && <WalletPage />}
+              {!isUnverifiedLocked && activeView === 'portfolio' && <PortfolioPage />}
+              {activeView === 'verification' && (
+                <VerificationPage onNavigate={handleNavigate} />
+              )}
+              {!isUnverifiedLocked && activeView === 'profile' && <ProfilePage />}
+              {!isUnverifiedLocked && activeView === 'settings' && <ProfilePage />}
+              {!isUnverifiedLocked && activeView === 'admin' && isAdmin && (
                 <AdminPage onNavigate={handleNavigate} />
               )}
               {activeView === 'notifications' && (
@@ -407,12 +439,20 @@ function MainApp() {
             {resolvedPage === 'login' ? (
               <LoginPage
                 onSwitchToRegister={() => handleNavigate('register')}
-                onSuccess={() => handleNavigate('dashboard', { forceAuthenticated: true })}
+                onSuccess={() =>
+                  handleNavigate(isPhoneVerified ? 'dashboard' : 'verification', {
+                    forceAuthenticated: true,
+                  })
+                }
               />
             ) : (
               <RegisterPage
                 onSwitchToLogin={() => handleNavigate('login')}
-                onSuccess={() => handleNavigate('dashboard', { forceAuthenticated: true })}
+                onSuccess={() =>
+                  handleNavigate(isPhoneVerified ? 'dashboard' : 'verification', {
+                    forceAuthenticated: true,
+                  })
+                }
               />
             )}
           </main>
@@ -436,7 +476,7 @@ function MainApp() {
             {resolvedPage === 'markets' && (
               <MarketsPage onNavigate={handleNavigate} />
             )}
-            {hasSession && resolvedPage === 'trade' && (
+            {hasSession && !isUnverifiedLocked && resolvedPage === 'trade' && (
               <TradingTerminalPage />
             )}
             {resolvedPage === 'how-it-works' && (
@@ -458,11 +498,10 @@ function MainApp() {
                 <div>
                   <div className="text-[#121214] dark:text-white font-bold text-sm tracking-tight mb-1 flex items-center gap-2">
                     <img
-    src="/logo.jpeg"
-    alt="FX Kenya Logo"
-    className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-[#e5e5e8] dark:border-[#242428] shadow-sm group-hover:scale-105 group-hover:border-[#f9572a]/60 transition-all duration-300"
-  />
-                    
+                      src="/logo.jpeg"
+                      alt="FX Kenya Logo"
+                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-[#e5e5e8] dark:border-[#242428] shadow-sm group-hover:scale-105 group-hover:border-[#f9572a]/60 transition-all duration-300"
+                    />
                     <span>FX Kenya Multi-Market Platform</span>
                   </div>
                   <p className="text-[#6e6e73] dark:text-[#8e8e93]">
@@ -475,7 +514,7 @@ function MainApp() {
                     onClick={() => handleNavigate('legal')}
                     className="hover:text-[#f9572a] dark:hover:text-[#f9572a] transition-colors"
                   >
-                    Terms & Conditions
+                    Terms &amp; Conditions
                   </button>
                   <button
                     onClick={() => handleNavigate('legal')}
@@ -493,7 +532,7 @@ function MainApp() {
                     onClick={() => handleNavigate('faq')}
                     className="hover:text-[#f9572a] dark:hover:text-[#f9572a] transition-colors"
                   >
-                    Help & FAQ
+                    Help &amp; FAQ
                   </button>
                   <button
                     onClick={() => handleNavigate('support')}
@@ -522,7 +561,9 @@ function MainApp() {
         initialMode={authModalState.mode}
         onClose={handleCloseAuth}
         onSuccess={() => {
-          handleNavigate('dashboard', { forceAuthenticated: true });
+          handleNavigate(isPhoneVerified ? 'dashboard' : 'verification', {
+            forceAuthenticated: true,
+          });
         }}
       />
     </div>
