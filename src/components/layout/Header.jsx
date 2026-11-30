@@ -15,6 +15,8 @@ import {
   Moon
 } from 'lucide-react';
 
+const UNVERIFIED_ALLOWED_PAGES = new Set(['dashboard', 'verification']);
+
 export const Header = ({
   currentPage,
   onNavigate,
@@ -29,6 +31,20 @@ export const Header = ({
 
   const notificationsRef = useRef(null);
   const profileMenuRef = useRef(null);
+  const didForceRealDefault = useRef(false);
+
+  const isPhoneVerified = Boolean(user?.phone_verified || user?.phoneVerified);
+  const isUnverifiedLocked = Boolean(user && !isPhoneVerified);
+
+  // Ensure account mode defaults to 'real' on initial load
+  useEffect(() => {
+    if (!didForceRealDefault.current && typeof setAccountMode === 'function') {
+      didForceRealDefault.current = true;
+      if (accountMode !== 'real') {
+        setAccountMode('real');
+      }
+    }
+  }, [accountMode, setAccountMode]);
 
   // Close dropdowns when clicking outside
   useEffect(() => {
@@ -44,6 +60,15 @@ export const Header = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const handleSafeNavigate = (destination) => {
+    if (isUnverifiedLocked && !UNVERIFIED_ALLOWED_PAGES.has(destination)) {
+      onNavigate('verification');
+      return;
+    }
+    onNavigate(destination);
+  };
+
+  const effectiveMode = accountMode || 'real';
   const unreadCount = notifications.filter(n => !n.read).length;
   const userInitials = (user?.fullName || user?.full_name || 'Enock Cheruiyot')
     .split(' ')
@@ -66,15 +91,14 @@ export const Header = ({
 
         <div className="flex items-center gap-2 min-w-0">
           <button
-            onClick={() => onNavigate('dashboard')}
+            onClick={() => handleSafeNavigate('dashboard')}
             className="flex items-center gap-2 text-[#121214] dark:text-white font-bold text-base sm:text-lg tracking-tight hover:text-[#f9572a] transition-colors shrink-0"
           >
-            
             <img
-    src="/logo.jpeg"
-    alt="FX Kenya Logo"
-    className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-[#e5e5e8] dark:border-[#242428] shadow-sm group-hover:scale-105 group-hover:border-[#f9572a]/60 transition-all duration-300"
-  />
+              src="/logo.jpeg"
+              alt="FX Kenya Logo"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-[#e5e5e8] dark:border-[#242428] shadow-sm group-hover:scale-105 group-hover:border-[#f9572a]/60 transition-all duration-300"
+            />
             <span className="hidden md:inline">FX Kenya</span>
           </button>
           <span className="text-[#6e6e73] dark:text-[#8e8e93] hidden md:inline">/</span>
@@ -84,28 +108,28 @@ export const Header = ({
         </div>
       </div>
 
-      {/* Center: Minimized Account Switcher (Demo / Real Toggle) */}
+      {/* Center: Minimized Account Switcher (Real / Demo Toggle — Real default) */}
       <div className="flex items-center shrink-0">
         <div className="inline-flex p-0.5 bg-[#f0f0f2] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl">
           <button
-            onClick={() => setAccountMode('demo')}
-            className={`px-2.5 py-1 text-[11px] sm:text-xs font-semibold rounded-lg transition-all ${
-              accountMode === 'demo'
-                ? 'bg-[#f9572a] text-white shadow-sm'
-                : 'text-[#6e6e73] dark:text-[#8e8e93] hover:text-[#121214] dark:hover:text-white'
-            }`}
-          >
-            DEMO
-          </button>
-          <button
             onClick={() => setAccountMode('real')}
             className={`px-2.5 py-1 text-[11px] sm:text-xs font-semibold rounded-lg transition-all ${
-              accountMode === 'real'
+              effectiveMode === 'real'
                 ? 'bg-emerald-600 text-white shadow-sm'
                 : 'text-[#6e6e73] dark:text-[#8e8e93] hover:text-[#121214] dark:hover:text-white'
             }`}
           >
             REAL
+          </button>
+          <button
+            onClick={() => setAccountMode('demo')}
+            className={`px-2.5 py-1 text-[11px] sm:text-xs font-semibold rounded-lg transition-all ${
+              effectiveMode === 'demo'
+                ? 'bg-[#f9572a] text-white shadow-sm'
+                : 'text-[#6e6e73] dark:text-[#8e8e93] hover:text-[#121214] dark:hover:text-white'
+            }`}
+          >
+            DEMO
           </button>
         </div>
       </div>
@@ -222,19 +246,24 @@ export const Header = ({
               </div>
               <div className="py-1 text-xs">
                 <button
+                  disabled={isUnverifiedLocked}
                   onClick={() => {
                     setShowProfileMenu(false);
-                    onNavigate('profile');
+                    handleSafeNavigate('profile');
                   }}
-                  className="w-full text-left px-4 py-2 text-[#121214] dark:text-slate-300 hover:bg-[#f6f6f7] dark:hover:bg-[#1c1c1f] flex items-center gap-2.5"
+                  className={`w-full text-left px-4 py-2 flex items-center gap-2.5 ${
+                    isUnverifiedLocked
+                      ? 'opacity-45 cursor-not-allowed text-[#6e6e73] dark:text-slate-500'
+                      : 'text-[#121214] dark:text-slate-300 hover:bg-[#f6f6f7] dark:hover:bg-[#1c1c1f]'
+                  }`}
                 >
                   <User className="w-3.5 h-3.5 text-[#f9572a]" />
-                  <span>My Profile & Security</span>
+                  <span>My Profile &amp; Security</span>
                 </button>
                 <button
                   onClick={() => {
                     setShowProfileMenu(false);
-                    onNavigate('verification');
+                    handleSafeNavigate('verification');
                   }}
                   className="w-full text-left px-4 py-2 text-[#121214] dark:text-slate-300 hover:bg-[#f6f6f7] dark:hover:bg-[#1c1c1f] flex items-center gap-2.5"
                 >
@@ -242,20 +271,25 @@ export const Header = ({
                   <span>KYC Verification</span>
                 </button>
                 <button
+                  disabled={isUnverifiedLocked}
                   onClick={() => {
                     setShowProfileMenu(false);
-                    onNavigate('wallet');
+                    handleSafeNavigate('wallet');
                   }}
-                  className="w-full text-left px-4 py-2 text-[#121214] dark:text-slate-300 hover:bg-[#f6f6f7] dark:hover:bg-[#1c1c1f] flex items-center gap-2.5"
+                  className={`w-full text-left px-4 py-2 flex items-center gap-2.5 ${
+                    isUnverifiedLocked
+                      ? 'opacity-45 cursor-not-allowed text-[#6e6e73] dark:text-slate-500'
+                      : 'text-[#121214] dark:text-slate-300 hover:bg-[#f6f6f7] dark:hover:bg-[#1c1c1f]'
+                  }`}
                 >
                   <CreditCard className="w-3.5 h-3.5 text-[#f9572a]" />
-                  <span>Wallet & M-Pesa</span>
+                  <span>Wallet &amp; M-Pesa</span>
                 </button>
-                {isAdmin && (
+                {isAdmin && !isUnverifiedLocked && (
                   <button
                     onClick={() => {
                       setShowProfileMenu(false);
-                      onNavigate('admin');
+                      handleSafeNavigate('admin');
                     }}
                     className="w-full text-left px-4 py-2 text-[#f9572a] hover:bg-[#f6f6f7] dark:hover:bg-[#1c1c1f] flex items-center gap-2.5 font-medium"
                   >
