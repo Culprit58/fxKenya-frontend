@@ -97,7 +97,7 @@ export const VerificationPage = () => {
           M-Pesa Account Verification
         </h1>
         <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-slate-400">
-          Complete your KSh 21 M-Pesa Number verification to unlock your joining bonus, full trading access, and rewards per every successful referral.
+          Complete your KSh 21 (fully refundable) M-Pesa Number verification to unlock your Ksh 150 reward, full trading access, and rewards per every successful referral.
         </p>
       </div>
 
@@ -141,7 +141,7 @@ export const VerificationPage = () => {
                 ? `${userName} — Your phone is verified via M-Pesa. Joining bonus and real trading are active.`
                 : isSyncingVerification
                 ? 'Finalizing your verified account status...'
-                : 'Pay KSh 21 via M-Pesa STK push to verify your phone number and activate your joining bonus.'}
+                : 'Pay KSh 21 (refundable) via M-Pesa STK push to verify your phone number and get Ksh 150 reward.'}
             </p>
           </div>
         </div>
