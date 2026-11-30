@@ -246,7 +246,7 @@ export const DashboardPage = ({ onNavigate }) => {
   const handleManualRefresh = () => {
     if (!isPhoneVerified) {
       setLockNotice(
-        'Complete KSh 21 Phone Verification first to claim KSh 150 and unlock navigation.'
+        'Complete Phone Number Verification first to claim KSh 150 reward.'
       );
       return;
     }
@@ -257,7 +257,7 @@ export const DashboardPage = ({ onNavigate }) => {
   const handleCopyReferral = async () => {
     if (!isPhoneVerified) {
       setLockNotice(
-        'Complete KSh 21 Phone Verification first to claim KSh 150 and activate referral tracking.'
+        'Complete Phone Number Verification first to claim KSh 150 and activate referral rewards and full trading access.'
       );
       return;
     }
@@ -280,14 +280,14 @@ export const DashboardPage = ({ onNavigate }) => {
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#f9572a] text-white text-[11px] font-extrabold uppercase tracking-wider">
               <Gift className="w-3.5 h-3.5" />
-              <span>Claim KSh 150</span>
+              <span>Claim KSh 150(limited slots)</span>
             </div>
             <div className="flex items-center gap-2 text-base sm:text-lg font-extrabold text-[#121214] dark:text-white">
               <ShieldCheck className="w-5 h-5 text-[#f9572a] shrink-0" />
-              <span>Complete KSh 21 Phone Verification</span>
+              <span>Complete Phone Number Verification</span>
             </div>
             <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-slate-300">
-              Verify your M-Pesa number to unlock your joining bonus and activate referral tracking
+              Verify your M-Pesa number to unlock your Ksh 150 and activate referral rewards and full trading access.
             </p>
             {lockNotice && (
               <div className="flex items-center gap-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 pt-1">
