@@ -104,7 +104,7 @@ export const ReferralShareCard = ({
           </div>
         </div>
         <span className="px-2 py-1 text-[10px] font-mono font-bold rounded-lg bg-[#f9572a]/10 text-[#f9572a] border border-[#f9572a]/30 shrink-0">
-          +KSh {REFERRAL_REWARD_KES}/ref
+          +KSh 50/ref
         </span>
       </div>
 
