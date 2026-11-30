@@ -1,5 +1,5 @@
 import React from 'react';
-import { LayoutDashboard, LineChart, TrendingUp, PieChart, Wallet } from 'lucide-react';
+import { LayoutDashboard, LineChart, TrendingUp, PieChart, Wallet, Lock } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 const PROTECTED_PAGES = new Set([
@@ -20,12 +20,17 @@ const PROTECTED_PAGES = new Set([
   'admin',
 ]);
 
+const UNVERIFIED_ALLOWED_PAGES = new Set(['dashboard', 'verification']);
+
 export const MobileBottomNav = ({ activePage, setActivePage }) => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
 
   if (!isAuthenticated) {
     return null;
   }
+
+  const isPhoneVerified = Boolean(user?.phone_verified || user?.phoneVerified);
+  const isLocked = Boolean(user && !isPhoneVerified);
 
   const navItems = [
     { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
@@ -40,6 +45,10 @@ export const MobileBottomNav = ({ activePage, setActivePage }) => {
       setActivePage('login');
       return;
     }
+    if (isLocked && !UNVERIFIED_ALLOWED_PAGES.has(pageId)) {
+      setActivePage('verification');
+      return;
+    }
     setActivePage(pageId);
   };
 
@@ -52,18 +61,32 @@ export const MobileBottomNav = ({ activePage, setActivePage }) => {
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activePage === item.id;
+          const isTabLocked = isLocked && !UNVERIFIED_ALLOWED_PAGES.has(item.id);
           return (
             <button
               key={item.id}
               type="button"
+              disabled={isTabLocked}
               onClick={() => handleSelect(item.id)}
-              className={`flex flex-col items-center justify-center py-1 transition-colors ${
-                isActive
+              title={
+                isTabLocked
+                  ? 'Complete KSh 21 Phone Verification to unlock'
+                  : item.label
+              }
+              className={`relative flex flex-col items-center justify-center py-1 transition-colors ${
+                isTabLocked
+                  ? 'opacity-40 cursor-not-allowed text-[#6e6e73] dark:text-[#8e8e93]'
+                  : isActive
                   ? 'text-[#f9572a]'
                   : 'text-[#6e6e73] dark:text-[#8e8e93] hover:text-[#121214] dark:hover:text-white'
               }`}
             >
-              <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.5]' : 'stroke-[1.75]'}`} />
+              <div className="relative">
+                <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.5]' : 'stroke-[1.75]'}`} />
+                {isTabLocked && (
+                  <Lock className="w-2.5 h-2.5 text-[#f9572a] absolute -top-1 -right-1.5" />
+                )}
+              </div>
               <span
                 className={`text-[10px] mt-1 font-medium tracking-tight ${
                   isActive ? 'font-bold' : ''
