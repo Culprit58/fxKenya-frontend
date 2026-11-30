@@ -3,7 +3,6 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { TradingProvider } from './context/TradingContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { useReferralTracker } from './hooks/useReferralTracker';
-import { RiskBanner } from './components/common/RiskBanner';
 import { Navbar } from './components/layout/Navbar';
 import { Header } from './components/layout/Header';
 import { Sidebar } from './components/layout/Sidebar';
@@ -36,6 +35,32 @@ const ADMIN_ROLES = new Set(['admin', 'superadmin', 'administrator']);
 const SPLASH_SEEN_KEY = 'fxke_entry_splash_seen_v1';
 const UNVERIFIED_ALLOWED_PAGES = new Set(['dashboard', 'verification']);
 
+const VALID_PAGES = new Set([
+  'home',
+  'markets',
+  'trade',
+  'dashboard',
+  'watchlist',
+  'positions',
+  'history',
+  'wallet',
+  'deposits',
+  'withdrawals',
+  'transactions',
+  'notifications',
+  'profile',
+  'verification',
+  'settings',
+  'admin',
+  'how-it-works',
+  'about',
+  'faq',
+  'support',
+  'legal',
+  'login',
+  'register',
+]);
+
 const PROTECTED_PAGES = new Set([
   'dashboard',
   'watchlist',
@@ -54,8 +79,49 @@ const PROTECTED_PAGES = new Set([
   'admin',
 ]);
 
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, errorMessage: '' };
+  }
+
+  static getDerivedStateFromError(error) {
+    return {
+      hasError: true,
+      errorMessage: error?.message || 'Unexpected rendering error.',
+    };
+  }
+
+  componentDidCatch(error, info) {
+    console.error('FX Kenya UI ErrorBoundary caught:', error, info);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen bg-[#0b0b0c] text-white flex flex-col items-center justify-center p-6 text-center space-y-4">
+          <h2 className="text-lg font-bold text-[#f9572a]">
+            Display Error Caught
+          </h2>
+          <p className="text-xs font-mono text-slate-300 max-w-md bg-[#141416] border border-[#242428] p-3 rounded-xl break-words">
+            {this.state.errorMessage}
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 rounded-xl text-xs font-bold bg-[#f9572a] hover:bg-[#e0461b] text-white"
+          >
+            Reload Page
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function EntrySplash({ onFinish }) {
-  const [stage, setStage] = useState('init'); // 'init' | 'active' | 'exit'
+  const [stage, setStage] = useState('init');
 
   useEffect(() => {
     const prefersReduced =
@@ -131,7 +197,6 @@ function EntrySplash({ onFinish }) {
         }
       `}</style>
 
-      {/* Ambient radial lighting */}
       <div
         aria-hidden="true"
         className="fx-splash-orb absolute w-72 sm:w-96 h-72 sm:h-96 rounded-full bg-[#f9572a]/20 blur-3xl pointer-events-none"
@@ -141,7 +206,6 @@ function EntrySplash({ onFinish }) {
         className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,#0b0b0c_80%)] pointer-events-none"
       />
 
-      {/* Brand Emblem + Title + Slogan */}
       <div className="relative z-10 flex flex-col items-center text-center max-w-md space-y-5">
         <div
           className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#f9572a] to-[#d93d12] flex items-center justify-center text-white shadow-2xl shadow-[#f9572a]/40 border border-white/15 transform transition-all duration-700 ease-out ${
@@ -176,7 +240,6 @@ function EntrySplash({ onFinish }) {
           </p>
         </div>
 
-        {/* Animated loading bar */}
         <div
           style={{ transitionDelay: '220ms' }}
           className={`w-48 sm:w-56 h-1.5 bg-white/10 rounded-full overflow-hidden transform transition-opacity duration-500 ${
@@ -199,14 +262,18 @@ function EntrySplash({ onFinish }) {
 }
 
 function MainApp() {
-  const { user, isAuthenticated, token } = useAuth();
+  const auth = useAuth() || {};
+  const user = auth.user || null;
+  const isAuthenticated = Boolean(auth.isAuthenticated);
+  const token = auth.token || null;
+
   useReferralTracker();
 
   const [showSplash, setShowSplash] = useState(() => {
     try {
       return sessionStorage.getItem(SPLASH_SEEN_KEY) !== '1';
     } catch {
-      return true;
+      return false;
     }
   });
 
@@ -222,35 +289,13 @@ function MainApp() {
     user && ADMIN_ROLES.has(String(user?.role || '').toLowerCase().trim())
   );
 
-  // Initialize current page based on clean URL path on initial load
   const [currentPage, setCurrentPage] = useState(() => {
-    const path = window.location.pathname.replace('/', '').toLowerCase();
-    const validPages = [
-      'home',
-      'markets',
-      'trade',
-      'dashboard',
-      'watchlist',
-      'positions',
-      'history',
-      'wallet',
-      'deposits',
-      'withdrawals',
-      'transactions',
-      'notifications',
-      'profile',
-      'verification',
-      'settings',
-      'admin',
-      'how-it-works',
-      'about',
-      'faq',
-      'support',
-      'legal',
-      'login',
-      'register',
-    ];
-    return validPages.includes(path) ? path : 'home';
+    try {
+      const rawPath = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+      return VALID_PAGES.has(rawPath) ? rawPath : 'home';
+    } catch {
+      return 'home';
+    }
   });
 
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -261,74 +306,85 @@ function MainApp() {
 
   const resolveSafePage = useCallback(
     (page, forceAuthenticated = false) => {
+      const target = VALID_PAGES.has(page) ? page : 'home';
       const authed = forceAuthenticated || hasSession;
-      if (!authed && PROTECTED_PAGES.has(page)) {
+
+      if (!authed && PROTECTED_PAGES.has(target)) {
         return 'login';
       }
+
       if (authed) {
-        // Unverified users may only navigate between 'dashboard' and 'verification'
         if (user && !isPhoneVerified) {
-          if (UNVERIFIED_ALLOWED_PAGES.has(page)) {
-            return page;
+          if (UNVERIFIED_ALLOWED_PAGES.has(target)) {
+            return target;
           }
-          if (page === 'home' || page === 'login' || page === 'register') {
+          if (target === 'home' || target === 'login' || target === 'register') {
             return 'dashboard';
           }
           return 'verification';
         }
 
-        if (page === 'home' || page === 'login' || page === 'register') {
+        if (target === 'home' || target === 'login' || target === 'register') {
           return 'dashboard';
         }
       }
-      if (page === 'admin' && !isAdmin) {
+
+      if (target === 'admin' && !isAdmin) {
         return 'dashboard';
       }
-      return page;
+
+      return target;
     },
     [hasSession, user, isPhoneVerified, isAdmin]
   );
 
   const syncUrlToPage = useCallback((page, replace = false) => {
-    const search = window.location.search || '';
-    const targetPath = page === 'home' ? `/${search}` : `/${page}${search}`;
-    if (window.location.pathname + window.location.search !== targetPath) {
-      if (replace) {
-        window.history.replaceState({ page }, '', targetPath);
-      } else {
-        window.history.pushState({ page }, '', targetPath);
+    try {
+      const search = window.location.search || '';
+      const targetPath = page === 'home' ? `/${search}` : `/${page}${search}`;
+      if (window.location.pathname + window.location.search !== targetPath) {
+        if (replace) {
+          window.history.replaceState({ page }, '', targetPath);
+        } else {
+          window.history.pushState({ page }, '', targetPath);
+        }
       }
+    } catch {
+      // ignore history errors
     }
   }, []);
 
-  // Sync state changes with browser URL and history navigation
   useEffect(() => {
     const handlePopState = (event) => {
-      const nextPage =
+      const rawNext =
         event.state && event.state.page
           ? event.state.page
-          : window.location.pathname.replace('/', '').toLowerCase() || 'home';
-      setCurrentPage(nextPage);
+          : window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase() || 'home';
+      setCurrentPage(resolveSafePage(rawNext));
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+  }, [resolveSafePage]);
 
-  // Enforce auth, phone verification, home, and admin route guards whenever state changes
+  const resolvedPage = resolveSafePage(currentPage);
+
   useEffect(() => {
-    const safePage = resolveSafePage(currentPage);
-    if (safePage !== currentPage) {
-      setCurrentPage(safePage);
-      syncUrlToPage(safePage, true);
+    if (resolvedPage !== currentPage) {
+      setCurrentPage(resolvedPage);
     }
-  }, [currentPage, resolveSafePage, syncUrlToPage]);
+    syncUrlToPage(resolvedPage, true);
+  }, [resolvedPage, currentPage, syncUrlToPage]);
 
   const handleNavigate = useCallback(
     (page, { forceAuthenticated = false } = {}) => {
       const safePage = resolveSafePage(page, forceAuthenticated);
       setCurrentPage(safePage);
       syncUrlToPage(safePage, false);
-      window.scrollTo(0, 0);
+      try {
+        window.scrollTo(0, 0);
+      } catch {
+        // ignore scroll errors
+      }
     },
     [resolveSafePage, syncUrlToPage]
   );
@@ -347,9 +403,6 @@ function MainApp() {
     setAuthModalState((prev) => ({ ...prev, isOpen: false }));
   };
 
-  const resolvedPage = resolveSafePage(currentPage);
-
-  // Determine if current view is a dashboard/terminal view with sidebar
   const isDashboardView = [
     'dashboard',
     'watchlist',
@@ -366,7 +419,6 @@ function MainApp() {
     'admin',
   ].includes(resolvedPage);
 
-  // Quick alias routing
   const activeView =
     resolvedPage === 'deposits' || resolvedPage === 'withdrawals' || resolvedPage === 'transactions'
       ? 'wallet'
@@ -380,13 +432,10 @@ function MainApp() {
         hasSession ? 'pb-16 lg:pb-0' : ''
       }`}
     >
-      {/* Entry Splash Animation */}
       {showSplash && <EntrySplash onFinish={handleSplashFinish} />}
 
-      {/* Conditional Layout: Dashboard vs Public vs Dedicated Auth Pages */}
       {isDashboardView ? (
         <div className="flex-1 flex overflow-hidden">
-          {/* Persistent Sidebar */}
           <Sidebar
             currentPage={resolvedPage}
             onNavigate={handleNavigate}
@@ -394,7 +443,6 @@ function MainApp() {
             onCloseMobile={() => setIsMobileSidebarOpen(false)}
           />
 
-          {/* Main Content Area */}
           <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
             <Header
               currentPage={resolvedPage}
@@ -428,7 +476,6 @@ function MainApp() {
           </div>
         </div>
       ) : resolvedPage === 'login' || resolvedPage === 'register' ? (
-        // Dedicated Full-Page Login & Register Views
         <div className="flex-1 flex flex-col">
           <Navbar
             activePage={resolvedPage}
@@ -458,7 +505,6 @@ function MainApp() {
           </main>
         </div>
       ) : (
-        // Public Website or Trading Terminal view
         <div className="flex-1 flex flex-col">
           <Navbar
             activePage={resolvedPage}
@@ -491,7 +537,6 @@ function MainApp() {
             {resolvedPage === 'legal' && <LegalPage />}
           </main>
 
-          {/* Footer on public pages (excluding the dense trade terminal) */}
           {resolvedPage !== 'trade' && (
             <footer className="bg-white dark:bg-[#141416] border-t border-[#e5e5e8] dark:border-[#242428] py-10 px-4 sm:px-6 text-xs text-[#6e6e73] dark:text-[#8e8e93] transition-colors duration-200">
               <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
@@ -547,7 +592,6 @@ function MainApp() {
         </div>
       )}
 
-      {/* Mobile Bottom Navigation Bar (Authenticated users only) */}
       {hasSession && (
         <MobileBottomNav
           activePage={resolvedPage}
@@ -555,7 +599,6 @@ function MainApp() {
         />
       )}
 
-      {/* Modals */}
       <AuthModal
         isOpen={authModalState.isOpen}
         initialMode={authModalState.mode}
@@ -572,12 +615,14 @@ function MainApp() {
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <TradingProvider>
-          <MainApp />
-        </TradingProvider>
-      </AuthProvider>
-    </ThemeProvider>
+    <ErrorBoundary>
+      <ThemeProvider>
+        <AuthProvider>
+          <TradingProvider>
+            <MainApp />
+          </TradingProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
   );
 }
