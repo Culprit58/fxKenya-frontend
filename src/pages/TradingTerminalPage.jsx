@@ -19,6 +19,7 @@ import {
   Loader2,
   Copy,
   Check,
+  Wallet,
 } from 'lucide-react';
 
 const DEFAULT_WIN_PROBABILITY = 0.5;
@@ -27,37 +28,100 @@ export const TRADE_TYPE_CATEGORIES = [
   {
     category: 'Directional',
     items: [
-      { id: 'rise_fall', label: 'Rise/Fall', badge: 'HOT', payoutRate: 0.95, options: ['Rise', 'Fall'], durationType: 'ticks_or_time' },
-      { id: 'touch_no_touch', label: 'Touch/No Touch', payoutRate: 1.15, options: ['Touch', 'No Touch'], hasBarrier: true },
-      { id: 'higher_lower', label: 'Higher/Lower', payoutRate: 0.92, options: ['Higher', 'Lower'], hasBarrier: true },
-    ]
+      {
+        id: 'rise_fall',
+        label: 'Rise/Fall',
+        badge: 'HOT',
+        payoutRate: 0.95,
+        options: ['Rise', 'Fall'],
+        durationType: 'ticks_or_time',
+      },
+      {
+        id: 'touch_no_touch',
+        label: 'Touch/No Touch',
+        payoutRate: 1.15,
+        options: ['Touch', 'No Touch'],
+        hasBarrier: true,
+      },
+      {
+        id: 'higher_lower',
+        label: 'Higher/Lower',
+        payoutRate: 0.92,
+        options: ['Higher', 'Lower'],
+        hasBarrier: true,
+      },
+    ],
   },
   {
     category: 'Growth based',
     items: [
-      { id: 'accumulators', label: 'Accumulators', badge: 'HOT', payoutRate: 0.02, options: ['Buy Accumulator'], hasGrowthRate: true },
-      { id: 'multipliers', label: 'Multipliers', payoutRate: 1.0, options: ['Up', 'Down'], hasMultiplier: true },
-      { id: 'turbos', label: 'Turbos', payoutRate: 1.25, options: ['Up', 'Down'], hasBarrier: true },
-      { id: 'vanillas', label: 'Vanillas', payoutRate: 1.10, options: ['Call', 'Put'], hasBarrier: true },
-    ]
+      {
+        id: 'accumulators',
+        label: 'Accumulators',
+        badge: 'HOT',
+        payoutRate: 0.02,
+        options: ['Buy Accumulator'],
+        hasGrowthRate: true,
+      },
+      {
+        id: 'multipliers',
+        label: 'Multipliers',
+        payoutRate: 1.0,
+        options: ['Up', 'Down'],
+        hasMultiplier: true,
+      },
+      {
+        id: 'turbos',
+        label: 'Turbos',
+        payoutRate: 1.25,
+        options: ['Up', 'Down'],
+        hasBarrier: true,
+      },
+      {
+        id: 'vanillas',
+        label: 'Vanillas',
+        payoutRate: 1.1,
+        options: ['Call', 'Put'],
+        hasBarrier: true,
+      },
+    ],
   },
   {
     category: 'Digit based',
     items: [
-      { id: 'matches_differs', label: 'Matches/Differs', payoutRate: 7.5, options: ['Matches', 'Differs'], hasDigitPrediction: true },
-      { id: 'over_under', label: 'Over/Under', payoutRate: 0.95, options: ['Over', 'Under'], hasDigitPrediction: true },
-      { id: 'even_odd', label: 'Even/Odd', payoutRate: 0.955, options: ['Even', 'Odd'], hasTicks: true },
-    ]
-  }
+      {
+        id: 'matches_differs',
+        label: 'Matches/Differs',
+        payoutRate: 7.5,
+        options: ['Matches', 'Differs'],
+        hasDigitPrediction: true,
+      },
+      {
+        id: 'over_under',
+        label: 'Over/Under',
+        payoutRate: 0.95,
+        options: ['Over', 'Under'],
+        hasDigitPrediction: true,
+      },
+      {
+        id: 'even_odd',
+        label: 'Even/Odd',
+        payoutRate: 0.955,
+        options: ['Even', 'Odd'],
+        hasTicks: true,
+      },
+    ],
+  },
 ];
 
 export const TradingTerminalPage = () => {
   const {
     accountMode,
     currentBalance,
+    openPositions = [],
     resetDemoBalance,
     refreshWallet,
-    selectedMarket
+    selectedMarket,
   } = useTrading();
   const { user } = useAuth() || {};
 
@@ -77,7 +141,9 @@ export const TradingTerminalPage = () => {
   const [adminFeedback, setAdminFeedback] = useState('');
 
   // Active Trade Type
-  const [selectedTradeType, setSelectedTradeType] = useState(TRADE_TYPE_CATEGORIES[0].items[0]);
+  const [selectedTradeType, setSelectedTradeType] = useState(
+    TRADE_TYPE_CATEGORIES[0].items[0]
+  );
 
   // Binance Pay Quick Deposit Modal States
   const [isBinanceModalOpen, setIsBinanceModalOpen] = useState(false);
@@ -90,7 +156,11 @@ export const TradingTerminalPage = () => {
 
   useEffect(() => {
     const profileProb = user?.win_probability ?? user?.winProbability;
-    if (profileProb !== undefined && profileProb !== null && !Number.isNaN(Number(profileProb))) {
+    if (
+      profileProb !== undefined &&
+      profileProb !== null &&
+      !Number.isNaN(Number(profileProb))
+    ) {
       const parsed = Number(profileProb);
       setUserWinProbability(parsed);
       localStorage.setItem('fxke_admin_user_win_prob', String(parsed));
@@ -102,6 +172,14 @@ export const TradingTerminalPage = () => {
       refreshWallet();
     }
   }, [accountMode, refreshWallet]);
+
+  const activePositionsForMode = openPositions.filter(
+    (p) => p.status === 'open' && p.accountId === accountMode
+  );
+  const floatingPnL = activePositionsForMode.reduce(
+    (sum, p) => sum + Number(p.unrealizedPnL_KES || 0),
+    0
+  );
 
   const handleResetDemoClick = async () => {
     if (!resetDemoBalance || isResettingDemo) return;
@@ -121,7 +199,9 @@ export const TradingTerminalPage = () => {
       return;
     }
     localStorage.setItem('fxke_admin_user_win_prob', String(prob));
-    setAdminFeedback(`Success! User win probability set to ${prob}% for simulated execution.`);
+    setAdminFeedback(
+      `Success! User win probability set to ${prob}% for simulated execution.`
+    );
     setTimeout(() => {
       setAdminFeedback('');
       setShowAdminWinRateModal(false);
@@ -148,16 +228,20 @@ export const TradingTerminalPage = () => {
 
       const response = await API.post('/wallet/binance-deposit', {
         amount_kes: amountNum,
-        currency: 'KES'
+        currency: 'KES',
       });
 
       if (response?.success && response?.wallet_address) {
         setBinanceData(response);
       } else {
-        setDepositError(response?.message || 'Backend did not return a valid Binance deposit address.');
+        setDepositError(
+          response?.message || 'Backend did not return a valid Binance deposit address.'
+        );
       }
     } catch (err) {
-      setDepositError(err?.message || 'Network error communicating with payment server.');
+      setDepositError(
+        err?.message || 'Network error communicating with payment server.'
+      );
     } finally {
       setIsGenerating(false);
     }
@@ -175,7 +259,7 @@ export const TradingTerminalPage = () => {
     try {
       const response = await API.post('/wallet/confirm-deposit', {
         reference: binanceData.reference,
-        amount_kes: parseFloat(depositAmountKES)
+        amount_kes: parseFloat(depositAmountKES),
       });
 
       if (response?.success) {
@@ -201,10 +285,9 @@ export const TradingTerminalPage = () => {
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-4rem)] w-full p-2 sm:p-4 gap-3 bg-[#f6f6f7] dark:bg-[#141416] text-[#121214] dark:text-slate-100 overflow-x-hidden transition-colors duration-200">
-
       {/* Top terminal bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-white dark:bg-[#0d1320] border border-[#e5e5e8] dark:border-slate-800/80 rounded-xl text-xs shrink-0 shadow-sm">
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => setShowAssetSelectorMobile(!showAssetSelectorMobile)}
@@ -228,7 +311,9 @@ export const TradingTerminalPage = () => {
           <div className="flex items-center gap-1.5">
             <span
               className={`w-2.5 h-2.5 rounded-full ${
-                accountMode === 'demo' ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400 animate-pulse'
+                accountMode === 'demo'
+                  ? 'bg-amber-400 animate-pulse'
+                  : 'bg-emerald-400 animate-pulse'
               }`}
             />
             <span className="font-bold text-[#121214] dark:text-white uppercase text-[11px] tracking-wide hidden md:inline">
@@ -237,13 +322,93 @@ export const TradingTerminalPage = () => {
           </div>
 
           <span className="text-[#6e6e73] dark:text-slate-600 hidden sm:inline">|</span>
+
+          <div className="flex items-center gap-1 text-[11px] font-mono text-[#6e6e73] dark:text-slate-400">
+            <Wallet className="w-3.5 h-3.5 text-[#f9572a]" />
+            <span>Balance:</span>
+            <span className="text-[#121214] dark:text-white font-bold">
+              {formatKES(currentBalance.availableBalance)}
+            </span>
+          </div>
+
+          <span className="text-[#6e6e73] dark:text-slate-600 hidden sm:inline">|</span>
+
           <div className="hidden sm:flex items-center gap-1 text-[11px] font-mono text-[#6e6e73] dark:text-slate-400">
-            <span>Free Margin:</span>
-            <span className="text-[#121214] dark:text-white font-semibold">{formatKES(currentBalance.freeMargin)}</span>
+            <span>Equity:</span>
+            <span className="text-[#f9572a] font-bold">
+              {formatKES(currentBalance.equity)}
+            </span>
+          </div>
+
+          <span className="text-[#6e6e73] dark:text-slate-600 hidden md:inline">|</span>
+
+          <div className="hidden md:flex items-center gap-1 text-[11px] font-mono text-[#6e6e73] dark:text-slate-400">
+            <span>Floating P/L:</span>
+            <span
+              className={`font-bold ${
+                floatingPnL >= 0 ? 'text-emerald-500' : 'text-rose-500'
+              }`}
+            >
+              {floatingPnL >= 0 ? '+' : ''}
+              {formatKES(floatingPnL)}
+            </span>
           </div>
         </div>
 
-        
+        <div className="flex items-center gap-1.5">
+          {accountMode === 'demo' && (
+            <button
+              type="button"
+              onClick={handleResetDemoClick}
+              disabled={isResettingDemo}
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 transition-colors"
+            >
+              <RotateCcw
+                className={`w-3.5 h-3.5 ${isResettingDemo ? 'animate-spin' : ''}`}
+              />
+              <span>Reset Demo</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Mobile Market Selector Drawer */}
+      {showAssetSelectorMobile && (
+        <div className="xl:hidden bg-white dark:bg-[#0d1320] border border-[#e5e5e8] dark:border-slate-800/80 rounded-xl p-2 shadow-sm">
+          <div className="flex items-center justify-between px-2 py-1 border-b border-[#e5e5e8] dark:border-slate-800 mb-2">
+            <span className="text-xs font-bold text-[#121214] dark:text-white">
+              Select Market
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowAssetSelectorMobile(false)}
+              className="p-1 text-[#6e6e73] dark:text-slate-400 hover:text-[#121214] dark:hover:text-white rounded-lg"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <MarketSelector />
+        </div>
+      )}
+
+      {/* Main Trading Workspace: Market Sidebar + Chart + Order Ticket */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 flex-1 min-h-[460px]">
+        <div className="hidden xl:block xl:col-span-3 bg-white dark:bg-[#0d1320] border border-[#e5e5e8] dark:border-slate-800/80 rounded-2xl overflow-hidden shadow-sm">
+          <MarketSelector />
+        </div>
+
+        <div className="xl:col-span-6 bg-white dark:bg-[#0d1320] border border-[#e5e5e8] dark:border-slate-800/80 rounded-2xl overflow-hidden shadow-sm min-h-[340px]">
+          <TradingChart selectedTradeType={selectedTradeType} />
+        </div>
+
+        <div className="xl:col-span-3 bg-white dark:bg-[#0d1320] border border-[#e5e5e8] dark:border-slate-800/80 rounded-2xl overflow-hidden shadow-sm">
+          <TradePanel selectedTradeType={selectedTradeType} />
+        </div>
+      </div>
+
+      {/* Open Positions & Closed Trade History */}
+      <div className="bg-white dark:bg-[#0d1320] border border-[#e5e5e8] dark:border-slate-800/80 rounded-2xl overflow-hidden shadow-sm">
+        <PositionsTable />
       </div>
 
       {/* Binance Pay Deposit Modal */}
@@ -253,7 +418,9 @@ export const TradingTerminalPage = () => {
             <div className="flex items-center justify-between border-b border-[#e5e5e8] dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
                 <PlusCircle className="w-5 h-5 text-amber-500" />
-                <h3 className="text-base font-bold text-[#121214] dark:text-white">Binance Pay Deposit</h3>
+                <h3 className="text-base font-bold text-[#121214] dark:text-white">
+                  Binance Pay Deposit
+                </h3>
               </div>
               <button
                 type="button"
@@ -298,26 +465,42 @@ export const TradingTerminalPage = () => {
                   className="w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-2"
                 >
                   {isGenerating && <Loader2 className="w-4 h-4 animate-spin" />}
-                  <span>{isGenerating ? 'Generating Deposit Address...' : 'Generate Deposit Address'}</span>
+                  <span>
+                    {isGenerating
+                      ? 'Generating Deposit Address...'
+                      : 'Generate Deposit Address'}
+                  </span>
                 </button>
               </form>
             ) : (
               <div className="space-y-4 text-xs">
                 <div className="p-3.5 bg-[#f6f6f7] dark:bg-[#090d15] border border-[#e5e5e8] dark:border-slate-800 rounded-xl space-y-2 font-mono">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#6e6e73] dark:text-slate-400">Address:</span>
+                    <span className="text-[#6e6e73] dark:text-slate-400">
+                      Address:
+                    </span>
                     <button
                       type="button"
                       onClick={() => handleCopyText(binanceData.wallet_address)}
                       className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-bold"
                     >
-                      <span className="truncate max-w-[190px]">{binanceData.wallet_address}</span>
-                      {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span className="truncate max-w-[190px]">
+                        {binanceData.wallet_address}
+                      </span>
+                      {copied ? (
+                        <Check className="w-3.5 h-3.5" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
                     </button>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#6e6e73] dark:text-slate-400">Reference:</span>
-                    <span className="font-bold text-[#121214] dark:text-white">{binanceData.reference}</span>
+                    <span className="text-[#6e6e73] dark:text-slate-400">
+                      Reference:
+                    </span>
+                    <span className="font-bold text-[#121214] dark:text-white">
+                      {binanceData.reference}
+                    </span>
                   </div>
                 </div>
 
@@ -328,7 +511,9 @@ export const TradingTerminalPage = () => {
                   className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-2"
                 >
                   {verifyingPayment && <Loader2 className="w-4 h-4 animate-spin" />}
-                  <span>{verifyingPayment ? 'Confirming Deposit...' : 'Confirm Payment'}</span>
+                  <span>
+                    {verifyingPayment ? 'Confirming Deposit...' : 'Confirm Payment'}
+                  </span>
                 </button>
               </div>
             )}
@@ -343,6 +528,9 @@ export const TradingTerminalPage = () => {
             <div className="flex items-center justify-between border-b border-[#e5e5e8] dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
                 <ShieldAlert className="w-5 h-5 text-amber-500" />
+                <h3 className="text-sm font-bold text-[#121214] dark:text-white">
+                  Win Probability Config
+                </h3>
               </div>
               <button
                 type="button"
@@ -379,7 +567,8 @@ export const TradingTerminalPage = () => {
                   </span>
                 </div>
                 <p className="text-[11px] text-[#6e6e73] dark:text-slate-400 mt-2 leading-relaxed">
-                  The trading algorithm will enforce this win probability when settling trades placed in this terminal session.
+                  The trading algorithm will enforce this win probability when settling
+                  trades placed in this terminal session.
                 </p>
               </div>
 
@@ -409,8 +598,12 @@ export const TradingTerminalPage = () => {
           <div className="w-full max-w-sm bg-white dark:bg-[#0f1624] border border-[#e5e5e8] dark:border-slate-700/80 rounded-2xl shadow-2xl p-5 text-[#121214] dark:text-slate-100 space-y-4 max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#e5e5e8] dark:border-slate-800 pb-3">
               <div>
-                <h3 className="text-base font-bold text-[#121214] dark:text-white">Trade types</h3>
-                <p className="text-[11px] text-[#6e6e73] dark:text-slate-400">Select a contract strategy to trade</p>
+                <h3 className="text-base font-bold text-[#121214] dark:text-white">
+                  Trade types
+                </h3>
+                <p className="text-[11px] text-[#6e6e73] dark:text-slate-400">
+                  Select a contract strategy to trade
+                </p>
               </div>
               <button
                 type="button"
@@ -444,9 +637,12 @@ export const TradingTerminalPage = () => {
                           <div className="flex items-center gap-2">
                             <span>{item.label}</span>
                             {item.badge === 'HOT' && (
-                              <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                              <Flame className="w-3.5 h-3.5 text-[#f9572a] fill-[#f9572a]" />
                             )}
                           </div>
+                          <span className="text-[11px] font-mono text-emerald-500 font-bold">
+                            +{Math.round((item.payoutRate || 0.95) * 100)}%
+                          </span>
                         </button>
                       );
                     })}
@@ -457,50 +653,6 @@ export const TradingTerminalPage = () => {
           </div>
         </div>
       )}
-
-      {/* Mobile Market Selector Overlay */}
-      {showAssetSelectorMobile && (
-        <div className="xl:hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm p-4 flex flex-col">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-white uppercase tracking-wider">Select Instrument</span>
-            <button
-              type="button"
-              onClick={() => setShowAssetSelectorMobile(false)}
-              className="p-1.5 bg-[#f0f0f2] dark:bg-slate-800 rounded-lg text-[#6e6e73] dark:text-slate-300 hover:text-white"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <div className="flex-1 overflow-y-auto" onClick={() => setShowAssetSelectorMobile(false)}>
-            <MarketSelector />
-          </div>
-        </div>
-      )}
-
-      {/* Main Terminal Grid: Left (Asset list), Center (Chart), Right (Trade Execution) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-
-        {/* Left: Market Categories & Asset List (3 cols on xl) */}
-        <div className="hidden xl:block xl:col-span-3 h-[540px]">
-          <MarketSelector />
-        </div>
-
-        {/* Center: Interactive Trading Chart (6 cols on xl, 8 on lg) */}
-        <div className="col-span-1 lg:col-span-8 xl:col-span-6 h-[420px] sm:h-[540px] flex flex-col">
-          <TradingChart />
-        </div>
-
-        {/* Right: Fully Functional TradePanel supporting active contract types */}
-        <div className="col-span-1 lg:col-span-4 xl:col-span-3 space-y-3">
-          <TradePanel selectedTradeType={selectedTradeType} />
-        </div>
-      </div>
-
-      {/* Bottom: Open Positions & Settlement History Table */}
-      <div className="min-h-[220px] pb-4">
-        <PositionsTable />
-      </div>
-
     </div>
   );
 };
