@@ -115,14 +115,16 @@ export const TRADE_TYPE_CATEGORIES = [
 ];
 
 export const TradingTerminalPage = () => {
-  const {
-    accountMode,
-    currentBalance,
-    openPositions = [],
-    resetDemoBalance,
-    refreshWallet,
-    selectedMarket,
-  } = useTrading();
+  const trading = useTrading() || {};
+  const accountMode = trading.accountMode || 'real';
+  const currentBalance = trading.currentBalance || {};
+  const openPositions = Array.isArray(trading.openPositions)
+    ? trading.openPositions
+    : [];
+  const resetDemoBalance = trading.resetDemoBalance;
+  const refreshWallet = trading.refreshWallet;
+  const selectedMarket = trading.selectedMarket;
+
   const { user } = useAuth() || {};
 
   const [showAssetSelectorMobile, setShowAssetSelectorMobile] = useState(false);
@@ -132,9 +134,13 @@ export const TradingTerminalPage = () => {
 
   // Admin User Win Probability Setting (0 to 100, default 0.5%)
   const [userWinProbability, setUserWinProbability] = useState(() => {
-    const saved = localStorage.getItem('fxke_admin_user_win_prob');
-    if (saved !== null && saved !== '' && !Number.isNaN(Number(saved))) {
-      return Number(saved);
+    try {
+      const saved = localStorage.getItem('fxke_admin_user_win_prob');
+      if (saved !== null && saved !== '' && !Number.isNaN(Number(saved))) {
+        return Number(saved);
+      }
+    } catch {
+      // ignore storage errors
     }
     return DEFAULT_WIN_PROBABILITY;
   });
@@ -163,26 +169,30 @@ export const TradingTerminalPage = () => {
     ) {
       const parsed = Number(profileProb);
       setUserWinProbability(parsed);
-      localStorage.setItem('fxke_admin_user_win_prob', String(parsed));
+      try {
+        localStorage.setItem('fxke_admin_user_win_prob', String(parsed));
+      } catch {
+        // ignore storage errors
+      }
     }
   }, [user]);
 
   useEffect(() => {
-    if (refreshWallet) {
+    if (typeof refreshWallet === 'function') {
       refreshWallet();
     }
   }, [accountMode, refreshWallet]);
 
   const activePositionsForMode = openPositions.filter(
-    (p) => p.status === 'open' && p.accountId === accountMode
+    (p) => p && p.status === 'open' && p.accountId === accountMode
   );
   const floatingPnL = activePositionsForMode.reduce(
-    (sum, p) => sum + Number(p.unrealizedPnL_KES || 0),
+    (sum, p) => sum + Number(p?.unrealizedPnL_KES || 0),
     0
   );
 
   const handleResetDemoClick = async () => {
-    if (!resetDemoBalance || isResettingDemo) return;
+    if (typeof resetDemoBalance !== 'function' || isResettingDemo) return;
     setIsResettingDemo(true);
     try {
       await resetDemoBalance();
@@ -193,12 +203,16 @@ export const TradingTerminalPage = () => {
 
   const handleSaveWinProbability = (e) => {
     e.preventDefault();
-    const prob = Number(userWinProbability);
+    const prob = Number(userWinProbability ?? DEFAULT_WIN_PROBABILITY);
     if (Number.isNaN(prob) || prob < 0 || prob > 100) {
       setAdminFeedback('Please enter a valid win probability between 0 and 100.');
       return;
     }
-    localStorage.setItem('fxke_admin_user_win_prob', String(prob));
+    try {
+      localStorage.setItem('fxke_admin_user_win_prob', String(prob));
+    } catch {
+      // ignore storage errors
+    }
     setAdminFeedback(
       `Success! User win probability set to ${prob}% for simulated execution.`
     );
@@ -263,7 +277,7 @@ export const TradingTerminalPage = () => {
       });
 
       if (response?.success) {
-        if (refreshWallet) await refreshWallet();
+        if (typeof refreshWallet === 'function') await refreshWallet();
         setIsBinanceModalOpen(false);
         setBinanceData(null);
       } else {
@@ -304,7 +318,7 @@ export const TradingTerminalPage = () => {
             className="flex items-center gap-1.5 px-3 py-1.5 bg-[#f9572a]/10 hover:bg-[#f9572a]/20 text-[#f9572a] font-bold rounded-lg border border-[#f9572a]/30 text-[11px] transition-colors shadow-sm"
           >
             <Sliders className="w-3.5 h-3.5" />
-            <span>Trade Type: {selectedTradeType.label}</span>
+            <span>Trade Type: {selectedTradeType?.label || 'Rise/Fall'}</span>
             <ChevronDown className="w-3 h-3" />
           </button>
 
@@ -327,7 +341,7 @@ export const TradingTerminalPage = () => {
             <Wallet className="w-3.5 h-3.5 text-[#f9572a]" />
             <span>Balance:</span>
             <span className="text-[#121214] dark:text-white font-bold">
-              {formatKES(currentBalance.availableBalance)}
+              {formatKES(currentBalance?.availableBalance ?? 0)}
             </span>
           </div>
 
@@ -336,7 +350,7 @@ export const TradingTerminalPage = () => {
           <div className="hidden sm:flex items-center gap-1 text-[11px] font-mono text-[#6e6e73] dark:text-slate-400">
             <span>Equity:</span>
             <span className="text-[#f9572a] font-bold">
-              {formatKES(currentBalance.equity)}
+              {formatKES(currentBalance?.equity ?? 0)}
             </span>
           </div>
 
@@ -622,7 +636,7 @@ export const TradingTerminalPage = () => {
                   </div>
                   <div className="space-y-1">
                     {group.items.map((item) => {
-                      const isActive = selectedTradeType.id === item.id;
+                      const isActive = selectedTradeType?.id === item.id;
                       return (
                         <button
                           key={item.id}
