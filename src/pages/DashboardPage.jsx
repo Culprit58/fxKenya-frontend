@@ -13,6 +13,8 @@ import {
   Copy,
   Check,
   Share2,
+  Lock,
+  AlertCircle,
 } from 'lucide-react';
 
 const API_BASE_URL =
@@ -38,6 +40,7 @@ export const DashboardPage = ({ onNavigate }) => {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [copiedRef, setCopiedRef] = useState(false);
+  const [lockNotice, setLockNotice] = useState('');
 
   const isDemo = accountMode === 'demo';
   const isPhoneVerified = Boolean(user?.phone_verified || user?.phoneVerified);
@@ -53,6 +56,23 @@ export const DashboardPage = ({ onNavigate }) => {
     const hour = new Date().getHours();
     return hour >= 18 ? 'Good evening' : 'Good morning';
   }, []);
+
+  // Block navigation to any route other than verification until phone is activated
+  const guardedNavigate = useCallback(
+    (destination) => {
+      if (!isPhoneVerified && destination !== 'verification') {
+        setLockNotice(
+          'Complete KSh 21 Phone Verification first to claim KSh 150 and unlock navigation.'
+        );
+        return;
+      }
+      setLockNotice('');
+      if (typeof onNavigate === 'function') {
+        onNavigate(destination);
+      }
+    },
+    [isPhoneVerified, onNavigate]
+  );
 
   // Fetch real wallet, deposit/withdrawal totals, and referral metrics directly from Flask API
   const fetchRealDashboardData = useCallback(async () => {
@@ -224,11 +244,23 @@ export const DashboardPage = ({ onNavigate }) => {
   }, [liveData, currentBalance, isDemo, user]);
 
   const handleManualRefresh = () => {
+    if (!isPhoneVerified) {
+      setLockNotice(
+        'Complete KSh 21 Phone Verification first to claim KSh 150 and unlock navigation.'
+      );
+      return;
+    }
     if (refreshWallet) refreshWallet();
     fetchRealDashboardData();
   };
 
   const handleCopyReferral = async () => {
+    if (!isPhoneVerified) {
+      setLockNotice(
+        'Complete KSh 21 Phone Verification first to claim KSh 150 and activate referral tracking.'
+      );
+      return;
+    }
     const textToCopy = referralShareUrl || referralCode;
     if (!textToCopy || typeof navigator === 'undefined' || !navigator.clipboard) return;
     try {
@@ -242,194 +274,230 @@ export const DashboardPage = ({ onNavigate }) => {
 
   return (
     <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-6 transition-colors duration-200">
-      {/* Top Welcome & Account Banner */}
-      <div className="flex flex-col gap-3.5 p-4 sm:p-5 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="space-y-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg sm:text-2xl font-extrabold text-[#121214] dark:text-white truncate">
-                {greeting}, {user?.full_name || user?.fullName || 'Trader'}
-              </h1>
-              <span
-                className={`text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded-full border ${
-                  isDemo
-                    ? 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/30'
-                    : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
-                }`}
-              >
-                {isDemo ? 'Demo Mode' : 'Real Live Account'}
-              </span>
+      {/* Top Priority KSh 150 Claim & KSh 21 Phone Verification Banner */}
+      {user && !isPhoneVerified && (
+        <div className="p-4 sm:p-5 bg-gradient-to-r from-[#f9572a]/15 via-amber-500/10 to-white dark:to-[#141416] border-2 border-[#f9572a] rounded-2xl shadow-lg shadow-[#f9572a]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#f9572a] text-white text-[11px] font-extrabold uppercase tracking-wider">
+              <Gift className="w-3.5 h-3.5" />
+              <span>Claim KSh 150</span>
             </div>
-            <p className="text-xs font-mono font-bold text-[#f9572a]">
-              Equity Balance: {formatKES(metrics.equity)}
+            <div className="flex items-center gap-2 text-base sm:text-lg font-extrabold text-[#121214] dark:text-white">
+              <ShieldCheck className="w-5 h-5 text-[#f9572a] shrink-0" />
+              <span>Complete KSh 21 Phone Verification</span>
+            </div>
+            <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-slate-300">
+              Verify your M-Pesa number to unlock your joining bonus and activate referral tracking
             </p>
+            {lockNotice && (
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 pt-1">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>{lockNotice}</span>
+              </div>
+            )}
           </div>
-        </div>
-
-        {/* Action Buttons Row - Fully wrapped and responsive on mobile */}
-        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#e5e5e8] dark:border-[#242428] sm:border-t-0 sm:pt-0">
           <button
-            onClick={handleManualRefresh}
-            disabled={isLoading}
-            title="Sync Live Balances"
-            className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#6e6e73] dark:text-slate-300 hover:text-[#121214] dark:hover:text-white bg-[#f0f0f2] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl transition-colors disabled:opacity-50 shadow-sm flex-1 sm:flex-none"
+            type="button"
+            onClick={() => guardedNavigate('verification')}
+            className="px-5 py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-[#f9572a] hover:bg-[#e0461b] text-white shadow-lg shadow-[#f9572a]/25 shrink-0 transition-all flex items-center justify-center gap-2"
           >
-            <RefreshCw
-              className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-[#f9572a]' : ''}`}
-            />
-            <span>Sync</span>
+            <Gift className="w-4 h-4" />
+            <span>Claim KSh 150 Now</span>
           </button>
-
-          {isDemo ? (
-            <button
-              onClick={() => {
-                resetDemoBalance();
-                fetchRealDashboardData();
-              }}
-              className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-600 dark:text-amber-300 hover:text-white bg-amber-500/10 hover:bg-amber-500 border border-amber-500/30 rounded-xl transition-colors shadow-sm flex-1 sm:flex-none"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset 1M</span>
-            </button>
-          ) : (
-            <button
-              onClick={() => onNavigate('deposits')}
-              className="flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-colors shadow-sm shadow-emerald-600/20 flex-1 sm:flex-none"
-            >
-              <PlusCircle className="w-3.5 h-3.5" />
-              <span>Deposit</span>
-            </button>
-          )}
-
-          <button
-            onClick={() => onNavigate('trade')}
-            className="flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#f9572a] hover:bg-[#e0461b] rounded-xl transition-colors shadow-sm shadow-[#f9572a]/25 w-full sm:w-auto"
-          >
-            <TrendingUp className="w-3.5 h-3.5" />
-            <span>Launch Terminal</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Compact Account & Referral Summary Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
-          <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
-            Available Balance
-          </span>
-          <div className="text-base sm:text-lg font-mono font-bold text-[#121214] dark:text-white mt-0.5">
-            {formatKES(metrics.availableBalance)}
-          </div>
-        </div>
-
-        <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
-          <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
-            Today&apos;s P/L
-          </span>
-          <div
-            className={`text-base sm:text-lg font-mono font-bold mt-0.5 ${
-              metrics.todayPnL >= 0 ? 'text-emerald-500' : 'text-rose-500'
-            }`}
-          >
-            {metrics.todayPnL >= 0 ? '+' : ''}
-            {formatKES(metrics.todayPnL)}
-          </div>
-        </div>
-
-        <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
-          <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
-            Bonus Balance
-          </span>
-          <div className="text-base sm:text-lg font-mono font-bold text-amber-500 mt-0.5">
-            {formatKES(metrics.bonusBalanceKES)}
-          </div>
-        </div>
-
-        <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
-          <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
-            Referral Rewards ({metrics.verifiedReferralsCount} verified)
-          </span>
-          <div className="text-base sm:text-lg font-mono font-bold text-emerald-500 mt-0.5">
-            {formatKES(metrics.referralBalanceKES)}
-          </div>
-        </div>
-      </div>
-
-      {/* Verification Prompt & Referral Share Card */}
-      {user && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {!isPhoneVerified ? (
-            <div className="p-4 bg-white dark:bg-[#141416] border border-amber-500/30 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2 text-sm font-bold text-amber-500">
-                  <ShieldCheck className="w-4 h-4 shrink-0" />
-                  <span>Complete KSh 21 Phone Verification</span>
-                </div>
-                <p className="text-xs text-[#6e6e73] dark:text-slate-400">
-                  Verify your M-Pesa number to unlock your joining bonus and activate referral tracking.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigate('verification')}
-                className="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white shrink-0 transition-colors"
-              >
-                Verify Now
-              </button>
-            </div>
-          ) : (
-            <div className="p-4 bg-white dark:bg-[#141416] border border-emerald-500/25 rounded-2xl flex items-center justify-between gap-3">
-              <div className="space-y-0.5">
-                <div className="flex items-center gap-2 text-sm font-bold text-emerald-500">
-                  <ShieldCheck className="w-4 h-4 shrink-0" />
-                  <span>Phone Number Verified</span>
-                </div>
-                <p className="text-xs text-[#6e6e73] dark:text-slate-400">
-                  Your account is verified for live deposits, bonuses, and referral rewards.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {referralCode && (
-            <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2 text-sm font-bold text-[#121214] dark:text-white">
-                  <Gift className="w-4 h-4 text-[#f9572a] shrink-0" />
-                  <span>Invite Friends & Earn more rewards</span>
-                </div>
-                <p className="text-xs font-mono text-[#6e6e73] dark:text-slate-400 truncate">
-                  Code: <strong className="text-[#121214] dark:text-white">{referralCode}</strong>
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleCopyReferral}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#f0f0f2] dark:bg-[#1c1c1f] hover:bg-[#e5e5e8] dark:hover:bg-[#26262b] text-[#121214] dark:text-white border border-[#e5e5e8] dark:border-[#242428] flex items-center justify-center gap-1.5 shrink-0 transition-colors"
-              >
-                {copiedRef ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-emerald-500" />
-                    <span>Copied</span>
-                  </>
-                ) : (
-                  <>
-                    {referralShareUrl ? (
-                      <Share2 className="w-3.5 h-3.5 text-[#f9572a]" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5 text-[#f9572a]" />
-                    )}
-                    <span>Copy Invite Link</span>
-                  </>
-                )}
-              </button>
-            </div>
-          )}
         </div>
       )}
 
-      {/* Real-Time Market Watchlist */}
-      <Watchlist onNavigate={onNavigate} />
+      {/* Locked Dashboard Content Wrapper until Phone Verification is Completed */}
+      <div
+        className={`space-y-4 sm:space-y-6 transition-opacity duration-200 ${
+          user && !isPhoneVerified ? 'opacity-60 select-none' : ''
+        }`}
+      >
+        {/* Top Welcome & Account Banner */}
+        <div className="flex flex-col gap-3.5 p-4 sm:p-5 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-lg sm:text-2xl font-extrabold text-[#121214] dark:text-white truncate">
+                  {greeting}, {user?.full_name || user?.fullName || 'Trader'}
+                </h1>
+                <span
+                  className={`text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded-full border ${
+                    isDemo
+                      ? 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/30'
+                      : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
+                  }`}
+                >
+                  {isDemo ? 'Demo Mode' : 'Real Live Account'}
+                </span>
+              </div>
+              <p className="text-xs font-mono font-bold text-[#f9572a]">
+                Equity Balance: {formatKES(metrics.equity)}
+              </p>
+            </div>
+          </div>
+
+          {/* Action Buttons Row - Disabled until user activates phone verification */}
+          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#e5e5e8] dark:border-[#242428] sm:border-t-0 sm:pt-0">
+            <button
+              onClick={handleManualRefresh}
+              disabled={isLoading || !isPhoneVerified}
+              title={
+                !isPhoneVerified
+                  ? 'Complete KSh 21 Phone Verification to unlock'
+                  : 'Sync Live Balances'
+              }
+              className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#6e6e73] dark:text-slate-300 hover:text-[#121214] dark:hover:text-white bg-[#f0f0f2] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex-1 sm:flex-none"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-[#f9572a]' : ''}`}
+              />
+              <span>Sync</span>
+            </button>
+
+            {isDemo ? (
+              <button
+                onClick={() => {
+                  if (!isPhoneVerified) return;
+                  resetDemoBalance();
+                  fetchRealDashboardData();
+                }}
+                disabled={!isPhoneVerified}
+                className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-600 dark:text-amber-300 hover:text-white bg-amber-500/10 hover:bg-amber-500 border border-amber-500/30 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex-1 sm:flex-none"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset 1M</span>
+              </button>
+            ) : (
+              <button
+                onClick={() => guardedNavigate('deposits')}
+                disabled={!isPhoneVerified}
+                className="flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm shadow-emerald-600/20 flex-1 sm:flex-none"
+              >
+                <PlusCircle className="w-3.5 h-3.5" />
+                <span>Deposit</span>
+              </button>
+            )}
+
+            <button
+              onClick={() => guardedNavigate('trade')}
+              disabled={!isPhoneVerified}
+              className="flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#f9572a] hover:bg-[#e0461b] rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm shadow-[#f9572a]/25 w-full sm:w-auto"
+            >
+              {!isPhoneVerified ? (
+                <Lock className="w-3.5 h-3.5" />
+              ) : (
+                <TrendingUp className="w-3.5 h-3.5" />
+              )}
+              <span>Launch Terminal</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Compact Account & Referral Summary Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
+            <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
+              Available Balance
+            </span>
+            <div className="text-base sm:text-lg font-mono font-bold text-[#121214] dark:text-white mt-0.5">
+              {formatKES(metrics.availableBalance)}
+            </div>
+          </div>
+
+          <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
+            <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
+              Today&apos;s P/L
+            </span>
+            <div
+              className={`text-base sm:text-lg font-mono font-bold mt-0.5 ${
+                metrics.todayPnL >= 0 ? 'text-emerald-500' : 'text-rose-500'
+              }`}
+            >
+              {metrics.todayPnL >= 0 ? '+' : ''}
+              {formatKES(metrics.todayPnL)}
+            </div>
+          </div>
+
+          <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
+            <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
+              Bonus Balance
+            </span>
+            <div className="text-base sm:text-lg font-mono font-bold text-amber-500 mt-0.5">
+              {formatKES(metrics.bonusBalanceKES)}
+            </div>
+          </div>
+
+          <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
+            <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
+              Referral Rewards ({metrics.verifiedReferralsCount} verified)
+            </span>
+            <div className="text-base sm:text-lg font-mono font-bold text-emerald-500 mt-0.5">
+              {formatKES(metrics.referralBalanceKES)}
+            </div>
+          </div>
+        </div>
+
+        {/* Verified Status & Referral Share Card */}
+        {user && (isPhoneVerified || referralCode) && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {isPhoneVerified && (
+              <div className="p-4 bg-white dark:bg-[#141416] border border-emerald-500/25 rounded-2xl flex items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2 text-sm font-bold text-emerald-500">
+                    <ShieldCheck className="w-4 h-4 shrink-0" />
+                    <span>Phone Number Verified</span>
+                  </div>
+                  <p className="text-xs text-[#6e6e73] dark:text-slate-400">
+                    Your account is verified for live deposits, bonuses, and referral rewards.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {referralCode && (
+              <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2 text-sm font-bold text-[#121214] dark:text-white">
+                    <Gift className="w-4 h-4 text-[#f9572a] shrink-0" />
+                    <span>Invite Friends & Earn more rewards</span>
+                  </div>
+                  <p className="text-xs font-mono text-[#6e6e73] dark:text-slate-400 truncate">
+                    Code: <strong className="text-[#121214] dark:text-white">{referralCode}</strong>
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyReferral}
+                  disabled={!isPhoneVerified}
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#f0f0f2] dark:bg-[#1c1c1f] hover:bg-[#e5e5e8] dark:hover:bg-[#26262b] text-[#121214] dark:text-white border border-[#e5e5e8] dark:border-[#242428] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 shrink-0 transition-colors"
+                >
+                  {copiedRef ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-500" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      {referralShareUrl ? (
+                        <Share2 className="w-3.5 h-3.5 text-[#f9572a]" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5 text-[#f9572a]" />
+                      )}
+                      <span>Copy Invite Link</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Real-Time Market Watchlist (Navigation guarded until verified) */}
+        <div className={!isPhoneVerified ? 'pointer-events-none' : ''}>
+          <Watchlist onNavigate={guardedNavigate} />
+        </div>
+      </div>
     </div>
   );
 };
