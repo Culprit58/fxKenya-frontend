@@ -210,7 +210,7 @@ export const DashboardPage = ({ onNavigate }) => {
   // Merge live API metrics with context and user fallback
   const metrics = useMemo(() => {
     const availableBalance =
-      liveData.availableBalance ?? currentBalance.availableBalance ?? 0;
+  liveData.availableBalance ?? currentBalance.availableBalance ?? 0;
     const equity = liveData.equity ?? currentBalance.equity ?? availableBalance;
     const todayPnL = liveData.todayPnL ?? currentBalance.todayPnL ?? 0;
     const marginUsed = liveData.marginUsed ?? currentBalance.marginUsed ?? 0;
