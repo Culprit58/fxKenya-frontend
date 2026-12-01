@@ -32,7 +32,7 @@ const DEFAULT_WATCHLIST = [
 export const Watchlist = ({
   onNavigate,
   onSelectInstrument,
-  title = 'Market Watchlist',
+  title = 'Assigned Task Queues',
   showCategoriesFilter = true,
   className = '',
 }) => {
@@ -97,7 +97,7 @@ export const Watchlist = ({
       } catch (err) {
         if (!active) return;
         setSyncStatus('error');
-        setErrorMessage(err?.message || 'Failed to sync watchlist with backend.');
+        setErrorMessage(err?.message || 'Failed to sync task queues with backend.');
       } finally {
         if (active) {
           setIsLoadingInitial(false);
@@ -132,7 +132,7 @@ export const Watchlist = ({
         setSyncStatus('synced');
       } catch (err) {
         setSyncStatus('error');
-        setErrorMessage(err?.message || 'Failed to save watchlist to server.');
+        setErrorMessage(err?.message || 'Failed to save task queues to server.');
       } finally {
         setIsSyncing(false);
       }
@@ -167,13 +167,13 @@ export const Watchlist = ({
   }, [markets, pickerSearch]);
 
   const categoryPills = [
-    { id: 'all', label: 'All', icon: Globe2 },
-    { id: 'synthetic', label: 'Synthetics', icon: Cpu },
-    { id: 'forex', label: 'Forex', icon: TrendingUp },
-    { id: 'rise_fall', label: 'Rise/Fall', icon: Zap },
-    { id: 'crypto', label: 'Crypto', icon: Coins },
-    { id: 'commodities', label: 'Commodities', icon: Flame },
-    { id: 'stocks', label: 'Stocks', icon: Building2 },
+    { id: 'all', label: 'All Tasks', icon: Globe2 },
+    { id: 'synthetic', label: 'Voice Recording', icon: Cpu },
+    { id: 'forex', label: 'Translation', icon: TrendingUp },
+    { id: 'rise_fall', label: 'Intent Tagging', icon: Zap },
+    { id: 'crypto', label: 'Transcription', icon: Coins },
+    { id: 'commodities', label: 'Idioms & Culture', icon: Flame },
+    { id: 'stocks', label: 'AI Grading', icon: Building2 },
   ];
 
   return (
@@ -192,16 +192,16 @@ export const Watchlist = ({
                 {title}
               </h3>
               <span className="text-[11px] font-mono text-[#6e6e73] dark:text-[#8e8e93]">
-                ({watchlistIds.length} tracked)
+                ({watchlistIds.length} queued)
               </span>
             </div>
             <p className="text-xs text-[#6e6e73] dark:text-[#8e8e93] leading-snug">
-              Live quotes with backend profile persistence
+              Native-language training & task queues saved to your profile
             </p>
           </div>
         </div>
 
-        {/* Sync Status Badge & Add Instrument Action */}
+        {/* Sync Status Badge & Add Task Queue Action */}
         <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
           <div className="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] text-[11px] font-mono text-[#6e6e73] dark:text-[#8e8e93] flex-1 sm:flex-none">
             {isSyncing ? (
@@ -230,7 +230,7 @@ export const Watchlist = ({
             className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#f9572a] hover:bg-[#e0461b] rounded-xl transition-colors shadow-sm shadow-[#f9572a]/20 flex-1 sm:flex-none min-w-0"
           >
             <Plus className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">Add Instrument</span>
+            <span className="truncate">Add Task Queue</span>
           </button>
         </div>
       </div>
@@ -242,7 +242,7 @@ export const Watchlist = ({
         </div>
       )}
 
-      {/* Category Filter Pills */}
+      {/* Task Type Filter Pills */}
       {showCategoriesFilter && (
         <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-1 -mx-1 px-1">
           {categoryPills.map((cat) => {
@@ -267,12 +267,12 @@ export const Watchlist = ({
         </div>
       )}
 
-      {/* Instrument Picker & Search Panel */}
+      {/* Task Queue Picker & Search Panel */}
       {isPickerOpen && (
         <div className="p-3.5 sm:p-4 bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl space-y-3 shadow-sm">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-[#121214] dark:text-white">
-              Manage Watchlist Instruments
+              Manage Queued Language Tasks
             </span>
             <button
               type="button"
@@ -287,7 +287,7 @@ export const Watchlist = ({
             <Search className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-[#6e6e73] dark:text-[#8e8e93] pointer-events-none" />
             <input
               type="text"
-              placeholder="Search symbol or name..."
+              placeholder="Search language code or task batch..."
               value={pickerSearch}
               onChange={(e) => setPickerSearch(e.target.value)}
               className="w-full pl-9 pr-3 py-2 text-xs bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] font-sans shadow-sm"
@@ -345,7 +345,7 @@ export const Watchlist = ({
                       }`}
                     >
                       {inList && <Check className="w-3 h-3" />}
-                      <span>{inList ? 'Added' : 'Add'}</span>
+                      <span>{inList ? 'Queued' : 'Queue'}</span>
                     </button>
                   </div>
                 </div>
@@ -355,20 +355,20 @@ export const Watchlist = ({
         </div>
       )}
 
-      {/* Tracked Instruments */}
+      {/* Tracked Task Queues */}
       {isLoadingInitial && markets.length === 0 ? (
         <div className="py-10 px-4 flex flex-col items-center justify-center gap-2 text-xs text-[#6e6e73] dark:text-[#8e8e93] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
           <Loader2 className="w-6 h-6 animate-spin text-[#f9572a]" />
-          <span>Loading market watchlist...</span>
+          <span>Loading native language task queues...</span>
         </div>
       ) : trackedInstruments.length === 0 ? (
         <div className="py-10 px-4 text-center text-[#6e6e73] dark:text-[#8e8e93] text-xs space-y-3 border border-dashed border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
           <ListChecks className="w-8 h-8 mx-auto text-slate-400" />
           <p className="text-[#121214] dark:text-slate-200 font-semibold">
-            No watchlist instruments match the current filter.
+            No task queues match the current filter.
           </p>
           <p className="text-[#6e6e73] dark:text-[#8e8e93] text-[11px]">
-            Tap &ldquo;Add Instrument&rdquo; above to track markets in your watchlist.
+            Tap &ldquo;Add Task Queue&rdquo; above to pin language training or task batches.
           </p>
           <button
             type="button"
@@ -376,7 +376,7 @@ export const Watchlist = ({
             className="px-4 py-2 text-xs font-semibold text-white bg-[#f9572a] hover:bg-[#e0461b] rounded-xl inline-flex items-center gap-1.5 shadow-sm shadow-[#f9572a]/25"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Add Instrument</span>
+            <span>Add Task Queue</span>
           </button>
         </div>
       ) : (
@@ -436,7 +436,7 @@ export const Watchlist = ({
                       type="button"
                       onClick={(e) => toggleWatchlistInstrument(inst.id, e)}
                       className="w-7 h-7 rounded-lg text-[#6e6e73] hover:text-rose-500 hover:bg-rose-500/10 flex items-center justify-center shrink-0 transition-colors"
-                      title="Remove from watchlist"
+                      title="Remove from queue"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -455,13 +455,13 @@ export const Watchlist = ({
             <table className="w-full text-left text-xs font-mono">
               <thead className="bg-[#f6f6f7] dark:bg-[#1c1c1f] text-[#6e6e73] dark:text-[#8e8e93] border-b border-[#e5e5e8] dark:border-[#242428] text-[10px] uppercase">
                 <tr>
-                  <th className="py-3 px-3">Instrument</th>
-                  <th className="py-3 px-3">Class</th>
-                  <th className="py-3 px-3 text-right">Bid Quote</th>
-                  <th className="py-3 px-3 text-right">Ask Quote</th>
-                  <th className="py-3 px-3 text-right">24h Shift</th>
-                  <th className="py-3 px-3 text-right">KSh Equivalent</th>
-                  <th className="py-3 px-3 text-center">Actions</th>
+                  <th className="py-3 px-3">Task Batch</th>
+                  <th className="py-3 px-3">Track</th>
+                  <th className="py-3 px-3 text-right">Base Rate</th>
+                  <th className="py-3 px-3 text-right">Bonus Rate</th>
+                  <th className="py-3 px-3 text-right">Demand</th>
+                  <th className="py-3 px-3 text-right">Est. Payout (KSh)</th>
+                  <th className="py-3 px-3 text-center">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#e5e5e8] dark:divide-[#242428]">
@@ -525,14 +525,14 @@ export const Watchlist = ({
                             onClick={() => handleLaunchTrade(inst.id)}
                             className="px-3 py-1.5 bg-[#f9572a]/10 hover:bg-[#f9572a] text-[#f9572a] hover:text-white rounded-xl text-[11px] font-semibold transition-colors flex items-center gap-1"
                           >
-                            <span>Trade</span>
+                            <span>Train &amp; Do</span>
                             <ChevronRight className="w-3 h-3" />
                           </button>
                           <button
                             type="button"
                             onClick={(e) => toggleWatchlistInstrument(inst.id, e)}
                             className="p-1.5 text-[#6e6e73] hover:text-rose-500 hover:bg-rose-500/10 rounded-xl transition-colors"
-                            title="Remove from watchlist"
+                            title="Remove from queue"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
