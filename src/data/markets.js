@@ -1,11 +1,11 @@
-export const USD_TO_KES_RATE = 1; // Direct KSh task/batch multiplier reference
+export const USD_TO_KES_RATE = 1; // Direct KSh task rate reference
 
 export const INITIAL_MARKETS = [
   // --- TRANSLATION ---
   {
     id: 'forex-eurusd',
     symbol: 'EN-SW TRANS',
-    name: 'English ↔ Swahili Sentence Translation',
+    name: 'English ↔ Swahili Translation Module',
     category: 'forex',
     quoteCurrency: 'POINTS',
     basePrice: 15.0,
@@ -25,7 +25,7 @@ export const INITIAL_MARKETS = [
   {
     id: 'forex-gbpusd',
     symbol: 'EN-KIK TRANS',
-    name: 'English ↔ Kikuyu Localization',
+    name: 'English ↔ Kikuyu Localization Module',
     category: 'forex',
     quoteCurrency: 'POINTS',
     basePrice: 18.0,
@@ -44,7 +44,7 @@ export const INITIAL_MARKETS = [
   {
     id: 'forex-usdjpy',
     symbol: 'EN-KAL TRANS',
-    name: 'English ↔ Kalenjin Translation',
+    name: 'English ↔ Kalenjin Translation Module',
     category: 'forex',
     quoteCurrency: 'POINTS',
     basePrice: 18.0,
@@ -63,7 +63,7 @@ export const INITIAL_MARKETS = [
   {
     id: 'forex-usdchf',
     symbol: 'EN-LUO TRANS',
-    name: 'English ↔ Dholuo Translation',
+    name: 'English ↔ Dholuo Translation Module',
     category: 'forex',
     quoteCurrency: 'POINTS',
     basePrice: 18.0,
@@ -81,7 +81,7 @@ export const INITIAL_MARKETS = [
   {
     id: 'forex-audusd',
     symbol: 'EN-KAM TRANS',
-    name: 'English ↔ Kamba Translation',
+    name: 'English ↔ Kamba Translation Module',
     category: 'forex',
     quoteCurrency: 'POINTS',
     basePrice: 17.5,
@@ -99,7 +99,7 @@ export const INITIAL_MARKETS = [
   {
     id: 'forex-nzdusd',
     symbol: 'EN-LUH TRANS',
-    name: 'English ↔ Luhya Translation',
+    name: 'English ↔ Luhya Translation Module',
     category: 'forex',
     quoteCurrency: 'POINTS',
     basePrice: 17.5,
@@ -117,7 +117,7 @@ export const INITIAL_MARKETS = [
   {
     id: 'forex-usdcad',
     symbol: 'EN-KIS TRANS',
-    name: 'English ↔ Ekegusii Translation',
+    name: 'English ↔ Ekegusii Translation Module',
     category: 'forex',
     quoteCurrency: 'POINTS',
     basePrice: 18.0,
@@ -135,7 +135,7 @@ export const INITIAL_MARKETS = [
   {
     id: 'forex-eurgbp',
     symbol: 'SW-SHENG NORM',
-    name: 'Swahili / Sheng Normalization',
+    name: 'Swahili / Sheng Normalization Module',
     category: 'forex',
     quoteCurrency: 'POINTS',
     basePrice: 14.0,
@@ -153,7 +153,7 @@ export const INITIAL_MARKETS = [
   {
     id: 'forex-eurjpy',
     symbol: 'EN-SOM TRANS',
-    name: 'English ↔ Somali Translation',
+    name: 'English ↔ Somali Translation Module',
     category: 'forex',
     quoteCurrency: 'POINTS',
     basePrice: 19.0,
@@ -171,7 +171,7 @@ export const INITIAL_MARKETS = [
   {
     id: 'forex-gbpjpy',
     symbol: 'EN-MIJ TRANS',
-    name: 'English ↔ Mijikenda Translation',
+    name: 'English ↔ Mijikenda Translation Module',
     category: 'forex',
     quoteCurrency: 'POINTS',
     basePrice: 18.5,
@@ -251,7 +251,7 @@ export const INITIAL_MARKETS = [
     description: 'Verify whether submitted native sentences match regional spelling and diacritic rules.',
   },
 
-  // --- VOICE PROMPTS (SYNTHETIC SLOT) ---
+  // --- VOICE PROMPTS ---
   {
     id: 'synthetic-vol10',
     symbol: 'SW-VOICE-01',
@@ -269,7 +269,7 @@ export const INITIAL_MARKETS = [
     leverage: 1,
     minStakeKES: 100,
     syntheticType: 'voice',
-    description: 'Record clear spoken Swahili prompts in a quiet space for acoustic model training.',
+    description: 'Record clear spoken Swahili prompts in a quiet space for speech recognition AI training.',
   },
   {
     id: 'synthetic-vol25',
@@ -329,7 +329,7 @@ export const INITIAL_MARKETS = [
     isPopular: true,
     isFavorite: true,
     syntheticType: 'voice',
-    description: 'High-priority Dholuo speech recording prompts with clear pronunciation and zero background clipping.',
+    description: 'High-priority Dholuo speech recording prompts with clear pronunciation and clean audio.',
   },
   {
     id: 'synthetic-vol100',
@@ -349,7 +349,7 @@ export const INITIAL_MARKETS = [
     minStakeKES: 100,
     isPopular: true,
     syntheticType: 'voice',
-    description: 'Record Kikamba voice prompts for speech recognition and text-to-speech systems.',
+    description: 'Record Kikamba voice prompts for speech recognition and voice AI systems.',
   },
   {
     id: 'synthetic-boom500',
@@ -408,7 +408,7 @@ export const INITIAL_MARKETS = [
     minStakeKES: 100,
     isPopular: true,
     syntheticType: 'voice',
-    description: 'Record Somali voice prompts for conversational assistant training.',
+    description: 'Record Somali voice prompts for conversational AI training.',
   },
   {
     id: 'synthetic-crash1000',
@@ -468,7 +468,7 @@ export const INITIAL_MARKETS = [
     description: 'Record Maa voice prompts with verified clarity and natural intonation.',
   },
 
-  // --- AUDIO TRANSCRIPTION (CRYPTO SLOT) ---
+  // --- AUDIO TRANSCRIPTION ---
   {
     id: 'crypto-btcusd',
     symbol: 'SW-TRANSCRIBE',
@@ -582,7 +582,7 @@ export const INITIAL_MARKETS = [
     description: 'Transcribe clips mixing native languages, Swahili, and English as spoken in real life.',
   },
 
-  // --- IDIOMS & PROVERBS (COMMODITIES SLOT) ---
+  // --- IDIOMS & PROVERBS ---
   {
     id: 'commodity-xauusd',
     symbol: 'SW-METHALI',
@@ -695,7 +695,7 @@ export const INITIAL_MARKETS = [
     description: 'Write grounded question-and-answer pairs reflecting Kenyan customs, food, and daily life.',
   },
 
-  // --- AI RESPONSE GRADING (STOCKS SLOT) ---
+  // --- AI RESPONSE GRADING ---
   {
     id: 'stock-aapl',
     symbol: 'LLM-SW-GRADE',
@@ -846,7 +846,7 @@ export const INITIAL_MARKETS = [
     description: 'Check timing, spelling, and meaning of native-language captions and short clips.',
   },
 
-  // --- REGIONAL DIALECT PACKS (INDICES SLOT) ---
+  // --- REGIONAL DIALECT PACKS ---
   {
     id: 'index-nas100',
     symbol: 'RIFT-DIALECT',
@@ -961,7 +961,7 @@ export const INITIAL_MARKETS = [
   },
 ];
 
-// Helper to format currency in KSh as mandated: "KSh 125,000.00"
+// Helper to format currency in KSh: "KSh 125,000.00"
 export function formatKES(amount) {
   const parts = Math.abs(amount).toLocaleString('en-KE', {
     minimumFractionDigits: 2,
@@ -976,7 +976,4 @@ export function formatQuotePrice(price, digits = 2) {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });
-}
-```[cite: 7]
-
-Send over the next file whenever you're ready!
+    }
