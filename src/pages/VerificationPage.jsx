@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { PhoneVerificationCard } from '../components/auth/PhoneVerificationCard';
-import { ReferralShareCard } from '../components/referrals/ReferralShareCard';
 import {
   CheckCircle2,
   Clock,
@@ -40,20 +39,6 @@ export const VerificationPage = () => {
     : 'unverified';
 
   const userName = user?.full_name || user?.fullName || 'AI Language Contributor';
-  const referralCode =
-    user?.referral_code ||
-    user?.referralCode ||
-    (user?.uid ? `LANG-${user.uid}` : user?.id ? `LANG-${user.id}` : 'LANG-INVITE');
-
-  const verifiedReferralsCount = Number(
-    user?.verified_referrals_count ?? user?.verifiedReferralsCount ?? 0
-  );
-  const referralEarningsKES = Number(
-    user?.referral_balance_kes ??
-      user?.referral_earnings_kes ??
-      user?.referralEarningsKES ??
-      0
-  );
 
   const handleVerificationCompleted = useCallback(
     async (apiResponse) => {
@@ -154,21 +139,15 @@ export const VerificationPage = () => {
         )}
       </div>
 
-      {/* Main Action Grid: STK Payment Card (only if not yet unlocked) + Referral Share Card */}
-      <div className={`grid grid-cols-1 ${!isVerified ? 'lg:grid-cols-2' : ''} gap-5 items-start`}>
-        {!isVerified && (
+      {/* Main Action Card: STK Payment Form (only if not yet unlocked) */}
+      {!isVerified && (
+        <div className="max-w-xl">
           <PhoneVerificationCard
             initialPhone={user?.verified_phone || user?.phone || ''}
             onVerifiedSuccess={handleVerificationCompleted}
           />
-        )}
-
-        <ReferralShareCard
-          referralCode={referralCode}
-          verifiedReferralsCount={verifiedReferralsCount}
-          earnedKES={referralEarningsKES}
-        />
-      </div>
+        </div>
+      )}
 
       {/* Access Tiers */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
