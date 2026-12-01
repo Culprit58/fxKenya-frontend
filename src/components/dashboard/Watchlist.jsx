@@ -323,7 +323,7 @@ export const Watchlist = ({
                     <div className="font-bold text-[#121214] dark:text-white flex items-center gap-1.5 truncate">
                       <span className="truncate">{inst.symbol}</span>
                       <span className="text-[9px] text-[#6e6e73] dark:text-[#8e8e93] font-mono uppercase hidden sm:inline">
-                        {inst.category}
+                        {formatCategoryLabel(inst.category)}
                       </span>
                     </div>
                     <div className="text-[11px] text-[#6e6e73] dark:text-[#8e8e93] truncate">
@@ -414,7 +414,7 @@ export const Watchlist = ({
                         {inst.symbol}
                       </span>
                       <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#e5e5e8]/80 dark:bg-[#242428] text-[#6e6e73] dark:text-[#8e8e93] shrink-0">
-                        {inst.category.replace('_', ' ')}
+                        {formatCategoryLabel(inst.category)}
                       </span>
                     </div>
                     <div className="text-[11px] text-[#6e6e73] dark:text-[#8e8e93] truncate mt-0.5">
@@ -502,7 +502,7 @@ export const Watchlist = ({
                       </td>
 
                       <td className="py-3.5 px-3 uppercase text-[10px] text-[#6e6e73] dark:text-[#8e8e93]">
-                        {inst.category.replace('_', ' ')}
+                        {formatCategoryLabel(inst.category)}
                       </td>
 
                       <td className="py-3.5 px-3 text-right font-bold text-[#121214] dark:text-white tabular-nums">
