@@ -284,10 +284,10 @@ export const DashboardPage = ({ onNavigate }) => {
             </div>
             <div className="flex items-center gap-2 text-base sm:text-lg font-extrabold text-[#121214] dark:text-white">
               <ShieldCheck className="w-5 h-5 text-[#f9572a] shrink-0" />
-              <span>Unlock In-Web Native Language Training</span>
+              <span>Native Language AI Contributor Certification</span>
             </div>
             <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-slate-300">
-              Pay the one-time KSh 100 training fee via M-Pesa to complete your web training modules before starting native-language AI tasks.
+              Pay a one-time training fee of KSh 100 via M-Pesa to unlock your online training modules. Complete the training and qualification assessment to become eligible for available native-language AI data tasks.
             </p>
             {lockNotice && (
               <div className="flex items-center gap-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 pt-1">
@@ -302,7 +302,7 @@ export const DashboardPage = ({ onNavigate }) => {
             className="px-5 py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-[#f9572a] hover:bg-[#e0461b] text-white shadow-lg shadow-[#f9572a]/25 shrink-0 transition-all flex items-center justify-center gap-2"
           >
             <Gift className="w-4 h-4" />
-            <span>Pay KSh 100 Training Fee</span>
+            <span>Unlock Training – KSh 100</span>
           </button>
         </div>
       )}
