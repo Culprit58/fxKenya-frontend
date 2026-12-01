@@ -21,6 +21,19 @@ import {
   Sparkles,
 } from 'lucide-react';
 
+const CATEGORY_LABELS = {
+  forex: 'TRANSLATION',
+  synthetic: 'VOICE PROMPTS',
+  rise_fall: 'INTENT & TONE',
+  crypto: 'TRANSCRIPTION',
+  commodities: 'IDIOMS & PROVERBS',
+  stocks: 'AI GRADING',
+  indices: 'DIALECT PACKS',
+};
+
+const formatCategoryLabel = (category = '') =>
+  CATEGORY_LABELS[category] || category.replace(/_/g, ' ').toUpperCase();
+
 const DEFAULT_WATCHLIST = [
   'synthetic-vol75',
   'forex-eurusd',
