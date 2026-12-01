@@ -71,59 +71,59 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
   const categories = [
     {
       id: 'synthetic',
-      name: 'Synthetic Indices',
+      name: 'Voice & Speech Recording',
       icon: Cpu,
-      description: 'Continuous 24/7 algorithmic markets unaffected by world news or market closures.',
-      badge: '24/7/365',
-      featured: 'Vol 75 & Boom 1000',
+      description: 'Record natural spoken prompts in your native language and dialect for speech-to-text AI models.',
+      badge: 'Audio Prompts',
+      featured: 'Swahili, Kalenjin, Kikuyu',
     },
     {
       id: 'rise_fall',
-      name: 'Rise / Fall Trading',
+      name: 'Intent & Sentiment Tagging',
       icon: Zap,
-      description: 'High-payout directional contracts from 15s to 5 minutes with fixed known payouts up to 95%.',
-      badge: 'Up to 95% Payout',
-      featured: 'EUR/USD & Vol 100',
+      description: 'Classify short everyday phrases by tone, urgency, and conversational intent with rapid review cycles.',
+      badge: 'Fast Tasks',
+      featured: 'Luo, Kamba, Luhya',
     },
     {
       id: 'forex',
-      name: 'Forex Majors & Minors',
+      name: 'Translation & Localization',
       icon: TrendingUp,
-      description: 'Trade major, minor, and exotic currency pairs with leverage up to 1:500 and tight spreads.',
-      badge: '1:500 Leverage',
-      featured: 'EUR/USD, GBP/JPY',
+      description: 'Translate and refine bilingual sentences so AI assistants understand idiomatic local phrasing.',
+      badge: 'High Accuracy',
+      featured: 'EN ↔ SW & Mother Tongues',
     },
     {
       id: 'crypto',
-      name: 'Cryptocurrencies',
+      name: 'Transcription & Cleanup',
       icon: Coins,
-      description: 'Round-the-clock digital currency trading on Bitcoin, Ethereum, Solana, and altcoins.',
-      badge: '24/7 Liquidity',
-      featured: 'BTC/USD, ETH/USD',
+      description: 'Transcribe raw voice notes accurately and format punctuation, numbers, and local names.',
+      badge: 'Text + Audio',
+      featured: 'Field Clips & Interviews',
     },
     {
       id: 'commodities',
-      name: 'Spot Commodities',
+      name: 'Proverbs & Idioms Corpus',
       icon: Flame,
-      description: 'Trade spot gold, silver, crude oil, and natural gas with direct KSh margin calculations.',
-      badge: 'Spot Benchmarks',
-      featured: 'Gold, Crude Oil',
+      description: 'Document authentic sayings, cultural expressions, and context notes that generic datasets miss.',
+      badge: 'Cultural Context',
+      featured: 'Idioms, Proverbs, Slang',
     },
     {
       id: 'stocks',
-      name: 'Global Stocks',
+      name: 'Prompt & Response Grading',
       icon: Building2,
-      description: 'Access fractional shares in Apple, NVIDIA, Tesla, Microsoft, and leading international enterprises.',
-      badge: 'Zero Stamp Duty',
-      featured: 'Apple, Nvidia, Tesla',
+      description: 'Evaluate AI-generated answers in local languages for naturalness, accuracy, and cultural fit.',
+      badge: 'RLHF & Quality',
+      featured: 'Model Evaluation',
     },
     {
       id: 'indices',
-      name: 'Global Indices',
+      name: 'Dialect & Accent Packs',
       icon: Globe2,
-      description: 'Speculate on the economic pulse of nations via Wall Street 30, Nasdaq 100, and DAX 40.',
-      badge: 'Cash Indices',
-      featured: 'NAS100, US500',
+      description: 'Contribute regional pronunciations and vocabulary packs across Kenyan and East African languages.',
+      badge: 'Regional Packs',
+      featured: 'Multi-Dialect Datasets',
     },
   ];
 
@@ -173,16 +173,14 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
 
         <div className="relative z-10 w-full py-12 sm:py-20 lg:py-24 px-4 sm:px-6 max-w-7xl mx-auto">
           <div className="max-w-3xl space-y-6 text-left">
-            
-
             <h1
               style={{ transitionDelay: '90ms' }}
               className={`text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.08] text-balance drop-shadow-md transform transition-all duration-700 ease-out ${
                 heroReady ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
               }`}
             >
-              Trade Multiple Markets. <br />
-              <span className="text-[#f9572a]">One Powerful Platform.</span>
+              Train AI in Native Languages. <br />
+              <span className="text-[#f9572a]">One Training Workspace.</span>
             </h1>
 
             <p
@@ -191,9 +189,10 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
                 heroReady ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
               }`}
             >
-              Experience seamless access to Forex, Rise/Fall contracts, Synthetic Indices, Cryptocurrencies, and Global Stocks—all funded directly in{' '}
-              <strong className="text-white">Kenyan Shillings (KSh)</strong> with instant{' '}
-              <strong className="text-white">M-Pesa</strong> deposits and withdrawals.
+              Complete guided in-web training modules and contribute voice, translation, and annotation tasks in your mother tongue—all tracked in{' '}
+              <strong className="text-white">Kenyan Shillings (KSh)</strong> with a one-time{' '}
+              <strong className="text-white">KSh 100 training activation</strong> and{' '}
+              <strong className="text-white">M-Pesa</strong> payouts.
             </p>
 
             {/* CTAs */}
@@ -208,7 +207,7 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
                 onClick={() => onOpenAuth('register')}
                 className="px-6 py-3.5 bg-[#f9572a] hover:bg-[#e0461b] active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-lg shadow-[#f9572a]/35 transition-all flex items-center justify-center gap-2 group"
               >
-                <span>Open Free Demo Account</span>
+                <span>Activate Training (KSh 100)</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
               </button>
 
@@ -217,7 +216,7 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
                 onClick={() => onNavigate('markets')}
                 className="px-6 py-3.5 bg-white/10 hover:bg-white/20 active:scale-[0.99] backdrop-blur-md text-white font-semibold text-sm rounded-xl border border-white/20 transition-all text-center"
               >
-                Explore Available Markets
+                Explore Language Tracks
               </button>
             </div>
 
@@ -230,37 +229,37 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
             >
               <div className="p-3 sm:p-3.5 rounded-xl bg-black/45 sm:bg-black/35 backdrop-blur-md border border-white/15 hover:border-[#f9572a]/50 transition-colors">
                 <div className="text-white font-bold text-base sm:text-lg tabular-nums">
-                  KSh 100,000
+                  KSh 100
                 </div>
-                <div className="text-slate-300/90">Free Demo Funds</div>
+                <div className="text-slate-300/90">One-Time Training Fee</div>
               </div>
               <div className="p-3 sm:p-3.5 rounded-xl bg-black/45 sm:bg-black/35 backdrop-blur-md border border-white/15 hover:border-emerald-400/50 transition-colors">
                 <div className="text-emerald-400 font-bold text-base sm:text-lg flex items-center gap-1.5">
                   <Smartphone className="w-4 h-4 shrink-0" />
-                  <span>Instant</span>
+                  <span>M-Pesa</span>
                 </div>
-                <div className="text-slate-300/90">M-Pesa Express Payouts</div>
+                <div className="text-slate-300/90">STK Activation & Payouts</div>
               </div>
               <div className="p-3 sm:p-3.5 rounded-xl bg-black/45 sm:bg-black/35 backdrop-blur-md border border-white/15 hover:border-[#f9572a]/50 transition-colors">
                 <div className="text-[#ff8764] font-bold text-base sm:text-lg tabular-nums">
-                  7 Markets
+                  7 Task Types
                 </div>
-                <div className="text-slate-300/90">24/7 Synthetic Trading</div>
+                <div className="text-slate-300/90">In-Web Guided Training</div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* POPULAR MARKETS STRIP */}
+      {/* POPULAR LANGUAGE TRACKS / TASKS STRIP */}
       <RevealOnScroll className="px-4 sm:px-6 max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
           <div>
             <h2 className="text-xl sm:text-2xl font-bold text-[#121214] dark:text-white tracking-tight">
-              Popular Trading Instruments
+              Active Native Language Queues
             </h2>
             <p className="text-xs text-[#6e6e73] dark:text-[#8e8e93]">
-              Real-time live prices with direct KSh reference conversion
+              Live task batch rates with direct KSh earnings reference
             </p>
           </div>
           <button
@@ -268,7 +267,7 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
             onClick={() => onNavigate('markets')}
             className="text-xs font-semibold text-[#f9572a] hover:text-[#e0461b] flex items-center gap-1 self-start sm:self-auto group"
           >
-            <span>View all 30+ markets</span>
+            <span>View all 30+ language batches</span>
             <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
           </button>
         </div>
@@ -324,14 +323,14 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
         </div>
       </RevealOnScroll>
 
-      {/* 7 MARKET CATEGORIES SECTION */}
+      {/* 7 TRAINING & TASK CATEGORIES SECTION */}
       <RevealOnScroll className="px-4 sm:px-6 max-w-7xl mx-auto">
         <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#121214] dark:text-white tracking-tight">
-            Explore 7 Diverse Market Classes
+            Explore 7 Native AI Data Tracks
           </h2>
           <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-[#8e8e93]">
-            One single account connects Kenyan traders to both conventional financial exchanges and continuous synthetic algorithms.
+            One activated contributor account unlocks structured web training and hands-on dataset work across multiple language tasks.
           </p>
         </div>
 
@@ -363,14 +362,14 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
 
                   <div className="pt-3 border-t border-[#e5e5e8] dark:border-[#242428] flex items-center justify-between text-xs">
                     <span className="text-[11px] font-mono text-[#6e6e73] dark:text-[#8e8e93]">
-                      Key: <strong className="text-[#121214] dark:text-slate-200">{cat.featured}</strong>
+                      Focus: <strong className="text-[#121214] dark:text-slate-200">{cat.featured}</strong>
                     </span>
                     <button
                       type="button"
                       onClick={() => onNavigate('trade')}
                       className="text-[#f9572a] hover:text-[#e0461b] font-semibold flex items-center gap-1 group/btn"
                     >
-                      <span>Trade</span>
+                      <span>Start</span>
                       <ChevronRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
                     </button>
                   </div>
@@ -389,17 +388,17 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
               How It Works
             </h2>
             <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-[#8e8e93]">
-              Start trading the global markets in 5 straightforward steps.
+              Activate your training seat and start contributing in 5 straightforward steps.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             {[
-              { step: '01', title: 'Create Account', desc: 'Sign up in 30 seconds with email and Kenyan phone number.' },
-              { step: '02', title: 'Verify Phone', desc: 'Complete quick KSh 21 M-Pesa verification to unlock Real trading.' },
-              { step: '03', title: 'Choose Mode', desc: 'Practise with KSh 100,000 Demo funds or switch to Real account.' },
-              { step: '04', title: 'Deposit via M-Pesa', desc: 'Instant STK Push deposits directly into your KSh wallet.' },
-              { step: '05', title: 'Trade & Monitor', desc: 'Execute CFDs or Rise/Fall contracts and withdraw profits seamlessly.' },
+              { step: '01', title: 'Create Account', desc: 'Sign up in seconds with your details and M-Pesa phone number.' },
+              { step: '02', title: 'Pay KSh 100 Fee', desc: 'Complete the one-time KSh 100 M-Pesa STK training fee to unlock.' },
+              { step: '03', title: 'Train on the Web', desc: 'Finish interactive in-app guidelines and practice prompts before tasks.' },
+              { step: '04', title: 'Pick Task Queue', desc: 'Select native voice, translation, or annotation batches in KSh.' },
+              { step: '05', title: 'Submit & Withdraw', desc: 'Complete approved submissions and withdraw earnings via M-Pesa.' },
             ].map((s, idx) => (
               <RevealOnScroll key={s.step} delayMs={idx * 70}>
                 <div className="h-full p-4 bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] hover:border-[#f9572a]/50 rounded-2xl relative space-y-2 transition-all duration-300 hover:-translate-y-0.5">
@@ -415,34 +414,34 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
         </div>
       </RevealOnScroll>
 
-      {/* WHY CHOOSE FX KENYA */}
+      {/* WHY CHOOSE PLATFORM */}
       <RevealOnScroll className="px-4 sm:px-6 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
           <div className="space-y-6">
             <h2 className="text-2xl sm:text-4xl font-extrabold text-[#121214] dark:text-white tracking-tight leading-tight">
-              Built Specifically for Kenyan Financial Traders
+              Built Specifically for Native-Language AI Training
             </h2>
             <p className="text-sm text-[#6e6e73] dark:text-[#8e8e93] leading-relaxed">
-              Traditional international brokers force Kenyan traders into USD accounts, causing high conversion fees and banking delays. FX Kenya is built from the ground up for KSh balance management, M-Pesa connectivity, and local regulatory alignment.
+              Most global AI data tools overlook local languages and complicate payouts for Kenyan contributors. This platform pairs structured in-web training—unlocked after a one-time KSh 100 fee—with KSh tracking and M-Pesa workflows.
             </p>
 
             <div className="space-y-3.5">
               {[
                 {
-                  title: 'Pure KSh Account Currency',
-                  text: 'All balances, stakes, profits, and withdrawals are natively denominated in Kenyan Shillings.',
+                  title: 'One-Time KSh 100 Training Unlock',
+                  text: 'A single activation fee unlocks your full web training modules and contributor tools—no recurring subscription.',
                 },
                 {
-                  title: 'Instant M-Pesa STK Integration',
-                  text: 'Direct mobile phone prompts for zero-wait deposits and fast automated payouts.',
+                  title: 'In-Web Training Before Tasks',
+                  text: 'Learn formatting rules, audio standards, and dialect expectations right inside the browser before tackling live tasks.',
                 },
                 {
-                  title: 'Continuous Synthetic Indices',
-                  text: 'Proprietary Volatility, Boom, and Crash markets engineered for 24/7 technical precision.',
+                  title: 'Authentic Local Language Focus',
+                  text: 'Built around real Kenyan and regional speech, idioms, translations, and text annotation workflows.',
                 },
                 {
-                  title: 'Dual Demo & Real Engine',
-                  text: 'Safely test strategies with risk-free virtual funds before allocating capital.',
+                  title: 'KSh Balances & M-Pesa Flow',
+                  text: 'Track progress and payouts in Kenyan Shillings with seamless M-Pesa STK and payout support.',
                 },
               ].map((feat, i) => (
                 <div
@@ -464,15 +463,15 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
           <div className="relative rounded-2xl overflow-hidden border border-[#e5e5e8] dark:border-[#242428] shadow-xl group">
             <img
               src="/nairobi.png"
-              alt="Nairobi Financial Trading Desk"
+              alt="Nairobi Native Language AI Operations"
               className="w-full h-72 sm:h-96 object-cover object-center group-hover:scale-105 transition-transform duration-700"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
             <div className="absolute bottom-4 left-4 right-4 p-4 bg-white/95 dark:bg-[#141416]/95 backdrop-blur-md rounded-xl border border-[#e5e5e8] dark:border-[#242428] text-xs text-[#6e6e73] dark:text-[#8e8e93] shadow-lg">
               <strong className="text-[#121214] dark:text-white">
-                Headquartered in Nairobi, Kenya:
+                Built in Nairobi, Kenya:
               </strong>{' '}
-              Dedicated customer support in English and Swahili with 24/7 technical monitoring.
+              Supporting native-language contributors with clear web guidelines, quality checks, and M-Pesa workflows.
             </div>
           </div>
         </div>
@@ -484,17 +483,17 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
           <div className="fx-ambient-orb -top-16 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-[#f9572a]/10 blur-3xl pointer-events-none absolute" />
           <div className="relative z-10 space-y-6">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#121214] dark:text-white tracking-tight">
-              Ready to experience modern multi-market trading?
+              Ready to train on native-language AI tasks?
             </h2>
             <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-[#8e8e93] max-w-xl mx-auto">
-              Open your demo account today with KSh 100,000 virtual balance. No deposit required.
+              Create your account and unlock in-web training modules with a one-time KSh 100 fee.
             </p>
             <button
               type="button"
               onClick={() => onOpenAuth('register')}
               className="w-full sm:w-auto px-8 py-3.5 bg-[#f9572a] hover:bg-[#e0461b] active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-lg shadow-[#f9572a]/25 transition-all inline-flex items-center justify-center gap-2 group"
             >
-              <span>Open Account Now</span>
+              <span>Activate Training Now</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </button>
           </div>
@@ -503,3 +502,4 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
     </div>
   );
 };
+ 
