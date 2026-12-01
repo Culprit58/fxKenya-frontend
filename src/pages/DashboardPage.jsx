@@ -57,12 +57,12 @@ export const DashboardPage = ({ onNavigate }) => {
     return hour >= 18 ? 'Good evening' : 'Good morning';
   }, []);
 
-  // Block navigation to any route other than verification until phone is activated
+  // Block navigation to any route other than verification until training fee is paid
   const guardedNavigate = useCallback(
     (destination) => {
       if (!isPhoneVerified && destination !== 'verification') {
         setLockNotice(
-          'Complete KSh 21 Phone Verification first to claim KSh 150 and unlock navigation.'
+          'Complete the one-time KSh 100 training fee first to unlock in-web training and task navigation.'
         );
         return;
       }
@@ -151,7 +151,7 @@ export const DashboardPage = ({ onNavigate }) => {
         updates.totalWithdrawn = completedSum;
       }
 
-      // 4. Intraday Closed Trade P/L Fallback
+      // 4. Intraday Closed Task / Session Earnings Fallback
       if (tradesRes.status === 'fulfilled' && tradesRes.value.ok) {
         const tData = await tradesRes.value.json();
         const list =
@@ -210,7 +210,7 @@ export const DashboardPage = ({ onNavigate }) => {
   // Merge live API metrics with context and user fallback
   const metrics = useMemo(() => {
     const availableBalance =
-  liveData.availableBalance ?? currentBalance.availableBalance ?? 0;
+      liveData.availableBalance ?? currentBalance.availableBalance ?? 0;
     const equity = liveData.equity ?? currentBalance.equity ?? availableBalance;
     const todayPnL = liveData.todayPnL ?? currentBalance.todayPnL ?? 0;
     const marginUsed = liveData.marginUsed ?? currentBalance.marginUsed ?? 0;
@@ -246,7 +246,7 @@ export const DashboardPage = ({ onNavigate }) => {
   const handleManualRefresh = () => {
     if (!isPhoneVerified) {
       setLockNotice(
-        'Complete Phone Number Verification first to claim KSh 150 reward.'
+        'Complete the one-time KSh 100 training fee first to unlock training access and sync.'
       );
       return;
     }
@@ -257,7 +257,7 @@ export const DashboardPage = ({ onNavigate }) => {
   const handleCopyReferral = async () => {
     if (!isPhoneVerified) {
       setLockNotice(
-        'Complete Phone Number Verification first to claim KSh 150 and activate referral rewards and full trading access.'
+        'Complete the one-time KSh 100 training fee first to unlock training modules, referral rewards, and task access.'
       );
       return;
     }
@@ -274,20 +274,20 @@ export const DashboardPage = ({ onNavigate }) => {
 
   return (
     <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-6 transition-colors duration-200">
-      {/* Top Priority KSh 150 Claim & KSh 21 Phone Verification Banner */}
+      {/* Top Priority One-Time KSh 100 Training Fee Banner */}
       {user && !isPhoneVerified && (
         <div className="p-4 sm:p-5 bg-gradient-to-r from-[#f9572a]/15 via-amber-500/10 to-white dark:to-[#141416] border-2 border-[#f9572a] rounded-2xl shadow-lg shadow-[#f9572a]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#f9572a] text-white text-[11px] font-extrabold uppercase tracking-wider">
               <Gift className="w-3.5 h-3.5" />
-              <span>Claim KSh 150(limited slots)</span>
+              <span>Training Fee • KSh 100</span>
             </div>
             <div className="flex items-center gap-2 text-base sm:text-lg font-extrabold text-[#121214] dark:text-white">
               <ShieldCheck className="w-5 h-5 text-[#f9572a] shrink-0" />
-              <span>Complete Phone Number Verification</span>
+              <span>Unlock In-Web Native Language Training</span>
             </div>
             <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-slate-300">
-              Verify your M-Pesa number to unlock your Ksh 150 and activate referral rewards and full trading access.
+              Pay the one-time KSh 100 training fee via M-Pesa to complete your web training modules before starting native-language AI tasks.
             </p>
             {lockNotice && (
               <div className="flex items-center gap-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 pt-1">
@@ -302,12 +302,12 @@ export const DashboardPage = ({ onNavigate }) => {
             className="px-5 py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-[#f9572a] hover:bg-[#e0461b] text-white shadow-lg shadow-[#f9572a]/25 shrink-0 transition-all flex items-center justify-center gap-2"
           >
             <Gift className="w-4 h-4" />
-            <span>Claim KSh 150 Now</span>
+            <span>Pay KSh 100 Training Fee</span>
           </button>
         </div>
       )}
 
-      {/* Locked Dashboard Content Wrapper until Phone Verification is Completed */}
+      {/* Locked Dashboard Content Wrapper until Training Fee is Paid */}
       <div
         className={`space-y-4 sm:space-y-6 transition-opacity duration-200 ${
           user && !isPhoneVerified ? 'opacity-60 select-none' : ''
@@ -319,7 +319,7 @@ export const DashboardPage = ({ onNavigate }) => {
             <div className="space-y-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-lg sm:text-2xl font-extrabold text-[#121214] dark:text-white truncate">
-                  {greeting}, {user?.full_name || user?.fullName || 'Trader'}
+                  {greeting}, {user?.full_name || user?.fullName || 'Contributor'}
                 </h1>
                 <span
                   className={`text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded-full border ${
@@ -328,23 +328,23 @@ export const DashboardPage = ({ onNavigate }) => {
                       : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
                   }`}
                 >
-                  {isDemo ? 'Demo Mode' : 'Real Live Account'}
+                  {isDemo ? 'Practice Mode' : 'Active Contributor'}
                 </span>
               </div>
               <p className="text-xs font-mono font-bold text-[#f9572a]">
-                Equity Balance: {formatKES(metrics.equity)}
+                Total Balance: {formatKES(metrics.equity)}
               </p>
             </div>
           </div>
 
-          {/* Action Buttons Row - Disabled until user activates phone verification */}
+          {/* Action Buttons Row - Disabled until user pays training fee */}
           <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#e5e5e8] dark:border-[#242428] sm:border-t-0 sm:pt-0">
             <button
               onClick={handleManualRefresh}
               disabled={isLoading || !isPhoneVerified}
               title={
                 !isPhoneVerified
-                  ? 'Complete KSh 21 Phone Verification to unlock'
+                  ? 'Pay KSh 100 training fee to unlock'
                   : 'Sync Live Balances'
               }
               className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#6e6e73] dark:text-slate-300 hover:text-[#121214] dark:hover:text-white bg-[#f0f0f2] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex-1 sm:flex-none"
@@ -366,7 +366,7 @@ export const DashboardPage = ({ onNavigate }) => {
                 className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-600 dark:text-amber-300 hover:text-white bg-amber-500/10 hover:bg-amber-500 border border-amber-500/30 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex-1 sm:flex-none"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset 1M</span>
+                <span>Reset Practice</span>
               </button>
             ) : (
               <button
@@ -375,7 +375,7 @@ export const DashboardPage = ({ onNavigate }) => {
                 className="flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm shadow-emerald-600/20 flex-1 sm:flex-none"
               >
                 <PlusCircle className="w-3.5 h-3.5" />
-                <span>Deposit</span>
+                <span>Wallet</span>
               </button>
             )}
 
@@ -389,16 +389,16 @@ export const DashboardPage = ({ onNavigate }) => {
               ) : (
                 <TrendingUp className="w-3.5 h-3.5" />
               )}
-              <span>Launch Terminal</span>
+              <span>Start Training & Tasks</span>
             </button>
           </div>
         </div>
 
-        {/* Compact Account & Referral Summary Strip */}
+        {/* Compact Contributor & Referral Summary Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
             <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
-              Available Balance
+              Available Earnings
             </span>
             <div className="text-base sm:text-lg font-mono font-bold text-[#121214] dark:text-white mt-0.5">
               {formatKES(metrics.availableBalance)}
@@ -407,7 +407,7 @@ export const DashboardPage = ({ onNavigate }) => {
 
           <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
             <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
-              Today&apos;s P/L
+              Today&apos;s Earnings
             </span>
             <div
               className={`text-base sm:text-lg font-mono font-bold mt-0.5 ${
@@ -421,7 +421,7 @@ export const DashboardPage = ({ onNavigate }) => {
 
           <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
             <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
-              Bonus Balance
+              Training Bonus
             </span>
             <div className="text-base sm:text-lg font-mono font-bold text-amber-500 mt-0.5">
               {formatKES(metrics.bonusBalanceKES)}
@@ -430,7 +430,7 @@ export const DashboardPage = ({ onNavigate }) => {
 
           <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
             <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
-              Referral Rewards ({metrics.verifiedReferralsCount} verified)
+              Referral Rewards ({metrics.verifiedReferralsCount} active)
             </span>
             <div className="text-base sm:text-lg font-mono font-bold text-emerald-500 mt-0.5">
               {formatKES(metrics.referralBalanceKES)}
@@ -438,7 +438,7 @@ export const DashboardPage = ({ onNavigate }) => {
           </div>
         </div>
 
-        {/* Verified Status & Referral Share Card */}
+        {/* Training Unlocked Status & Referral Share Card */}
         {user && (isPhoneVerified || referralCode) && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {isPhoneVerified && (
@@ -446,10 +446,10 @@ export const DashboardPage = ({ onNavigate }) => {
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2 text-sm font-bold text-emerald-500">
                     <ShieldCheck className="w-4 h-4 shrink-0" />
-                    <span>Phone Number Verified</span>
+                    <span>Training Unlocked</span>
                   </div>
                   <p className="text-xs text-[#6e6e73] dark:text-slate-400">
-                    Your account is verified for live deposits, bonuses, and referral rewards.
+                    Your KSh 100 training fee is confirmed. Complete your in-web modules to access live native-language tasks.
                   </p>
                 </div>
               </div>
@@ -460,7 +460,7 @@ export const DashboardPage = ({ onNavigate }) => {
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 text-sm font-bold text-[#121214] dark:text-white">
                     <Gift className="w-4 h-4 text-[#f9572a] shrink-0" />
-                    <span>Invite Friends & Earn more rewards</span>
+                    <span>Invite Contributors & Earn Rewards</span>
                   </div>
                   <p className="text-xs font-mono text-[#6e6e73] dark:text-slate-400 truncate">
                     Code: <strong className="text-[#121214] dark:text-white">{referralCode}</strong>
@@ -493,7 +493,7 @@ export const DashboardPage = ({ onNavigate }) => {
           </div>
         )}
 
-        {/* Real-Time Market Watchlist (Navigation guarded until verified) */}
+        {/* Native Language Queue Watchlist (Navigation guarded until training fee is paid) */}
         <div className={!isPhoneVerified ? 'pointer-events-none' : ''}>
           <Watchlist onNavigate={guardedNavigate} />
         </div>
