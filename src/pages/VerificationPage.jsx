@@ -39,11 +39,11 @@ export const VerificationPage = () => {
     ? 'pending'
     : 'unverified';
 
-  const userName = user?.full_name || user?.fullName || 'FX Kenya Trader';
+  const userName = user?.full_name || user?.fullName || 'AI Language Contributor';
   const referralCode =
     user?.referral_code ||
     user?.referralCode ||
-    (user?.uid ? `FXKE-${user.uid}` : user?.id ? `FXKE-${user.id}` : 'FXKE-INVITE');
+    (user?.uid ? `LANG-${user.uid}` : user?.id ? `LANG-${user.id}` : 'LANG-INVITE');
 
   const verifiedReferralsCount = Number(
     user?.verified_referrals_count ?? user?.verifiedReferralsCount ?? 0
@@ -62,7 +62,7 @@ export const VerificationPage = () => {
 
       const verifiedPhone = apiResponse?.phone || user?.phone || '';
       const receipt =
-        apiResponse?.mpesa_receipt || 'mpesa_verified_21ksh.receipt';
+        apiResponse?.mpesa_receipt || 'mpesa_verified_100ksh.receipt';
 
       try {
         if (typeof updateProfile === 'function') {
@@ -77,7 +77,7 @@ export const VerificationPage = () => {
           });
         } else if (typeof submitKYC === 'function') {
           await submitKYC({
-            idType: 'M-Pesa Verified KSh 21',
+            idType: 'M-Pesa Training Fee KSh 100',
             idNumber: verifiedPhone,
             fileFrontName: receipt,
           });
@@ -94,10 +94,10 @@ export const VerificationPage = () => {
       {/* Title */}
       <div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-[#121214] dark:text-white tracking-tight">
-          M-Pesa Account Verification
+          Training Fee Activation (KSh 100)
         </h1>
         <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-slate-400">
-          Complete your KSh 21 (fully refundable) M-Pesa Number verification to unlock your Ksh 150 reward, full trading access, and rewards per every successful referral.
+          Pay the one-time KSh 100 M-Pesa fee to unlock in-web native-language training modules before starting paid AI tasks.
         </p>
       </div>
 
@@ -127,21 +127,21 @@ export const VerificationPage = () => {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-base font-bold text-[#121214] dark:text-white">
-                Account Status:{' '}
+                Training Status:{' '}
                 <span className="uppercase text-[#f9572a] font-mono">
-                  {kycStatus}
+                  {kycStatus === 'verified' ? 'UNLOCKED' : kycStatus}
                 </span>
               </h3>
               <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400">
-                (Tier {kycStatus === 'verified' ? 2 : user?.kycTier || user?.kyc_tier || 1} Standard)
+                (Tier {kycStatus === 'verified' ? 2 : user?.kycTier || user?.kyc_tier || 1})
               </span>
             </div>
             <p className="text-xs text-[#6e6e73] dark:text-slate-400 mt-0.5">
               {kycStatus === 'verified'
-                ? `${userName} — Your phone is verified via M-Pesa. Joining bonus and real trading are active.`
+                ? `${userName} — KSh 100 training fee confirmed. Complete your in-web training modules to unlock tasks.`
                 : isSyncingVerification
-                ? 'Finalizing your verified account status...'
-                : 'Pay KSh 21 (refundable) via M-Pesa STK push to verify your phone number and get Ksh 150 reward.'}
+                ? 'Confirming your KSh 100 payment and unlocking training...'
+                : 'Complete the one-time KSh 100 M-Pesa STK prompt to unlock in-web training.'}
             </p>
           </div>
         </div>
@@ -149,12 +149,12 @@ export const VerificationPage = () => {
         {kycStatus === 'verified' && (
           <div className="px-3.5 py-1.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 rounded-xl text-xs font-semibold flex items-center gap-1.5 shrink-0">
             <UserCheck className="w-4 h-4" />
-            <span>Verified • Eligible for Real Trading</span>
+            <span>Training Unlocked</span>
           </div>
         )}
       </div>
 
-      {/* Main Action Grid: Verification Form (only if not yet verified) + Referral Share Card */}
+      {/* Main Action Grid: STK Payment Card (only if not yet unlocked) + Referral Share Card */}
       <div className={`grid grid-cols-1 ${!isVerified ? 'lg:grid-cols-2' : ''} gap-5 items-start`}>
         {!isVerified && (
           <PhoneVerificationCard
@@ -170,23 +170,23 @@ export const VerificationPage = () => {
         />
       </div>
 
-      {/* Compliance Information Tiers */}
+      {/* Access Tiers */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="p-5 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-2 shadow-sm">
           <div className="text-xs font-bold text-[#121214] dark:text-slate-300">
-            Tier 1: Basic Demo & Limited Access
+            Tier 1: Locked Pre-Training State
           </div>
           <p className="text-xs text-[#6e6e73] dark:text-slate-400 leading-relaxed">
-            Automatic upon registration. Includes unlimited demo trading with KSh 100,000 virtual balance and live market charts.
+            In-web training modules and native-language tasks stay locked until the one-time KSh 100 fee is paid.
           </p>
         </div>
 
         <div className="p-5 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-slate-800 rounded-2xl space-y-2 shadow-sm">
           <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-            Tier 2: Verified Real Trading & Joining Bonus
+            Tier 2: In-Web Training & Task Access
           </div>
           <p className="text-xs text-[#6e6e73] dark:text-slate-400 leading-relaxed">
-            Unlocked upon KSh 21 M-Pesa phone verification. Activates your new-user trading bonus, M-Pesa deposits/withdrawals, and referral commissions.
+            Unlocks interactive web training modules, practice checks, native-language tasks, and M-Pesa payouts.
           </p>
         </div>
       </div>
