@@ -4,16 +4,8 @@ import { useAuth } from '../context/AuthContext';
 import { formatKES } from '../data/markets';
 import { Watchlist } from '../components/dashboard/Watchlist';
 import {
-  TrendingUp,
-  PlusCircle,
-  RotateCcw,
-  RefreshCw,
   Gift,
   ShieldCheck,
-  Copy,
-  Check,
-  Share2,
-  Lock,
   AlertCircle,
 } from 'lucide-react';
 
@@ -23,7 +15,7 @@ const API_BASE_URL =
   'http://127.0.0.1:5000/api/v1';
 
 export const DashboardPage = ({ onNavigate }) => {
-  const { currentBalance, accountMode, resetDemoBalance, refreshWallet } = useTrading();
+  const { currentBalance, accountMode, refreshWallet } = useTrading();
   const { user, token } = useAuth();
 
   const [liveData, setLiveData] = useState({
@@ -38,26 +30,16 @@ export const DashboardPage = ({ onNavigate }) => {
     bonusBalanceKES: null,
     verifiedReferralsCount: null,
   });
-  const [isLoading, setIsLoading] = useState(false);
-  const [copiedRef, setCopiedRef] = useState(false);
   const [lockNotice, setLockNotice] = useState('');
 
   const isDemo = accountMode === 'demo';
   const isPhoneVerified = Boolean(user?.phone_verified || user?.phoneVerified);
-  const referralCode = user?.referral_code || user?.referralCode || '';
 
-  const referralShareUrl = useMemo(() => {
-    if (!referralCode || typeof window === 'undefined') return '';
-    return `${window.location.origin}/register?ref=${encodeURIComponent(referralCode)}`;
-  }, [referralCode]);
-
-  // Greeting based on time of day (18:00+ evening, else morning)
   const greeting = useMemo(() => {
     const hour = new Date().getHours();
     return hour >= 18 ? 'Good evening' : 'Good morning';
   }, []);
 
-  // Block navigation to any route other than verification until training fee is paid
   const guardedNavigate = useCallback(
     (destination) => {
       if (!isPhoneVerified && destination !== 'verification') {
@@ -74,7 +56,6 @@ export const DashboardPage = ({ onNavigate }) => {
     [isPhoneVerified, onNavigate]
   );
 
-  // Fetch real wallet, deposit/withdrawal totals, and referral metrics directly from Flask API
   const fetchRealDashboardData = useCallback(async () => {
     const authToken =
       token ||
@@ -84,7 +65,6 @@ export const DashboardPage = ({ onNavigate }) => {
       localStorage.getItem('token');
     if (!authToken) return;
 
-    setIsLoading(true);
     const headers = {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${authToken}`,
@@ -102,7 +82,6 @@ export const DashboardPage = ({ onNavigate }) => {
 
       const updates = {};
 
-      // 1. Live Wallet & Equity Metrics
       if (walletRes.status === 'fulfilled' && walletRes.value.ok) {
         const wData = await walletRes.value.json();
         const wallet = wData.wallet || wData.data || wData;
@@ -128,7 +107,6 @@ export const DashboardPage = ({ onNavigate }) => {
         }
       }
 
-      // 2. Real Completed M-Pesa Deposits Sum
       if (!isDemo && depositsRes.status === 'fulfilled' && depositsRes.value.ok) {
         const dData = await depositsRes.value.json();
         const list = dData.deposits || dData.data || (Array.isArray(dData) ? dData : []);
@@ -138,7 +116,6 @@ export const DashboardPage = ({ onNavigate }) => {
         updates.totalDeposited = completedSum;
       }
 
-      // 3. Real Completed Withdrawals Sum
       if (!isDemo && withdrawalsRes.status === 'fulfilled' && withdrawalsRes.value.ok) {
         const wdData = await withdrawalsRes.value.json();
         const list =
@@ -151,7 +128,6 @@ export const DashboardPage = ({ onNavigate }) => {
         updates.totalWithdrawn = completedSum;
       }
 
-      // 4. Intraday Closed Task / Session Earnings Fallback
       if (tradesRes.status === 'fulfilled' && tradesRes.value.ok) {
         const tData = await tradesRes.value.json();
         const list =
@@ -176,7 +152,6 @@ export const DashboardPage = ({ onNavigate }) => {
         }
       }
 
-      // 5. Referral & Bonus Summary (if endpoint exists)
       if (referralRes.status === 'fulfilled' && referralRes.value.ok) {
         const rData = await referralRes.value.json();
         if (rData?.success !== false) {
@@ -195,8 +170,6 @@ export const DashboardPage = ({ onNavigate }) => {
       setLiveData((prev) => ({ ...prev, ...updates }));
     } catch (err) {
       console.error('Failed to sync live dashboard metrics:', err);
-    } finally {
-      setIsLoading(false);
     }
   }, [accountMode, isDemo, token]);
 
@@ -205,78 +178,25 @@ export const DashboardPage = ({ onNavigate }) => {
       refreshWallet();
     }
     fetchRealDashboardData();
-  }, [accountMode, fetchRealDashboardData]);
+  }, [accountMode, fetchRealDashboardData, refreshWallet]);
 
-  // Merge live API metrics with context and user fallback
   const metrics = useMemo(() => {
     const availableBalance =
       liveData.availableBalance ?? currentBalance.availableBalance ?? 0;
     const equity = liveData.equity ?? currentBalance.equity ?? availableBalance;
     const todayPnL = liveData.todayPnL ?? currentBalance.todayPnL ?? 0;
-    const marginUsed = liveData.marginUsed ?? currentBalance.marginUsed ?? 0;
-    const marginLevelPercent =
-      liveData.marginLevelPercent ?? currentBalance.marginLevelPercent ?? 100;
-    const totalDeposited = isDemo
-      ? currentBalance.totalDeposited ?? 1000000
-      : liveData.totalDeposited ?? currentBalance.totalDeposited ?? 0;
-    const totalWithdrawn = isDemo
-      ? currentBalance.totalWithdrawn ?? 0
-      : liveData.totalWithdrawn ?? currentBalance.totalWithdrawn ?? 0;
-    const referralBalanceKES =
-      liveData.referralBalanceKES ?? Number(user?.referral_balance_kes ?? 0);
-    const bonusBalanceKES =
-      liveData.bonusBalanceKES ?? Number(user?.bonus_balance_kes ?? 0);
-    const verifiedReferralsCount =
-      liveData.verifiedReferralsCount ?? Number(user?.verified_referrals_count ?? 0);
 
     return {
       availableBalance,
       equity,
       todayPnL,
-      marginUsed,
-      marginLevelPercent,
-      totalDeposited,
-      totalWithdrawn,
-      referralBalanceKES,
-      bonusBalanceKES,
-      verifiedReferralsCount,
     };
-  }, [liveData, currentBalance, isDemo, user]);
-
-  const handleManualRefresh = () => {
-    if (!isPhoneVerified) {
-      setLockNotice(
-        'Complete the one-time KSh 100 training fee first to unlock training access and sync.'
-      );
-      return;
-    }
-    if (refreshWallet) refreshWallet();
-    fetchRealDashboardData();
-  };
-
-  const handleCopyReferral = async () => {
-    if (!isPhoneVerified) {
-      setLockNotice(
-        'Complete the one-time KSh 100 training fee first to unlock training modules, referral rewards, and task access.'
-      );
-      return;
-    }
-    const textToCopy = referralShareUrl || referralCode;
-    if (!textToCopy || typeof navigator === 'undefined' || !navigator.clipboard) return;
-    try {
-      await navigator.clipboard.writeText(textToCopy);
-      setCopiedRef(true);
-      setTimeout(() => setCopiedRef(false), 2000);
-    } catch {
-      // Clipboard permission fallback ignored
-    }
-  };
+  }, [liveData, currentBalance]);
 
   return (
     <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-6 transition-colors duration-200">
-      {/* Top Priority One-Time KSh 100 Training Fee Banner */}
       {user && !isPhoneVerified && (
-        <div className="p-4 sm:p-5 bg-gradient-to-r from-[#f9572a]/15 via-amber-500/10 to-white dark:to-[#141416] border-2 border-[#f9572a] rounded-2xl shadow-lg shadow-[#f9572a]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 bg-white dark:bg-[#141416] border-2 border-[#f9572a] rounded-2xl shadow-lg shadow-[#f9572a]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#f9572a] text-white text-[11px] font-extrabold uppercase tracking-wider">
               <Gift className="w-3.5 h-3.5" />
@@ -307,13 +227,11 @@ export const DashboardPage = ({ onNavigate }) => {
         </div>
       )}
 
-      {/* Locked Dashboard Content Wrapper until Training Fee is Paid */}
       <div
         className={`space-y-4 sm:space-y-6 transition-opacity duration-200 ${
           user && !isPhoneVerified ? 'opacity-60 select-none' : ''
         }`}
       >
-        {/* Top Welcome & Account Banner */}
         <div className="flex flex-col gap-3.5 p-4 sm:p-5 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="space-y-1 min-w-0">
@@ -336,66 +254,9 @@ export const DashboardPage = ({ onNavigate }) => {
               </p>
             </div>
           </div>
-
-          {/* Action Buttons Row - Disabled until user pays training fee */}
-    {/*<div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#e5e5e8] dark:border-[#242428] sm:border-t-0 sm:pt-0">
-            <button
-              onClick={handleManualRefresh}
-              disabled={isLoading || !isPhoneVerified}
-              title={
-                !isPhoneVerified
-                  ? 'Pay KSh 100 training fee to unlock'
-                  : 'Sync Live Balances'
-              }
-              className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#6e6e73] dark:text-slate-300 hover:text-[#121214] dark:hover:text-white bg-[#f0f0f2] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex-1 sm:flex-none"
-            >
-              <RefreshCw
-                className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-[#f9572a]' : ''}`}
-              />
-              <span>Sync</span>
-            </button>
-
-            {isDemo ? (
-              <button
-                onClick={() => {
-                  if (!isPhoneVerified) return;
-                  resetDemoBalance();
-                  fetchRealDashboardData();
-                }}
-                disabled={!isPhoneVerified}
-                className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-600 dark:text-amber-300 hover:text-white bg-amber-500/10 hover:bg-amber-500 border border-amber-500/30 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex-1 sm:flex-none"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset Practice</span>
-              </button>
-            ) : (
-              <button
-                onClick={() => guardedNavigate('deposits')}
-                disabled={!isPhoneVerified}
-                className="flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm shadow-emerald-600/20 flex-1 sm:flex-none"
-              >
-                <PlusCircle className="w-3.5 h-3.5" />
-                <span>Wallet</span>
-              </button>
-            )}
-
-            <button
-              onClick={() => guardedNavigate('trade')}
-              disabled={!isPhoneVerified}
-              className="flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#f9572a] hover:bg-[#e0461b] rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm shadow-[#f9572a]/25 w-full sm:w-auto"
-            >
-              {!isPhoneVerified ? (
-                <Lock className="w-3.5 h-3.5" />
-              ) : (
-                <TrendingUp className="w-3.5 h-3.5" />
-              )}
-              <span>Start Training & Tasks</span>
-            </button>
-          </div>*/}
         </div>
 
-        {/* Compact Contributor & Referral Summary Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 gap-3">
           <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
             <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
               Available Earnings
@@ -418,44 +279,22 @@ export const DashboardPage = ({ onNavigate }) => {
               {formatKES(metrics.todayPnL)}
             </div>
           </div>
-
-          {/*<div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
-            <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
-              Training Bonus
-            </span>
-            <div className="text-base sm:text-lg font-mono font-bold text-amber-500 mt-0.5">
-              {formatKES(metrics.bonusBalanceKES)}
-            </div>
-          </div>*/}
-
-          {/*<div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
-            <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
-              Referral Rewards ({metrics.verifiedReferralsCount} active)
-            </span>
-            <div className="text-base sm:text-lg font-mono font-bold text-emerald-500 mt-0.5">
-              {formatKES(metrics.referralBalanceKES)}
-            </div>
-          </div>*/}
         </div>
 
-        {/* Training Unlocked Status & Referral Share Card */}
-        {user && (isPhoneVerified || referralCode) && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {isPhoneVerified && (
-              <div className="p-4 bg-white dark:bg-[#141416] border border-emerald-500/25 rounded-2xl flex items-center justify-between gap-3">
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-2 text-sm font-bold text-emerald-500">
-                    <ShieldCheck className="w-4 h-4 shrink-0" />
-                    <span>Training Unlocked</span>
-                  </div>
-                  <p className="text-xs text-[#6e6e73] dark:text-slate-400">
-                    Complete your in-web modules to access live native-language tasks.
-                  </p>
-                </div>
+        {user && isPhoneVerified && (
+          <div className="p-4 bg-white dark:bg-[#141416] border border-emerald-500/25 rounded-2xl flex items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2 text-sm font-bold text-emerald-500">
+                <ShieldCheck className="w-4 h-4 shrink-0" />
+                <span>Training Unlocked</span>
               </div>
-            )}
+              <p className="text-xs text-[#6e6e73] dark:text-slate-400">
+                Complete your in-web modules to access live native-language tasks.
+              </p>
+            </div>
+          </div>
+        )}
 
-        {/* Native Language Queue Watchlist (Navigation guarded until training fee is paid) */}
         <div className={!isPhoneVerified ? 'pointer-events-none' : ''}>
           <Watchlist onNavigate={guardedNavigate} />
         </div>
