@@ -62,7 +62,7 @@ export const Navbar = ({ activePage, setActivePage, onOpenAuth }) => {
     className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-[#e5e5e8] dark:border-[#242428] shadow-sm group-hover:scale-105 group-hover:border-[#f9572a]/60 transition-all duration-300"
   />
           <span className="text-base sm:text-xl font-bold tracking-tight text-[#121214] dark:text-white group-hover:text-[#f9572a] transition-colors">
-            FX Kenya
+            AfriLugha
           </span>
         </button>
 
