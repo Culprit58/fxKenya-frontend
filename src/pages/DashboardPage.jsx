@@ -338,7 +338,7 @@ export const DashboardPage = ({ onNavigate }) => {
           </div>
 
           {/* Action Buttons Row - Disabled until user pays training fee */}
-          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#e5e5e8] dark:border-[#242428] sm:border-t-0 sm:pt-0">
+    {/*<div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#e5e5e8] dark:border-[#242428] sm:border-t-0 sm:pt-0">
             <button
               onClick={handleManualRefresh}
               disabled={isLoading || !isPhoneVerified}
@@ -391,7 +391,7 @@ export const DashboardPage = ({ onNavigate }) => {
               )}
               <span>Start Training & Tasks</span>
             </button>
-          </div>
+          </div>*/}
         </div>
 
         {/* Compact Contributor & Referral Summary Strip */}
@@ -419,23 +419,23 @@ export const DashboardPage = ({ onNavigate }) => {
             </div>
           </div>
 
-          <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
+          {/*<div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
             <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
               Training Bonus
             </span>
             <div className="text-base sm:text-lg font-mono font-bold text-amber-500 mt-0.5">
               {formatKES(metrics.bonusBalanceKES)}
             </div>
-          </div>
+          </div>*/}
 
-          <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
+          {/*<div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
             <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
               Referral Rewards ({metrics.verifiedReferralsCount} active)
             </span>
             <div className="text-base sm:text-lg font-mono font-bold text-emerald-500 mt-0.5">
               {formatKES(metrics.referralBalanceKES)}
             </div>
-          </div>
+          </div>*/}
         </div>
 
         {/* Training Unlocked Status & Referral Share Card */}
@@ -449,14 +449,14 @@ export const DashboardPage = ({ onNavigate }) => {
                     <span>Training Unlocked</span>
                   </div>
                   <p className="text-xs text-[#6e6e73] dark:text-slate-400">
-                    Your KSh 100 training fee is confirmed. Complete your in-web modules to access live native-language tasks.
+                    Complete your in-web modules to access live native-language tasks.
                   </p>
                 </div>
               </div>
             )}
 
             {referralCode && (
-              <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            {/*<div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 text-sm font-bold text-[#121214] dark:text-white">
                     <Gift className="w-4 h-4 text-[#f9572a] shrink-0" />
@@ -488,7 +488,7 @@ export const DashboardPage = ({ onNavigate }) => {
                     </>
                   )}
                 </button>
-              </div>
+              </div>*/}
             )}
           </div>
         )}
