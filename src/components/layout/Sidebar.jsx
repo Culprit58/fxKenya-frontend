@@ -1,15 +1,12 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { useTrading } from '../../context/TradingContext';
 import {
   LayoutDashboard,
-  LineChart,
-  Layers,
-  HelpCircle,
+  ListChecks,
+  Briefcase,
   LogOut,
   ShieldAlert,
   X,
-  Star,
   User,
   ShieldCheck,
   Lock,
@@ -25,9 +22,7 @@ export const Sidebar = ({
   onCloseMobile,
 }) => {
   const { logout, isAdmin, user } = useAuth();
-  const { openPositions = [] } = useTrading();
 
-  const openPositionsCount = openPositions.length;
   const normalizedRole = String(user?.role || '').toLowerCase().trim();
   const canAccessAdmin = Boolean(isAdmin || ADMIN_ROLES.has(normalizedRole));
   const isPhoneVerified = Boolean(user?.phone_verified || user?.phoneVerified);
@@ -35,17 +30,10 @@ export const Sidebar = ({
 
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'watchlist', label: 'Watchlist', icon: Star },
-    { id: 'trade', label: 'Trade Terminal', icon: LineChart },
-    {
-      id: 'positions',
-      label: 'Open Positions',
-      icon: Layers,
-      badge: openPositionsCount > 0 ? openPositionsCount : undefined,
-    },
-    { id: 'verification', label: 'Verification', icon: ShieldCheck },
+    { id: 'watchlist', label: 'Tasks', icon: ListChecks },
+    { id: 'trade', label: 'Workspace', icon: Briefcase },
+    { id: 'verification', label: 'Training Activation', icon: ShieldCheck },
     { id: 'profile', label: 'Profile & Settings', icon: User },
-    { id: 'support', label: 'Support & Tickets', icon: HelpCircle },
   ];
 
   const handleSelect = (id) => {
@@ -95,21 +83,19 @@ export const Sidebar = ({
           <button
             type="button"
             onClick={() => handleSelect(isLocked ? 'dashboard' : 'home')}
-            className="flex items-center gap-2.5 text-left focus:outline-none"
+            className="flex items-center gap-2.5 text-left focus:outline-none group"
           >
-            <div className="w-8 h-8 rounded-xl bg-[#f9572a] flex items-center justify-center text-white shadow-md shadow-[#f9572a]/20">
-              <img
-                src="/logo.jpeg"
-                alt="FX Kenya Logo"
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-[#e5e5e8] dark:border-[#242428] shadow-sm group-hover:scale-105 group-hover:border-[#f9572a]/60 transition-all duration-300"
-              />
-            </div>
+            <img
+              src="/logo.jpeg"
+              alt="AfriLugha Logo"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-[#e5e5e8] dark:border-[#242428] shadow-sm group-hover:scale-105 group-hover:border-[#f9572a]/60 transition-all duration-300 shrink-0"
+            />
             <div>
               <span className="text-base font-bold tracking-tight text-[#121214] dark:text-white">
-                FX KENYA
+                AfriLugha
               </span>
               <div className="text-[10px] text-[#6e6e73] dark:text-slate-500 leading-none">
-                Multi-Market Platform
+                Native AI Platform
               </div>
             </div>
           </button>
@@ -137,7 +123,7 @@ export const Sidebar = ({
                 onClick={() => handleSelect(item.id)}
                 title={
                   isItemLocked
-                    ? 'Complete KSh 21 Phone Verification to unlock'
+                    ? 'Complete one-time KSh 100 training fee to unlock'
                     : item.label
                 }
                 className={`w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-medium rounded-xl transition-colors ${
@@ -158,20 +144,8 @@ export const Sidebar = ({
                   />
                   <span>{item.label}</span>
                 </div>
-                {isItemLocked ? (
+                {isItemLocked && (
                   <Lock className="w-3.5 h-3.5 text-[#6e6e73] dark:text-slate-500" />
-                ) : (
-                  item.badge !== undefined && (
-                    <span
-                      className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold ${
-                        isActive
-                          ? 'bg-white/20 text-white'
-                          : 'bg-[#f9572a]/10 text-[#f9572a]'
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )
                 )}
               </button>
             );
