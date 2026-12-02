@@ -368,6 +368,4 @@ export const VerificationPage = () => {
     </div>
   );
 };
-```[cite: 6, 7]
 
-Note: if you still use `handleVerificationCompleted` elsewhere or want a button on this page to trigger your payment flow without rendering `PhoneVerificationCard`, let me know which component or handler initiates the KSh 100 M-Pesa STK prompt and I can wire it in cleanly.
