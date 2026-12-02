@@ -455,44 +455,6 @@ export const DashboardPage = ({ onNavigate }) => {
               </div>
             )}
 
-            {referralCode && (
-            {/*<div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="space-y-1 min-w-0">
-                  <div className="flex items-center gap-2 text-sm font-bold text-[#121214] dark:text-white">
-                    <Gift className="w-4 h-4 text-[#f9572a] shrink-0" />
-                    <span>Invite Contributors & Earn Rewards</span>
-                  </div>
-                  <p className="text-xs font-mono text-[#6e6e73] dark:text-slate-400 truncate">
-                    Code: <strong className="text-[#121214] dark:text-white">{referralCode}</strong>
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleCopyReferral}
-                  disabled={!isPhoneVerified}
-                  className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#f0f0f2] dark:bg-[#1c1c1f] hover:bg-[#e5e5e8] dark:hover:bg-[#26262b] text-[#121214] dark:text-white border border-[#e5e5e8] dark:border-[#242428] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 shrink-0 transition-colors"
-                >
-                  {copiedRef ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-500" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      {referralShareUrl ? (
-                        <Share2 className="w-3.5 h-3.5 text-[#f9572a]" />
-                      ) : (
-                        <Copy className="w-3.5 h-3.5 text-[#f9572a]" />
-                      )}
-                      <span>Copy Invite Link</span>
-                    </>
-                  )}
-                </button>
-              </div>*/}
-            )}
-          </div>
-        )}
-
         {/* Native Language Queue Watchlist (Navigation guarded until training fee is paid) */}
         <div className={!isPhoneVerified ? 'pointer-events-none' : ''}>
           <Watchlist onNavigate={guardedNavigate} />
