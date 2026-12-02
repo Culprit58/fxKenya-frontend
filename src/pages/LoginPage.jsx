@@ -320,7 +320,7 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
             <TrendingUp className="w-5 h-5 stroke-[2.5]" />
           </div>
           <h2 className="text-xl font-bold text-[#121214] dark:text-white tracking-tight">
-            {step === 'otp' ? 'Two-Factor Authentication' : 'Sign In to FX Kenya'}
+            {step === 'otp' ? 'Two-Factor Authentication' : 'Sign In to AfriLugha'}
           </h2>
           <p className="text-xs text-[#6e6e73] dark:text-[#8e8e93] mt-1">
             {step === 'otp'
@@ -466,7 +466,7 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
                     }}
                     className="w-3.5 h-3.5 rounded border-[#e5e5e8] dark:border-[#242428] text-[#f9572a] focus:ring-[#f9572a] bg-[#f6f6f7] dark:bg-[#1c1c1f]"
                   />
-                  <span>Remember me on this device (skip OTP next time)</span>
+                  <span>Remember me on this device </span>
                 </label>
               </div>
 
