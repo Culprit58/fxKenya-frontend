@@ -226,12 +226,12 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
             <TrendingUp className="w-5 h-5 stroke-[2.5]" />
           </div>
           <h2 className="text-xl font-bold text-[#121214] dark:text-white tracking-tight">
-            {step === 'otp' ? 'Verify Your Email' : 'Create FX Kenya Account'}
+            {step === 'otp' ? 'Verify Your Email' : 'Create AfriLugha Account'}
           </h2>
           <p className="text-xs text-[#6e6e73] dark:text-[#8e8e93] mt-1">
             {step === 'otp'
               ? `Code sent to ${pendingEmail}`
-              : 'Free Demo Account with KSh 100,000 Virtual Funds'}
+              : 'Complete training and start Native Langua AI training'}
           </p>
         </div>
 
@@ -374,29 +374,8 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                 </div>
               </div>
 
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-semibold text-[#121214] dark:text-slate-300">
-                    Referral Code (Optional)
-                  </label>
-                  {referralCode && (
-                    <span className="text-[10px] font-mono font-semibold text-emerald-600 dark:text-emerald-400">
-                      Invite Applied
-                    </span>
-                  )}
-                </div>
-                <div className="relative">
-                  <Users className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-[#6e6e73] dark:text-[#8e8e93] pointer-events-none" />
-                  <input
-                    type="text"
-                    value={referralCode}
-                    disabled={isSubmitting}
-                    onChange={(e) => setReferralCode(e.target.value)}
-                    placeholder="Enter referral code if invited"
-                    className="w-full pl-9 pr-3 py-2.5 text-xs font-mono bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] shadow-sm transition-colors"
-                  />
-                </div>
-              </div>
+              
+            
 
               <div>
                 <div className="flex items-center justify-between mb-1">
@@ -489,7 +468,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                 <span className="text-[11px] leading-relaxed text-[#6e6e73] dark:text-[#8e8e93]">
                   I agree to the{' '}
                   <span className="text-[#121214] dark:text-slate-200 font-medium">
-                    FX Kenya Terms &amp; Conditions
+                    AfriLugha Terms &amp; Conditions
                   </span>{' '}
                   and{' '}
                   <span className="text-[#121214] dark:text-slate-200 font-medium">
@@ -514,7 +493,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
 
               {typeof onSwitchToLogin === 'function' && (
                 <p className="text-center text-xs text-[#6e6e73] dark:text-[#8e8e93] pt-2">
-                  Already have an FX Kenya account?{' '}
+                  Already have an AfriLugha account?{' '}
                   <button
                     type="button"
                     onClick={onSwitchToLogin}
