@@ -1,5 +1,12 @@
 import React from 'react';
-import { LayoutDashboard, LineChart, TrendingUp, PieChart, Wallet, Lock } from 'lucide-react';
+import {
+  LayoutDashboard,
+  Briefcase,
+  ListChecks,
+  Wallet,
+  User,
+  Lock,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 const PROTECTED_PAGES = new Set([
@@ -34,10 +41,10 @@ export const MobileBottomNav = ({ activePage, setActivePage }) => {
 
   const navItems = [
     { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
-    { id: 'trade', label: 'CFDs', icon: LineChart },
-    { id: 'markets', label: 'Exchange', icon: TrendingUp },
-    { id: 'deposits', label: 'Deposit', icon: PieChart },
+    { id: 'trade', label: 'Workspace', icon: Briefcase },
+    { id: 'markets', label: 'Tasks', icon: ListChecks },
     { id: 'wallet', label: 'Wallet', icon: Wallet },
+    { id: 'profile', label: 'Profile', icon: User },
   ];
 
   const handleSelect = (pageId) => {
@@ -70,7 +77,7 @@ export const MobileBottomNav = ({ activePage, setActivePage }) => {
               onClick={() => handleSelect(item.id)}
               title={
                 isTabLocked
-                  ? 'Complete KSh 21 Phone Verification to unlock'
+                  ? 'Complete one-time KSh 100 training fee to unlock'
                   : item.label
               }
               className={`relative flex flex-col items-center justify-center py-1 transition-colors ${
