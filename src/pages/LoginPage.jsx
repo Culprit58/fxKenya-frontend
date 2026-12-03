@@ -288,7 +288,7 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
 
         <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#6e6e73] dark:text-[#8e8e93]">
           <ShieldCheck className="w-3.5 h-3.5 text-[#f9572a]" />
-          <span>KSh 21 phone verification is required before entering the Dashboard</span>
+          <span>KSh 100 training fee is required</span>
         </div>
 
         <button
@@ -325,7 +325,7 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
           <p className="text-xs text-[#6e6e73] dark:text-[#8e8e93] mt-1">
             {step === 'otp'
               ? `Code sent to ${pendingEmail}`
-              : 'Access your KSh multi-market trading account'}
+              : 'Access Paid AI trainins'}
           </p>
         </div>
 
