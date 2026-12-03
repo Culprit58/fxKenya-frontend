@@ -295,7 +295,7 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
           type="button"
           onClick={() => {
             if (!isPhoneVerified) {
-              setErrorMsg('Please complete the KSh 21 phone verification first to continue.');
+              setErrorMsg('Please complete the KSh 100 training fee first to continue.');
               return;
             }
             if (typeof onSuccess === 'function') {
@@ -325,7 +325,7 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
           <p className="text-xs text-[#6e6e73] dark:text-[#8e8e93] mt-1">
             {step === 'otp'
               ? `Code sent to ${pendingEmail}`
-              : 'Access Paid AI trainins'}
+              : 'Access Paid AI trainings'}
           </p>
         </div>
 
