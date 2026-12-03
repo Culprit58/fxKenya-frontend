@@ -544,13 +544,13 @@ function MainApp() {
                   <div className="text-[#121214] dark:text-white font-bold text-sm tracking-tight mb-1 flex items-center gap-2">
                     <img
                       src="/logo.jpeg"
-                      alt="FX Kenya Logo"
+                      alt="AfriLugha"
                       className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-[#e5e5e8] dark:border-[#242428] shadow-sm group-hover:scale-105 group-hover:border-[#f9572a]/60 transition-all duration-300"
                     />
-                    <span>FX Kenya Multi-Market Platform</span>
+                    <span>AfriLugha, Native language AI training platform</span>
                   </div>
                   <p className="text-[#6e6e73] dark:text-[#8e8e93]">
-                    © 2026 FX Kenya Technologies Ltd. All rights reserved. Registered in Nairobi, Kenya.
+                    © 2026 AfriLugha Technologies Ltd. All rights reserved. Registered in Nairobi, Kenya.
                   </p>
                 </div>
 
