@@ -105,7 +105,7 @@ API.interceptors.response.use(
       return Promise.reject({
         success: false,
         message:
-          'Network or CORS error: Unable to reach FX Kenya backend.',
+          'Network error. Check your internet connection to proceed.',
       });
     } else {
       console.error('[API Interceptor] Unexpected error:', error.message);
