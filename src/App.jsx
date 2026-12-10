@@ -226,15 +226,15 @@ function EntrySplash({ onFinish }) {
           }`}
         >
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-            FX <span className="text-[#f9572a]">Kenya</span>
+            Afri <span className="text-[#f9572a]">Lugha</span>
           </h1>
 
           <p className="text-sm sm:text-base font-semibold text-slate-200 tracking-tight">
-            Trade Multiple Markets. One Powerful Platform.
+            AI Training And Job Marketplace
           </p>
 
           <p className="text-xs text-slate-400 leading-relaxed max-w-sm mx-auto">
-            Forex, Synthetic Indices, Crypto &amp; Global Stocks — funded natively in{' '}
+            Finish training and move direct to your job dashboard and tasks &amp;  funded natively in{' '}
             <span className="text-white font-semibold">KSh</span> with instant{' '}
             <span className="text-emerald-400 font-semibold">M-Pesa</span>.
           </p>
