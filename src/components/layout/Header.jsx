@@ -126,18 +126,7 @@ export const Header = ({
         </button>
 
         {/* Admin mode toggle indicator */}
-        <button
-          onClick={toggleAdminMode}
-          title="Toggle Admin View"
-          className={`hidden xl:flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-xl border transition-colors cursor-pointer ${
-            isAdmin
-              ? 'bg-[#FACC15] text-slate-950 border-[#FACC15] font-bold shadow-sm'
-              : 'text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-[#111827] border-slate-200/90 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white font-medium'
-          }`}
-        >
-          <ShieldCheck className="w-3.5 h-3.5" />
-          <span className="text-[11px]">{isAdmin ? 'Admin' : 'Contributor'}</span>
-        </button>
+        
 
         {/* Notifications Popover */}
         <div className="relative" ref={notificationsRef}>
