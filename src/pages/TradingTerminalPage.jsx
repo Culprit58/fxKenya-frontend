@@ -13,9 +13,12 @@ import {
   ArrowRight,
   RotateCcw,
   ShieldCheck,
+  Briefcase,
+  Award,
 } from 'lucide-react';
 
 const DEFAULT_WIN_PROBABILITY = 0.5;
+const RATE_PER_SENTENCE_KES = 20;
 
 export const TRADE_TYPE_CATEGORIES = [
   {
@@ -48,9 +51,10 @@ export const TRADE_TYPE_CATEGORIES = [
 const TASK_SCENARIOS = [
   {
     id: 'task-translation-idioms',
-    track: 'Translation & Idioms',
-    level: 'Advanced',
-    rewardKES: 25,
+    track: 'Text Tasks · Translation',
+    level: '100% Demand',
+    rewardKES: RATE_PER_SENTENCE_KES,
+    duration: '~ 5 min · 90% Accuracy',
     icon: Languages,
     title: 'Non-Literal Swahili & Dialect Localization',
     summary:
@@ -68,7 +72,7 @@ const TASK_SCENARIOS = [
           id: 'a',
           label: 'Translate literally as "He entered into the trees suddenly after the meeting."',
           correct: false,
-          feedback: '"KuIngia mitini" is idiomatic for disappearing/fleeing—literal translation loses meaning.',
+          feedback: '"Kuingia mitini" is idiomatic for disappearing/fleeing—literal translation loses meaning.',
         },
         {
           id: 'b',
@@ -87,9 +91,10 @@ const TASK_SCENARIOS = [
   },
   {
     id: 'task-voice-acoustic',
-    track: 'Voice Prompts',
-    level: 'Advanced',
-    rewardKES: 30,
+    track: 'Voice Tasks · Recording',
+    level: '100% Demand',
+    rewardKES: RATE_PER_SENTENCE_KES,
+    duration: '~ 5 min · 95% Accuracy',
     icon: Mic,
     title: 'Noisy Environment & Code-Switching Speech Rules',
     summary:
@@ -126,9 +131,10 @@ const TASK_SCENARIOS = [
   },
   {
     id: 'task-transcription-edge',
-    track: 'Transcription',
-    level: 'Advanced',
-    rewardKES: 22,
+    track: 'Data Tasks · Transcription',
+    level: '100% Demand',
+    rewardKES: RATE_PER_SENTENCE_KES,
+    duration: '~ 10 min · 95% Accuracy',
     icon: FileAudio,
     title: 'Verbatim Edge Cases, False Starts & Punctuation',
     summary:
@@ -165,9 +171,10 @@ const TASK_SCENARIOS = [
   },
   {
     id: 'task-intent-tone',
-    track: 'Intent & Tone',
-    level: 'Advanced',
-    rewardKES: 18,
+    track: 'Text Tasks · Intent & Tone',
+    level: '100% Demand',
+    rewardKES: RATE_PER_SENTENCE_KES,
+    duration: '~ 8 min · 92% Accuracy',
     icon: Tag,
     title: 'Sarcasm, Politeness & Subtle Intent Disambiguation',
     summary:
@@ -204,9 +211,10 @@ const TASK_SCENARIOS = [
   },
   {
     id: 'task-ai-grading',
-    track: 'AI Grading',
-    level: 'Advanced',
-    rewardKES: 28,
+    track: 'Other Tasks · AI Grading',
+    level: '100% Demand',
+    rewardKES: RATE_PER_SENTENCE_KES,
+    duration: '~ 10 min · 95% Accuracy',
     icon: Sparkles,
     title: 'Hallucination & Unnatural Phrasing Audits in Responses',
     summary:
@@ -280,6 +288,15 @@ export const TradingTerminalPage = () => {
     setCompletedIds((prev) => prev.filter((id) => id !== activeTask.id));
   };
 
+  const earnedRealKES = useMemo(
+    () =>
+      TASK_SCENARIOS.filter((item) => completedIds.includes(item.id)).reduce(
+        (sum, item) => sum + item.rewardKES,
+        0
+      ),
+    [completedIds]
+  );
+
   const totalBatchValue = useMemo(
     () => TASK_SCENARIOS.reduce((sum, item) => sum + item.rewardKES, 0),
     []
@@ -289,65 +306,79 @@ export const TradingTerminalPage = () => {
   const ActiveIcon = activeTask.icon;
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] w-full p-3 sm:p-6 max-w-7xl mx-auto space-y-5 bg-[#f6f6f7] dark:bg-[#141416] text-[#121214] dark:text-slate-100 transition-colors duration-200">
-      <div className="p-4 sm:p-6 bg-white dark:bg-[#0d1320] border border-[#e5e5e8] dark:border-slate-800/80 rounded-2xl shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f9572a]/10 border border-[#f9572a]/25 text-[#f9572a] text-xs font-bold font-mono">
-            <ListChecks className="w-3.5 h-3.5" />
-            <span>AFRILUGHA • NATIVE AI WORKSPACE</span>
+    <div className="min-h-[calc(100vh-4rem)] w-full p-3 sm:p-6 max-w-7xl mx-auto space-y-5 bg-[#F5F7FB] dark:bg-[#070B14] text-slate-900 dark:text-slate-100 transition-colors duration-200">
+      {/* Workspace Header Card */}
+      <div className="p-5 sm:p-6 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex items-start gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-sky-500/10 dark:bg-amber-400/15 text-sky-700 dark:text-[#FACC15] border border-sky-500/20 dark:border-amber-400/30 flex items-center justify-center shrink-0 mt-0.5">
+            <Briefcase className="w-6 h-6" />
           </div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-[#121214] dark:text-white tracking-tight">
-            Native Language Annotation Workspace
-          </h1>
-          <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-slate-400 max-w-2xl">
-            Review complex language edge cases across translation, voice prompts, transcription, tone tagging, and response grading for{' '}
-            {user?.full_name || user?.fullName || 'your contributor profile'}.
-          </p>
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-700 dark:text-[#FACC15] text-[11px] font-bold uppercase tracking-wider">
+              <span>AfriLugha • Real Tasks Workspace</span>
+            </div>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Tasks Workspace
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
+              Complete real native-language tasks at {formatKES(RATE_PER_SENTENCE_KES)} per sentence (100% demand) for{' '}
+              <strong className="text-slate-700 dark:text-slate-200">
+                {user?.full_name || user?.fullName || 'your contributor profile'}
+              </strong>
+              .
+            </p>
+          </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 shrink-0 font-mono">
-          <div className="p-3 rounded-xl bg-[#f6f6f7] dark:bg-[#141416] border border-[#e5e5e8] dark:border-slate-800">
-            <div className="text-[10px] uppercase text-[#6e6e73] dark:text-slate-400">
-              Completed
+        {/* Real Stats Cards */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 shrink-0">
+          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#161F33] border border-slate-200/80 dark:border-slate-800">
+            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              Completed Tasks
             </div>
-            <div className="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
+            <div className="text-base sm:text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">
               {passedCount} / {TASK_SCENARIOS.length}
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-[#f6f6f7] dark:bg-[#141416] border border-[#e5e5e8] dark:border-slate-800">
-            <div className="text-[10px] uppercase text-[#6e6e73] dark:text-slate-400">
-              Task Rate
+          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#161F33] border border-slate-200/80 dark:border-slate-800">
+            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              Rate / Sentence
             </div>
-            <div className="text-sm sm:text-base font-bold text-[#f9572a] mt-0.5">
+            <div className="text-base sm:text-lg font-extrabold text-amber-600 dark:text-[#FACC15] mt-0.5 tabular-nums">
               {formatKES(activeTask.rewardKES)}
             </div>
           </div>
 
-          <div className="col-span-2 sm:col-span-1 p-3 rounded-xl bg-[#f6f6f7] dark:bg-[#141416] border border-[#e5e5e8] dark:border-slate-800">
-            <div className="text-[10px] uppercase text-[#6e6e73] dark:text-slate-400">
-              Batch Total
+          <div className="col-span-2 sm:col-span-1 p-3.5 rounded-2xl bg-slate-50 dark:bg-[#161F33] border border-slate-200/80 dark:border-slate-800">
+            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              Real Session Earned
             </div>
-            <div className="text-sm sm:text-base font-bold text-[#121214] dark:text-white mt-0.5">
-              {formatKES(totalBatchValue)}
+            <div className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-0.5 tabular-nums">
+              {formatKES(earnedRealKES)}{' '}
+              <span className="text-[11px] font-normal text-slate-400">
+                / {formatKES(totalBatchValue)}
+              </span>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div className="lg:col-span-4 bg-white dark:bg-[#0d1320] border border-[#e5e5e8] dark:border-slate-800/80 rounded-2xl p-4 shadow-sm space-y-3">
+      {/* Workspace Split Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Left Column: Task Queue Selector */}
+        <div className="lg:col-span-4 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3.5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-[#121214] dark:text-white flex items-center gap-2">
-              <ListChecks className="w-4 h-4 text-[#f9572a]" />
-              <span>Task Queues</span>
+            <h2 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              <ListChecks className="w-4 h-4 text-amber-500 dark:text-[#FACC15]" />
+              <span>Available Tasks</span>
             </h2>
-            <span className="text-[11px] font-mono text-[#6e6e73] dark:text-slate-400">
-              {TASK_SCENARIOS.length} queues
+            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              100% Demand
             </span>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {TASK_SCENARIOS.map((task, idx) => {
               const Icon = task.icon;
               const isSelected = task.id === activeTask.id;
@@ -358,31 +389,35 @@ export const TradingTerminalPage = () => {
                   key={task.id}
                   type="button"
                   onClick={() => setActiveTaskId(task.id)}
-                  className={`w-full text-left p-3 rounded-xl border transition-all flex items-start justify-between gap-2.5 ${
+                  className={`w-full text-left p-3.5 rounded-2xl border transition-all flex items-start justify-between gap-2.5 cursor-pointer ${
                     isSelected
-                      ? 'bg-[#f9572a]/10 border-[#f9572a] text-[#121214] dark:text-white'
-                      : 'bg-[#f6f6f7] dark:bg-[#141416] border-[#e5e5e8] dark:border-slate-800 hover:border-[#f9572a]/50'
+                      ? 'bg-amber-400/15 dark:bg-amber-400/10 border-[#FACC15] text-slate-900 dark:text-white shadow-sm'
+                      : 'bg-slate-50/90 dark:bg-[#161F33] border-slate-200/80 dark:border-slate-800 hover:border-amber-400/60'
                   }`}
                 >
-                  <div className="flex items-start gap-2.5 min-w-0">
+                  <div className="flex items-start gap-3 min-w-0">
                     <div
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
+                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
                         isSelected
-                          ? 'bg-[#f9572a] text-white'
-                          : 'bg-white dark:bg-slate-800 text-[#6e6e73] dark:text-slate-300'
+                          ? 'bg-[#FACC15] text-slate-950'
+                          : 'bg-sky-500/10 dark:bg-slate-800 text-sky-600 dark:text-sky-400'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-[10px] font-mono uppercase text-[#6e6e73] dark:text-slate-400">
-                        Queue 0{idx + 1} · {task.track}
+                      <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                        Task 0{idx + 1} · {task.track}
                       </div>
-                      <div className="text-xs font-bold text-[#121214] dark:text-white truncate mt-0.5">
+                      <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate mt-0.5">
                         {task.title}
                       </div>
-                      <div className="text-[11px] font-mono text-[#f9572a] mt-1">
-                        {formatKES(task.rewardKES)} per item
+                      <div className="flex items-center gap-2 text-[11px] font-bold text-amber-600 dark:text-[#FACC15] mt-1">
+                        <span>{formatKES(task.rewardKES)} / sentence</span>
+                        <span className="text-slate-400">•</span>
+                        <span className="text-emerald-600 dark:text-emerald-400">
+                          {task.level}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -394,25 +429,41 @@ export const TradingTerminalPage = () => {
               );
             })}
           </div>
+
+          {/* Bottom Keep Going Banner */}
+          <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-100/80 via-amber-50 to-amber-100/60 dark:from-[#161F33] dark:to-[#1C2740] border border-amber-300/60 dark:border-slate-800 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#FACC15] text-slate-950 flex items-center justify-center shrink-0">
+              <Award className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-xs font-extrabold text-slate-900 dark:text-white">
+                Keep going!
+              </p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                Complete more tasks to unlock higher real earning opportunities.
+              </p>
+            </div>
+          </div>
         </div>
 
+        {/* Right Column: Active Task Execution Card */}
         <div className="lg:col-span-8 space-y-4">
-          <div className="p-5 sm:p-6 bg-white dark:bg-[#0d1320] border border-[#e5e5e8] dark:border-slate-800/80 rounded-2xl shadow-sm space-y-5">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e5e5e8] dark:border-slate-800 pb-4">
-              <div className="flex items-start gap-3">
-                <div className="w-11 h-11 rounded-xl bg-[#f9572a]/15 border border-[#f9572a]/30 text-[#f9572a] flex items-center justify-center shrink-0">
+          <div className="p-5 sm:p-6 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl shadow-sm space-y-5">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800 pb-4">
+              <div className="flex items-start gap-3.5">
+                <div className="w-11 h-11 rounded-2xl bg-[#FACC15] text-slate-950 flex items-center justify-center shrink-0 shadow-sm">
                   <ActiveIcon className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[11px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+                    <span className="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                       {activeTask.level}
                     </span>
-                    <span className="text-xs font-mono text-[#6e6e73] dark:text-slate-400">
-                      {activeTask.track}
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      {activeTask.track} · {activeTask.duration}
                     </span>
                   </div>
-                  <h2 className="text-lg sm:text-xl font-extrabold text-[#121214] dark:text-white mt-1">
+                  <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-1">
                     {activeTask.title}
                   </h2>
                 </div>
@@ -421,41 +472,46 @@ export const TradingTerminalPage = () => {
               <button
                 type="button"
                 onClick={handleResetCheck}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-[#f6f6f7] dark:bg-slate-800 hover:bg-[#e5e5e8] dark:hover:bg-slate-700 text-[#6e6e73] dark:text-slate-300 border border-[#e5e5e8] dark:border-slate-700 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-slate-100 dark:bg-[#1A2236] hover:bg-slate-200/80 dark:hover:bg-[#222C44] text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/70 transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset Check</span>
+                <span>Reset Task</span>
               </button>
             </div>
 
-            <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-slate-300 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {activeTask.summary}
             </p>
 
-            <div className="p-4 rounded-xl bg-[#f6f6f7] dark:bg-[#141416] border border-[#e5e5e8] dark:border-slate-800 space-y-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#121214] dark:text-white">
-                <ShieldCheck className="w-4 h-4 text-[#f9572a]" />
+            {/* Annotation Guidelines Box */}
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#161F33] border border-slate-200/80 dark:border-slate-800 space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-extrabold text-slate-900 dark:text-white">
+                <ShieldCheck className="w-4 h-4 text-emerald-500" />
                 <span>Annotation Standards</span>
               </div>
-              <ul className="space-y-1.5 text-xs text-[#6e6e73] dark:text-slate-400">
+              <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
                 {activeTask.rules.map((rule) => (
                   <li key={rule} className="flex items-start gap-2">
-                    <ArrowRight className="w-3.5 h-3.5 text-[#f9572a] shrink-0 mt-0.5" />
+                    <ArrowRight className="w-3.5 h-3.5 text-amber-500 dark:text-[#FACC15] shrink-0 mt-0.5" />
                     <span>{rule}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
+            {/* Interactive Task Prompt & Options */}
             <div className="space-y-3 pt-1">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#f9572a]">
-                Sample Task Check
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-[#FACC15]">
+                  Live Sentence Task ({formatKES(activeTask.rewardKES)})
+                </span>
               </div>
-              <p className="text-xs sm:text-sm font-semibold text-[#121214] dark:text-white leading-relaxed">
+
+              <p className="text-sm font-bold text-slate-900 dark:text-white leading-relaxed">
                 {activeTask.check.prompt}
               </p>
 
-               <div className="space-y-2">
+              <div className="space-y-2.5">
                 {activeTask.check.options.map((opt) => {
                   const isPicked = selectedOptionId === opt.id;
                   return (
@@ -463,20 +519,20 @@ export const TradingTerminalPage = () => {
                       key={opt.id}
                       type="button"
                       onClick={() => handleSelectOption(opt)}
-                      className={`w-full text-left p-3.5 rounded-xl border text-xs transition-all flex items-center justify-between gap-3 ${
+                      className={`w-full text-left p-3.5 rounded-2xl border text-xs sm:text-sm transition-all flex items-center justify-between gap-3 cursor-pointer ${
                         isPicked
                           ? opt.correct
-                            ? 'bg-emerald-500/10 border-emerald-500 text-[#121214] dark:text-white font-semibold'
-                            : 'bg-rose-500/10 border-rose-500 text-[#121214] dark:text-white font-semibold'
-                          : 'bg-[#f6f6f7] dark:bg-[#141416] border-[#e5e5e8] dark:border-slate-800 hover:border-[#f9572a]/50 text-[#121214] dark:text-slate-200'
+                            ? 'bg-emerald-500/10 border-emerald-500 text-slate-900 dark:text-white font-bold'
+                            : 'bg-rose-500/10 border-rose-500 text-slate-900 dark:text-white font-bold'
+                          : 'bg-slate-50 dark:bg-[#161F33] border-slate-200/80 dark:border-slate-800 hover:border-[#FACC15] text-slate-800 dark:text-slate-200 font-medium'
                       }`}
                     >
                       <span>{opt.label}</span>
                       {isPicked &&
                         (opt.correct ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                          <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
                         ) : (
-                          <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                          <XCircle className="w-5 h-5 text-rose-500 shrink-0" />
                         ))}
                     </button>
                   );
@@ -485,10 +541,10 @@ export const TradingTerminalPage = () => {
 
               {selectedOption && (
                 <div
-                  className={`p-3.5 rounded-xl border text-xs leading-relaxed ${
+                  className={`p-4 rounded-2xl border text-xs sm:text-sm font-medium leading-relaxed ${
                     selectedOption.correct
-                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-                      : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
+                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-300'
+                      : 'bg-rose-500/10 border-rose-500/30 text-rose-800 dark:text-rose-300'
                   }`}
                 >
                   {selectedOption.feedback}

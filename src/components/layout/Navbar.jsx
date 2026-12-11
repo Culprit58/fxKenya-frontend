@@ -90,7 +90,7 @@ export const Navbar = ({ activePage, setActivePage, onOpenAuth }) => {
                     : 'hover:text-[#121214] dark:hover:text-white'
                 }`}
               >
-                Markets
+                Tasks
               </button>
               <button
                 type="button"
@@ -101,7 +101,7 @@ export const Navbar = ({ activePage, setActivePage, onOpenAuth }) => {
                     : 'hover:text-[#121214] dark:hover:text-white'
                 }`}
               >
-                Trading Terminal
+                Workspace
               </button>
               {canAccessAdmin && (
                 <button

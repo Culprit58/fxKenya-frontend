@@ -4,9 +4,17 @@ import { useAuth } from '../context/AuthContext';
 import { formatKES } from '../data/markets';
 import { Watchlist } from '../components/dashboard/Watchlist';
 import {
-  Gift,
-  ShieldCheck,
   AlertCircle,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  ClipboardList,
+  GraduationCap,
+  Play,
+  Star,
+  TrendingUp,
+  Trophy,
+  Wallet,
 } from 'lucide-react';
 
 const API_BASE_URL =
@@ -32,13 +40,20 @@ export const DashboardPage = ({ onNavigate }) => {
   });
   const [lockNotice, setLockNotice] = useState('');
 
-  const isDemo = accountMode === 'demo';
+  // Real earnings/account mode by default unless explicitly set to 'demo'
+  const effectiveMode = accountMode === 'demo' ? 'demo' : 'real';
+  const isRealMode = effectiveMode === 'real';
   const isPhoneVerified = Boolean(user?.phone_verified || user?.phoneVerified);
 
   const greeting = useMemo(() => {
     const hour = new Date().getHours();
     return hour >= 18 ? 'Good evening' : 'Good morning';
   }, []);
+
+  const firstName = useMemo(() => {
+    const rawName = user?.full_name || user?.fullName || 'Contributor';
+    return String(rawName).trim().split(/\s+/)[0] || 'Contributor';
+  }, [user]);
 
   const guardedNavigate = useCallback(
     (destination) => {
@@ -73,11 +88,11 @@ export const DashboardPage = ({ onNavigate }) => {
     try {
       const [walletRes, depositsRes, withdrawalsRes, tradesRes, referralRes] =
         await Promise.allSettled([
-          fetch(`${API_BASE_URL}/wallet?mode=${accountMode}`, { headers }),
-          fetch(`${API_BASE_URL}/deposits/history`, { headers }),
-          fetch(`${API_BASE_URL}/withdrawals/history`, { headers }),
-          fetch(`${API_BASE_URL}/trading/history?mode=${accountMode}`, { headers }),
-          fetch(`${API_BASE_URL}/referrals/summary`, { headers }),
+          fetch(`${API_BASE_URL}/wallet?mode=${effectiveMode}`, { headers }),
+          fetch(`${API_BASE_URL}/deposits/history?mode=${effectiveMode}`, { headers }),
+          fetch(`${API_BASE_URL}/withdrawals/history?mode=${effectiveMode}`, { headers }),
+          fetch(`${API_BASE_URL}/trading/history?mode=${effectiveMode}`, { headers }),
+          fetch(`${API_BASE_URL}/referrals/summary?mode=${effectiveMode}`, { headers }),
         ]);
 
       const updates = {};
@@ -107,7 +122,7 @@ export const DashboardPage = ({ onNavigate }) => {
         }
       }
 
-      if (!isDemo && depositsRes.status === 'fulfilled' && depositsRes.value.ok) {
+      if (isRealMode && depositsRes.status === 'fulfilled' && depositsRes.value.ok) {
         const dData = await depositsRes.value.json();
         const list = dData.deposits || dData.data || (Array.isArray(dData) ? dData : []);
         const completedSum = list
@@ -116,7 +131,7 @@ export const DashboardPage = ({ onNavigate }) => {
         updates.totalDeposited = completedSum;
       }
 
-      if (!isDemo && withdrawalsRes.status === 'fulfilled' && withdrawalsRes.value.ok) {
+      if (isRealMode && withdrawalsRes.status === 'fulfilled' && withdrawalsRes.value.ok) {
         const wdData = await withdrawalsRes.value.json();
         const list =
           wdData.withdrawals || wdData.data || (Array.isArray(wdData) ? wdData : []);
@@ -171,131 +186,430 @@ export const DashboardPage = ({ onNavigate }) => {
     } catch (err) {
       console.error('Failed to sync live dashboard metrics:', err);
     }
-  }, [accountMode, isDemo, token]);
+  }, [effectiveMode, isRealMode, token]);
 
   useEffect(() => {
     if (refreshWallet) {
-      refreshWallet();
+      refreshWallet('real');
     }
     fetchRealDashboardData();
-  }, [accountMode, fetchRealDashboardData, refreshWallet]);
+  }, [effectiveMode, fetchRealDashboardData, refreshWallet]);
 
   const metrics = useMemo(() => {
+    const realWallet =
+      currentBalance?.real || currentBalance?.live || currentBalance || {};
+
     const availableBalance =
-      liveData.availableBalance ?? currentBalance.availableBalance ?? 0;
-    const equity = liveData.equity ?? currentBalance.equity ?? availableBalance;
-    const todayPnL = liveData.todayPnL ?? currentBalance.todayPnL ?? 0;
+      liveData.availableBalance ??
+      (isRealMode
+        ? realWallet.availableBalance ?? realWallet.balance ?? 0
+        : currentBalance?.availableBalance ?? 0);
+
+    const equity =
+      liveData.equity ??
+      (isRealMode
+        ? realWallet.equity ?? availableBalance
+        : currentBalance?.equity ?? availableBalance);
+
+    const todayPnL =
+      liveData.todayPnL ??
+      (isRealMode ? realWallet.todayPnL ?? 0 : currentBalance?.todayPnL ?? 0);
 
     return {
       availableBalance,
       equity,
       todayPnL,
     };
-  }, [liveData, currentBalance]);
+  }, [liveData, currentBalance, isRealMode]);
+
+  const progressPercent = isPhoneVerified ? 100 : 0;
+  const ringRadius = 46;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCircumference - (progressPercent / 100) * ringCircumference;
 
   return (
-    <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-6 transition-colors duration-200">
-      {user && !isPhoneVerified && (
-        <div className="p-4 sm:p-5 bg-white dark:bg-[#141416] border-2 border-[#f9572a] rounded-2xl shadow-lg shadow-[#f9572a]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#f9572a] text-white text-[11px] font-extrabold uppercase tracking-wider">
-              <Gift className="w-3.5 h-3.5" />
-              <span>Training Fee • KSh 100</span>
+    <div className="min-h-full bg-[#F5F7FB] dark:bg-[#070B14] text-[#0F172A] dark:text-white p-3 sm:p-6 transition-colors duration-200">
+      <div className="max-w-7xl mx-auto space-y-5">
+        {/* Hero Banner Card */}
+        <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-br from-[#DCE8FB] via-[#EDF3FD] to-[#F8FAFC] dark:from-[#0C1324] dark:via-[#111B33] dark:to-[#18223C] shadow-sm">
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="absolute -right-12 -top-12 h-72 w-72 rounded-full bg-amber-400/25 dark:bg-amber-400/15 blur-3xl" />
+            <div className="absolute right-24 bottom-0 h-56 w-56 rounded-full bg-sky-400/20 dark:bg-indigo-500/20 blur-2xl" />
+            <svg
+              viewBox="0 0 120 120"
+              className="hidden sm:block absolute right-6 top-6 w-24 h-24 text-amber-500/20 dark:text-amber-400/25"
+              fill="currentColor"
+            >
+              <path d="M54 10c11 0 21 5 27 13l11 15c3 4 4 9 2 14l-7 17c-2 5-3 10-4 16l-2 15c-1 5-6 9-11 9-4 0-8-3-10-7l-5-12c-2-5-6-8-11-9l-10-2c-6-1-10-7-9-13l3-15c1-5-1-10-4-14l-5-6c-4-5-3-12 2-16l12-9c6-4 12-6 19-6z" />
+            </svg>
+          </div>
+
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 sm:p-8">
+            <div className="space-y-3 max-w-xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full border bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
+                  {isRealMode ? 'Real Earnings' : 'Contributor Mode'}
+                </span>
+                <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                  Real Balance:{' '}
+                  <strong className="font-bold text-slate-900 dark:text-white">
+                    {formatKES(metrics.equity)}
+                  </strong>
+                </span>
+              </div>
+
+              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                {greeting},{' '}
+                <span className="dark:text-[#FACC15]">{firstName}!</span>
+              </h1>
+
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-md leading-relaxed">
+                {isPhoneVerified
+                  ? 'Your African language skills create real opportunities.'
+                  : 'Your African language journey is on track.'}
+              </p>
+
+              <div className="pt-1 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    guardedNavigate(isPhoneVerified ? 'trade' : 'verification')
+                  }
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FACC15] hover:bg-[#EAB308] text-slate-950 font-bold text-sm shadow-md shadow-amber-500/20 transition-all cursor-pointer"
+                >
+                  <span>
+                    {isPhoneVerified ? 'Explore Tasks' : 'Continue Training'}
+                  </span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+
+              {lockNotice && (
+                <div className="flex items-start gap-2 rounded-xl bg-rose-500/10 border border-rose-500/30 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-300">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-500" />
+                  <span>{lockNotice}</span>
+                </div>
+              )}
             </div>
-            <div className="flex items-center gap-2 text-base sm:text-lg font-extrabold text-[#121214] dark:text-white">
-              <ShieldCheck className="w-5 h-5 text-[#f9572a] shrink-0" />
-              <span>Native Language AI Contributor Certification</span>
+
+            <div className="hidden md:flex items-center gap-4 rounded-2xl bg-white/80 dark:bg-[#0D1323]/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/70 p-4 shadow-sm max-w-xs">
+              <div className="w-12 h-12 rounded-2xl bg-[#FACC15] text-slate-950 flex items-center justify-center shrink-0 shadow-sm">
+                <GraduationCap className="w-6 h-6" />
+              </div>
+              <div className="space-y-0.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-[#FACC15]">
+                  AfriLugha AI
+                </p>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">
+                  {isPhoneVerified
+                    ? 'Certified Contributor'
+                    : 'Contributor Onboarding'}
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {isPhoneVerified
+                    ? 'Qualified for paid language tasks'
+                    : 'Complete training to unlock tasks'}
+                </p>
+              </div>
             </div>
-            <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-slate-300">
-              Pay a one-time training fee of KSh 100 via M-Pesa to unlock your online training modules. Complete the training and qualification assessment to become eligible for available native-language AI data tasks.
-            </p>
-            {lockNotice && (
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 pt-1">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>{lockNotice}</span>
+          </div>
+
+          {/* KPI / Status Row Overlapping Bottom of Hero */}
+          <div className="relative z-10 px-4 sm:px-6 pb-5">
+            {!isPhoneVerified ? (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div className="flex items-center justify-between gap-3 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 p-4 shadow-sm">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-11 h-11 rounded-xl bg-amber-400/15 text-amber-500 dark:text-[#FACC15] flex items-center justify-center shrink-0">
+                      <Wallet className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                        Real Wallet Balance
+                      </p>
+                      <p className="text-lg font-extrabold text-slate-900 dark:text-white">
+                        {formatKES(metrics.availableBalance)}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => guardedNavigate('verification')}
+                        className="mt-1 inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#FACC15] hover:bg-[#EAB308] text-slate-950 text-[11px] font-bold transition-colors cursor-pointer"
+                      >
+                        Add Funds
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-3 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 p-4 shadow-sm">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-11 h-11 rounded-xl bg-slate-900/10 dark:bg-emerald-500/15 text-slate-800 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                      <GraduationCap className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                        Training Fee
+                      </p>
+                      <p className="text-lg font-extrabold text-slate-900 dark:text-white">
+                        KSh 100
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => guardedNavigate('verification')}
+                        className="mt-1 inline-flex items-center px-2.5 py-0.5 rounded-md bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-[11px] font-bold cursor-pointer"
+                      >
+                        Not Paid
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => guardedNavigate('tasks')}
+                  className="text-left flex items-center justify-between gap-3 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 shadow-sm transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-11 h-11 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-500/30">
+                      <Play className="w-4 h-4 fill-current ml-0.5" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                        Available Tasks
+                      </p>
+                      <p className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
+                        Ready Soon
+                      </p>
+                      <p className="text-[11px] text-slate-400 dark:text-slate-500">
+                        Real Today: {metrics.todayPnL >= 0 ? '+' : ''}
+                        {formatKES(metrics.todayPnL)}
+                      </p>
+                    </div>
+                  </div>
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <button
+                  type="button"
+                  onClick={() => guardedNavigate('wallet')}
+                  className="text-left flex items-center gap-3.5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 shadow-sm transition-colors cursor-pointer"
+                >
+                  <div className="w-11 h-11 rounded-xl bg-amber-400/15 text-amber-500 dark:text-[#FACC15] flex items-center justify-center shrink-0">
+                    <TrendingUp className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      Real Earnings
+                    </p>
+                    <p className="text-lg font-extrabold text-slate-900 dark:text-white">
+                      {formatKES(metrics.availableBalance)}
+                    </p>
+                    <p
+                      className={`text-[11px] font-semibold ${
+                        metrics.todayPnL >= 0
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-rose-500'
+                      }`}
+                    >
+                      Today: {metrics.todayPnL >= 0 ? '+' : ''}
+                      {formatKES(metrics.todayPnL)}
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => guardedNavigate('training')}
+                  className="text-left flex items-center gap-3.5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 shadow-sm transition-colors cursor-pointer"
+                >
+                  <div className="w-11 h-11 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-500/30">
+                    <Check className="w-5 h-5 stroke-[2.5]" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      Training Status
+                    </p>
+                    <p className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
+                      Completed
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => guardedNavigate('tasks')}
+                  className="text-left flex items-center gap-3.5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 shadow-sm transition-colors cursor-pointer"
+                >
+                  <div className="w-11 h-11 rounded-xl bg-amber-400/15 text-amber-500 dark:text-[#FACC15] flex items-center justify-center shrink-0">
+                    <Star className="w-5 h-5 fill-current" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      Qualified
+                    </p>
+                    <p className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
+                      Yes
+                    </p>
+                  </div>
+                </button>
               </div>
             )}
           </div>
-          <button
-            type="button"
-            onClick={() => guardedNavigate('verification')}
-            className="px-5 py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-[#f9572a] hover:bg-[#e0461b] text-white shadow-lg shadow-[#f9572a]/25 shrink-0 transition-all flex items-center justify-center gap-2"
-          >
-            <Gift className="w-4 h-4" />
-            <span>Unlock Training – KSh 100</span>
-          </button>
         </div>
-      )}
 
-      <div
-        className={`space-y-4 sm:space-y-6 transition-opacity duration-200 ${
-          user && !isPhoneVerified ? 'opacity-60 select-none' : ''
-        }`}
-      >
-        <div className="flex flex-col gap-3.5 p-4 sm:p-5 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl shadow-sm">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="space-y-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-lg sm:text-2xl font-extrabold text-[#121214] dark:text-white truncate">
-                  {greeting}, {user?.full_name || user?.fullName || 'Contributor'}
-                </h1>
-                <span
-                  className={`text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded-full border ${
-                    isDemo
-                      ? 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/30'
-                      : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
-                  }`}
-                >
-                  {isDemo ? 'Practice Mode' : 'Active Contributor'}
+        {/* Middle Bento Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white mb-4">
+              Your Progress
+            </h2>
+            <div className="flex items-center gap-5 sm:gap-6">
+              <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
+                <svg className="w-28 h-28 -rotate-90" viewBox="0 0 112 112">
+                  <circle
+                    cx="56"
+                    cy="56"
+                    r={ringRadius}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="9"
+                    className="text-slate-200 dark:text-slate-800"
+                  />
+                  <circle
+                    cx="56"
+                    cy="56"
+                    r={ringRadius}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="9"
+                    strokeLinecap="round"
+                    strokeDasharray={ringCircumference}
+                    strokeDashoffset={ringOffset}
+                    className="text-emerald-500 transition-all duration-500"
+                  />
+                </svg>
+                <span className="absolute text-xl font-extrabold text-slate-900 dark:text-white">
+                  {progressPercent}%
                 </span>
               </div>
-              <p className="text-xs font-mono font-bold text-[#f9572a]">
-                Total Balance: {formatKES(metrics.equity)}
-              </p>
+
+              <ul className="space-y-3 text-sm">
+                <li className="flex items-center gap-2.5 text-slate-700 dark:text-slate-200 font-medium">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
+                  <span>
+                    {isPhoneVerified ? 'Account Created' : 'Complete Training'}
+                  </span>
+                </li>
+                <li className="flex items-center gap-2.5 text-slate-700 dark:text-slate-200 font-medium">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
+                  <span>
+                    {isPhoneVerified ? 'Training Completed' : 'Pass Assessment'}
+                  </span>
+                </li>
+                <li className="flex items-center gap-2.5 text-slate-700 dark:text-slate-200 font-medium">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
+                  <span>
+                    {isPhoneVerified ? 'Qualified for Tasks' : 'Get Qualified'}
+                  </span>
+                </li>
+              </ul>
             </div>
           </div>
-        </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
-            <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
-              Available Earnings
-            </span>
-            <div className="text-base sm:text-lg font-mono font-bold text-[#121214] dark:text-white mt-0.5">
-              {formatKES(metrics.availableBalance)}
+          <div className="lg:col-span-4 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white mb-3">
+              Quick Actions
+            </h2>
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                onClick={() =>
+                  guardedNavigate(isPhoneVerified ? 'trade' : 'verification')
+                }
+                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#FACC15] hover:bg-[#EAB308] text-slate-950 font-bold text-sm transition-colors cursor-pointer"
+              >
+                <span className="w-6 h-6 rounded-md bg-slate-950/10 flex items-center justify-center">
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                </span>
+                <span>{isPhoneVerified ? 'Start Tasks' : 'Start Training'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  guardedNavigate(isPhoneVerified ? 'verification' : 'trade')
+                }
+                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-[#1A2236] dark:hover:bg-[#222C44] text-slate-800 dark:text-slate-100 font-semibold text-sm border border-slate-200/80 dark:border-slate-700/70 transition-colors cursor-pointer"
+              >
+                <span className="w-6 h-6 rounded-md bg-amber-400/15 text-amber-600 dark:text-[#FACC15] flex items-center justify-center">
+                  <ClipboardList className="w-3.5 h-3.5" />
+                </span>
+                <span>{isPhoneVerified ? 'View Training' : 'View Tasks'}</span>
+              </button>
             </div>
           </div>
 
-          <div className="p-4 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl">
-            <span className="text-[11px] text-[#6e6e73] dark:text-slate-400">
-              Today&apos;s Earnings
-            </span>
-            <div
-              className={`text-base sm:text-lg font-mono font-bold mt-0.5 ${
-                metrics.todayPnL >= 0 ? 'text-emerald-500' : 'text-rose-500'
-              }`}
+          <div className="lg:col-span-3 flex flex-col gap-3.5 justify-between">
+            <button
+              type="button"
+              onClick={() =>
+                guardedNavigate(isPhoneVerified ? 'tasks' : 'verification')
+              }
+              className="text-left rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 shadow-sm flex-1 flex flex-col justify-between transition-colors cursor-pointer"
             >
-              {metrics.todayPnL >= 0 ? '+' : ''}
-              {formatKES(metrics.todayPnL)}
-            </div>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white mb-2">
+                Recent Activity
+              </h2>
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-400/15 text-amber-500 dark:text-[#FACC15] flex items-center justify-center shrink-0">
+                  <Trophy className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-slate-900 dark:text-white">
+                    {isPhoneVerified
+                      ? 'Training Unlocked'
+                      : 'Welcome to AfriLugha!'}
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
+                    {isPhoneVerified
+                      ? 'Complete your in-web modules to access live native-language tasks.'
+                      : 'Join our community & start earning'}
+                  </p>
+                </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                guardedNavigate(isPhoneVerified ? 'tasks' : 'verification')
+              }
+              className="text-left relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#23328A] to-[#1D4ED8] hover:brightness-105 text-white p-4 shadow-sm flex items-center justify-between gap-2 transition-all cursor-pointer"
+            >
+              <div className="text-xs font-extrabold leading-snug">
+                <p>Your Language.</p>
+                <p className="text-[#FACC15]">Your Opportunity.</p>
+              </div>
+              <svg
+                viewBox="0 0 120 120"
+                className="w-10 h-10 text-[#FACC15] shrink-0"
+                fill="currentColor"
+              >
+                <path d="M54 10c11 0 21 5 27 13l11 15c3 4 4 9 2 14l-7 17c-2 5-3 10-4 16l-2 15c-1 5-6 9-11 9-4 0-8-3-10-7l-5-12c-2-5-6-8-11-9l-10-2c-6-1-10-7-9-13l3-15c1-5-1-10-4-14l-5-6c-4-5-3-12 2-16l12-9c6-4 12-6 19-6z" />
+              </svg>
+            </button>
           </div>
         </div>
 
-        {user && isPhoneVerified && (
-          <div className="p-4 bg-white dark:bg-[#141416] border border-emerald-500/25 rounded-2xl flex items-center justify-between gap-3">
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-2 text-sm font-bold text-emerald-500">
-                <ShieldCheck className="w-4 h-4 shrink-0" />
-                <span>Training Unlocked</span>
-              </div>
-              <p className="text-xs text-[#6e6e73] dark:text-slate-400">
-                Complete your in-web modules to access live native-language tasks.
-              </p>
-            </div>
-          </div>
-        )}
-
-        <div className={!isPhoneVerified ? 'pointer-events-none' : ''}>
+        {/* Watchlist / Tasks Section */}
+        <div
+          className={`transition-opacity duration-200 ${
+            user && !isPhoneVerified
+              ? 'opacity-65 select-none pointer-events-none'
+              : ''
+          }`}
+        >
           <Watchlist onNavigate={guardedNavigate} />
         </div>
       </div>
