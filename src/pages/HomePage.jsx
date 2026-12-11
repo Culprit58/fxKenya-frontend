@@ -247,7 +247,7 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
           className="absolute inset-0 pointer-events-none select-none overflow-hidden"
         >
           <img
-            src="/afribg.jpg"
+            src="/training.jpg"
             alt=""
             className="fx-hero-bg absolute inset-0 w-full h-full object-cover object-[72%_center] sm:object-center"
           />

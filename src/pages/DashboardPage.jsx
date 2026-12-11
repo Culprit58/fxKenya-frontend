@@ -231,13 +231,22 @@ export const DashboardPage = ({ onNavigate }) => {
     <div className="min-h-full bg-[#F5F7FB] dark:bg-[#070B14] text-[#0F172A] dark:text-white p-3 sm:p-6 transition-colors duration-200">
       <div className="max-w-7xl mx-auto space-y-5">
         {/* Hero Banner Card */}
-        <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-br from-[#DCE8FB] via-[#EDF3FD] to-[#F8FAFC] dark:from-[#0C1324] dark:via-[#111B33] dark:to-[#18223C] shadow-sm">
-          <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div className="absolute -right-12 -top-12 h-72 w-72 rounded-full bg-amber-400/25 dark:bg-amber-400/15 blur-3xl" />
-            <div className="absolute right-24 bottom-0 h-56 w-56 rounded-full bg-sky-400/20 dark:bg-indigo-500/20 blur-2xl" />
+        <div className="relative isolate overflow-hidden rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-slate-100 dark:bg-[#0B101D] shadow-sm">
+          {/* Clear, crisp background photo layer */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute inset-0 overflow-hidden"
+          >
+            <img
+              src="/training.jpg"
+              alt=""
+              loading="eager"
+              decoding="async"
+              className="h-full w-full object-cover object-[70%_center] sm:object-center opacity-100"
+            />
             <svg
               viewBox="0 0 120 120"
-              className="hidden sm:block absolute right-6 top-6 w-24 h-24 text-amber-500/20 dark:text-amber-400/25"
+              className="hidden sm:block absolute right-6 top-6 w-24 h-24 text-[#FACC15]/30 drop-shadow"
               fill="currentColor"
             >
               <path d="M54 10c11 0 21 5 27 13l11 15c3 4 4 9 2 14l-7 17c-2 5-3 10-4 16l-2 15c-1 5-6 9-11 9-4 0-8-3-10-7l-5-12c-2-5-6-8-11-9l-10-2c-6-1-10-7-9-13l3-15c1-5-1-10-4-14l-5-6c-4-5-3-12 2-16l12-9c6-4 12-6 19-6z" />
@@ -245,23 +254,25 @@ export const DashboardPage = ({ onNavigate }) => {
           </div>
 
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 sm:p-8">
-            <div className="space-y-3 max-w-xl">
+            {/* Readable text container with adaptive backdrop so the image stays clear */}
+            <div className="space-y-3 max-w-xl rounded-2xl bg-white/88 dark:bg-[#070B14]/82 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 p-4 sm:p-5 shadow-md">
               <div className="flex flex-wrap items-center gap-2">
-                
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-900/5 dark:bg-white/10 text-slate-800 dark:text-slate-100">
                   Balance:{' '}
-                  <strong className="font-bold text-slate-900 dark:text-white">
+                  <strong className="ml-1 font-extrabold text-slate-950 dark:text-white">
                     {formatKES(metrics.equity)}
                   </strong>
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white">
                 {greeting},{' '}
-                <span className="dark:text-[#FACC15]">{firstName}!</span>
+                <span className="text-amber-600 dark:text-[#FACC15]">
+                  {firstName}!
+                </span>
               </h1>
 
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-md leading-relaxed">
+              <p className="text-sm sm:text-base font-medium text-slate-700 dark:text-slate-200 max-w-md leading-relaxed">
                 {isPhoneVerified
                   ? 'Your African language skills create real opportunities.'
                   : 'Your African language journey is on track.'}
@@ -273,7 +284,7 @@ export const DashboardPage = ({ onNavigate }) => {
                   onClick={() =>
                     guardedNavigate(isPhoneVerified ? 'trade' : 'verification')
                   }
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FACC15] hover:bg-[#EAB308] text-slate-950 font-bold text-sm shadow-md shadow-amber-500/20 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#FACC15] hover:bg-[#EAB308] text-slate-950 font-extrabold text-sm shadow-md shadow-amber-500/20 transition-all cursor-pointer"
                 >
                   <span>
                     {isPhoneVerified ? 'Explore Tasks' : 'Continue Training'}
@@ -283,19 +294,19 @@ export const DashboardPage = ({ onNavigate }) => {
               </div>
 
               {lockNotice && (
-                <div className="flex items-start gap-2 rounded-xl bg-rose-500/10 border border-rose-500/30 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-300">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-500" />
+                <div className="flex items-start gap-2 rounded-2xl bg-rose-500/15 border border-rose-500/35 px-3.5 py-2.5 text-xs font-semibold text-rose-800 dark:text-rose-200">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
                   <span>{lockNotice}</span>
                 </div>
               )}
             </div>
 
-            <div className="hidden md:flex items-center gap-4 rounded-2xl bg-white/80 dark:bg-[#0D1323]/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/70 p-4 shadow-sm max-w-xs">
+            <div className="hidden md:flex items-center gap-4 rounded-2xl bg-white/90 dark:bg-[#111827]/88 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 p-4 shadow-md max-w-xs">
               <div className="w-12 h-12 rounded-2xl bg-[#FACC15] text-slate-950 flex items-center justify-center shrink-0 shadow-sm">
                 <GraduationCap className="w-6 h-6" />
               </div>
               <div className="space-y-0.5">
-                <p className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-[#FACC15]">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-[#FACC15]">
                   AfriLugha AI
                 </p>
                 <p className="text-sm font-bold text-slate-900 dark:text-white">
@@ -303,7 +314,7 @@ export const DashboardPage = ({ onNavigate }) => {
                     ? 'Certified Contributor'
                     : 'Contributor Onboarding'}
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-slate-600 dark:text-slate-300">
                   {isPhoneVerified
                     ? 'Qualified for paid language tasks'
                     : 'Complete training to unlock tasks'}
@@ -316,13 +327,13 @@ export const DashboardPage = ({ onNavigate }) => {
           <div className="relative z-10 px-4 sm:px-6 pb-5">
             {!isPhoneVerified ? (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                <div className="flex items-center justify-between gap-3 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 p-4 shadow-sm">
+                <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/95 dark:bg-[#111827]/95 backdrop-blur-sm border border-slate-200/90 dark:border-slate-800 p-4 shadow-sm">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-11 h-11 rounded-xl bg-amber-400/15 text-amber-500 dark:text-[#FACC15] flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-xl bg-amber-400/20 text-amber-700 dark:text-[#FACC15] flex items-center justify-center shrink-0">
                       <Wallet className="w-5 h-5" />
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
                         Real Wallet Balance
                       </p>
                       <p className="text-lg font-extrabold text-slate-900 dark:text-white">
@@ -331,7 +342,7 @@ export const DashboardPage = ({ onNavigate }) => {
                       <button
                         type="button"
                         onClick={() => guardedNavigate('verification')}
-                        className="mt-1 inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#FACC15] hover:bg-[#EAB308] text-slate-950 text-[11px] font-bold transition-colors cursor-pointer"
+                        className="mt-1 inline-flex items-center px-2.5 py-0.5 rounded-lg bg-[#FACC15] hover:bg-[#EAB308] text-slate-950 text-[11px] font-bold transition-colors cursor-pointer"
                       >
                         Add Funds
                       </button>
@@ -339,13 +350,13 @@ export const DashboardPage = ({ onNavigate }) => {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 p-4 shadow-sm">
+                <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/95 dark:bg-[#111827]/95 backdrop-blur-sm border border-slate-200/90 dark:border-slate-800 p-4 shadow-sm">
                   <div className="flex items-center gap-3.5">
                     <div className="w-11 h-11 rounded-xl bg-slate-900/10 dark:bg-emerald-500/15 text-slate-800 dark:text-emerald-400 flex items-center justify-center shrink-0">
                       <GraduationCap className="w-5 h-5" />
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
                         Training Fee
                       </p>
                       <p className="text-lg font-extrabold text-slate-900 dark:text-white">
@@ -354,7 +365,7 @@ export const DashboardPage = ({ onNavigate }) => {
                       <button
                         type="button"
                         onClick={() => guardedNavigate('verification')}
-                        className="mt-1 inline-flex items-center px-2.5 py-0.5 rounded-md bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-[11px] font-bold cursor-pointer"
+                        className="mt-1 inline-flex items-center px-2.5 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-[11px] font-bold cursor-pointer"
                       >
                         Not Paid
                       </button>
@@ -365,20 +376,20 @@ export const DashboardPage = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => guardedNavigate('tasks')}
-                  className="text-left flex items-center justify-between gap-3 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 shadow-sm transition-colors cursor-pointer"
+                  className="text-left flex items-center justify-between gap-3 rounded-2xl bg-white/95 dark:bg-[#111827]/95 backdrop-blur-sm border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 shadow-sm transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-3.5">
                     <div className="w-11 h-11 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-500/30">
                       <Play className="w-4 h-4 fill-current ml-0.5" />
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
                         Available Tasks
                       </p>
-                      <p className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
+                      <p className="text-lg font-extrabold text-emerald-700 dark:text-emerald-400">
                         Ready Soon
                       </p>
-                      <p className="text-[11px] text-slate-400 dark:text-slate-500">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
                         Real Today: {metrics.todayPnL >= 0 ? '+' : ''}
                         {formatKES(metrics.todayPnL)}
                       </p>
@@ -391,23 +402,23 @@ export const DashboardPage = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => guardedNavigate('wallet')}
-                  className="text-left flex items-center gap-3.5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 shadow-sm transition-colors cursor-pointer"
+                  className="text-left flex items-center gap-3.5 rounded-2xl bg-white/95 dark:bg-[#111827]/95 backdrop-blur-sm border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 shadow-sm transition-colors cursor-pointer"
                 >
-                  <div className="w-11 h-11 rounded-xl bg-amber-400/15 text-amber-500 dark:text-[#FACC15] flex items-center justify-center shrink-0">
+                  <div className="w-11 h-11 rounded-xl bg-amber-400/20 text-amber-700 dark:text-[#FACC15] flex items-center justify-center shrink-0">
                     <TrendingUp className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                       Earnings
+                    <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                      Earnings
                     </p>
                     <p className="text-lg font-extrabold text-slate-900 dark:text-white">
                       {formatKES(metrics.availableBalance)}
                     </p>
                     <p
-                      className={`text-[11px] font-semibold ${
+                      className={`text-[11px] font-bold ${
                         metrics.todayPnL >= 0
-                          ? 'text-emerald-600 dark:text-emerald-400'
-                          : 'text-rose-500'
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-rose-600 dark:text-rose-400'
                       }`}
                     >
                       Today: {metrics.todayPnL >= 0 ? '+' : ''}
@@ -419,16 +430,16 @@ export const DashboardPage = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => guardedNavigate('training')}
-                  className="text-left flex items-center gap-3.5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 shadow-sm transition-colors cursor-pointer"
+                  className="text-left flex items-center gap-3.5 rounded-2xl bg-white/95 dark:bg-[#111827]/95 backdrop-blur-sm border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 shadow-sm transition-colors cursor-pointer"
                 >
                   <div className="w-11 h-11 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-500/30">
                     <Check className="w-5 h-5 stroke-[2.5]" />
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
                       Training Status
                     </p>
-                    <p className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
+                    <p className="text-lg font-extrabold text-emerald-700 dark:text-emerald-400">
                       Completed
                     </p>
                   </div>
@@ -437,16 +448,16 @@ export const DashboardPage = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => guardedNavigate('tasks')}
-                  className="text-left flex items-center gap-3.5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 shadow-sm transition-colors cursor-pointer"
+                  className="text-left flex items-center gap-3.5 rounded-2xl bg-white/95 dark:bg-[#111827]/95 backdrop-blur-sm border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 shadow-sm transition-colors cursor-pointer"
                 >
-                  <div className="w-11 h-11 rounded-xl bg-amber-400/15 text-amber-500 dark:text-[#FACC15] flex items-center justify-center shrink-0">
+                  <div className="w-11 h-11 rounded-xl bg-amber-400/20 text-amber-700 dark:text-[#FACC15] flex items-center justify-center shrink-0">
                     <Star className="w-5 h-5 fill-current" />
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
                       Qualified
                     </p>
-                    <p className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
+                    <p className="text-lg font-extrabold text-emerald-700 dark:text-emerald-400">
                       Yes
                     </p>
                   </div>
@@ -458,8 +469,8 @@ export const DashboardPage = ({ onNavigate }) => {
 
         {/* Middle Bento Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
-            <h2 className="text-base font-bold text-slate-900 dark:text-white mb-4">
+          <div className="lg:col-span-5 rounded-3xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
+            <h2 className="text-base font-extrabold text-slate-900 dark:text-white mb-4">
               Your Progress
             </h2>
             <div className="flex items-center gap-5 sm:gap-6">
@@ -493,19 +504,19 @@ export const DashboardPage = ({ onNavigate }) => {
               </div>
 
               <ul className="space-y-3 text-sm">
-                <li className="flex items-center gap-2.5 text-slate-700 dark:text-slate-200 font-medium">
+                <li className="flex items-center gap-2.5 text-slate-700 dark:text-slate-200 font-semibold">
                   <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
                   <span>
                     {isPhoneVerified ? 'Account Created' : 'Complete Training'}
                   </span>
                 </li>
-                <li className="flex items-center gap-2.5 text-slate-700 dark:text-slate-200 font-medium">
+                <li className="flex items-center gap-2.5 text-slate-700 dark:text-slate-200 font-semibold">
                   <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
                   <span>
                     {isPhoneVerified ? 'Training Completed' : 'Pass Assessment'}
                   </span>
                 </li>
-                <li className="flex items-center gap-2.5 text-slate-700 dark:text-slate-200 font-medium">
+                <li className="flex items-center gap-2.5 text-slate-700 dark:text-slate-200 font-semibold">
                   <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
                   <span>
                     {isPhoneVerified ? 'Qualified for Tasks' : 'Get Qualified'}
@@ -515,8 +526,8 @@ export const DashboardPage = ({ onNavigate }) => {
             </div>
           </div>
 
-          <div className="lg:col-span-4 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
-            <h2 className="text-base font-bold text-slate-900 dark:text-white mb-3">
+          <div className="lg:col-span-4 rounded-3xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
+            <h2 className="text-base font-extrabold text-slate-900 dark:text-white mb-3">
               Quick Actions
             </h2>
             <div className="space-y-2.5">
@@ -525,9 +536,9 @@ export const DashboardPage = ({ onNavigate }) => {
                 onClick={() =>
                   guardedNavigate(isPhoneVerified ? 'trade' : 'verification')
                 }
-                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#FACC15] hover:bg-[#EAB308] text-slate-950 font-bold text-sm transition-colors cursor-pointer"
+                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-[#FACC15] hover:bg-[#EAB308] text-slate-950 font-extrabold text-sm transition-colors cursor-pointer"
               >
-                <span className="w-6 h-6 rounded-md bg-slate-950/10 flex items-center justify-center">
+                <span className="w-6 h-6 rounded-lg bg-slate-950/10 flex items-center justify-center">
                   <Play className="w-3.5 h-3.5 fill-current" />
                 </span>
                 <span>{isPhoneVerified ? 'Start Tasks' : 'Start Training'}</span>
@@ -538,9 +549,9 @@ export const DashboardPage = ({ onNavigate }) => {
                 onClick={() =>
                   guardedNavigate(isPhoneVerified ? 'verification' : 'trade')
                 }
-                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-[#1A2236] dark:hover:bg-[#222C44] text-slate-800 dark:text-slate-100 font-semibold text-sm border border-slate-200/80 dark:border-slate-700/70 transition-colors cursor-pointer"
+                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 dark:bg-[#161F33] dark:hover:bg-[#1E293B] text-slate-800 dark:text-slate-100 font-bold text-sm border border-slate-200/80 dark:border-slate-700/70 transition-colors cursor-pointer"
               >
-                <span className="w-6 h-6 rounded-md bg-amber-400/15 text-amber-600 dark:text-[#FACC15] flex items-center justify-center">
+                <span className="w-6 h-6 rounded-lg bg-amber-400/20 text-amber-700 dark:text-[#FACC15] flex items-center justify-center">
                   <ClipboardList className="w-3.5 h-3.5" />
                 </span>
                 <span>{isPhoneVerified ? 'View Training' : 'View Tasks'}</span>
@@ -554,22 +565,22 @@ export const DashboardPage = ({ onNavigate }) => {
               onClick={() =>
                 guardedNavigate(isPhoneVerified ? 'tasks' : 'verification')
               }
-              className="text-left rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 shadow-sm flex-1 flex flex-col justify-between transition-colors cursor-pointer"
+              className="text-left rounded-3xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 shadow-sm flex-1 flex flex-col justify-between transition-colors cursor-pointer"
             >
-              <h2 className="text-base font-bold text-slate-900 dark:text-white mb-2">
+              <h2 className="text-base font-extrabold text-slate-900 dark:text-white mb-2">
                 Recent Activity
               </h2>
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-400/15 text-amber-500 dark:text-[#FACC15] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-700 dark:text-[#FACC15] flex items-center justify-center shrink-0">
                   <Trophy className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-slate-900 dark:text-white">
+                  <p className="text-xs font-extrabold text-slate-900 dark:text-white">
                     {isPhoneVerified
                       ? 'Training Unlocked'
                       : 'Welcome to AfriLugha!'}
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug mt-0.5">
                     {isPhoneVerified
                       ? 'Complete your in-web modules to access live native-language tasks.'
                       : 'Join our community & start earning'}
@@ -583,7 +594,7 @@ export const DashboardPage = ({ onNavigate }) => {
               onClick={() =>
                 guardedNavigate(isPhoneVerified ? 'tasks' : 'verification')
               }
-              className="text-left relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#23328A] to-[#1D4ED8] hover:brightness-105 text-white p-4 shadow-sm flex items-center justify-between gap-2 transition-all cursor-pointer"
+              className="text-left relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#23328A] to-[#1D4ED8] hover:brightness-105 text-white p-4 shadow-sm flex items-center justify-between gap-2 transition-all cursor-pointer"
             >
               <div className="text-xs font-extrabold leading-snug">
                 <p>Your Language.</p>
