@@ -486,8 +486,8 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
                     : isSubmitting
                     ? 'Authenticating...'
                     : rememberMe && isDeviceTrustedForEmail(email)
-                    ? 'Sign In (Trusted Device)'
-                    : 'Continue to OTP Verification'}
+                    ? 'Sign In'
+                    : 'Sign In'}
                 </span>
               </button>
 

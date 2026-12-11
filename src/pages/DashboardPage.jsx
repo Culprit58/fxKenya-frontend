@@ -334,7 +334,7 @@ export const DashboardPage = ({ onNavigate }) => {
                     </div>
                     <div>
                       <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
-                        Real Wallet Balance
+                         Balance
                       </p>
                       <p className="text-lg font-extrabold text-slate-900 dark:text-white">
                         {formatKES(metrics.availableBalance)}

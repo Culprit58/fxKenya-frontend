@@ -515,7 +515,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                 ) : (
                   <ShieldCheck className="w-4 h-4" />
                 )}
-                <span>{isSubmitting ? 'Creating Account...' : 'Create Account & Verify'}</span>
+                <span>{isSubmitting ? 'Creating Account...' : 'Create Account'}</span>
               </button>
 
               {typeof onSwitchToLogin === 'function' && (
