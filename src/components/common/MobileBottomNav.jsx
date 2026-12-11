@@ -62,9 +62,9 @@ export const MobileBottomNav = ({ activePage, setActivePage }) => {
   return (
     <nav
       aria-label="Mobile Bottom Navigation"
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-[#0b0b0c] border-t border-[#e5e5e8] dark:border-[#242428] px-2 py-1.5 shadow-lg transition-colors duration-200"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#070B14]/95 backdrop-blur-md border-t border-slate-200/90 dark:border-slate-800 px-2 py-1.5 shadow-lg transition-colors duration-200"
     >
-      <div className="grid grid-cols-5 items-center justify-between">
+      <div className="grid grid-cols-5 items-center justify-between gap-1">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activePage === item.id;
@@ -80,23 +80,23 @@ export const MobileBottomNav = ({ activePage, setActivePage }) => {
                   ? 'Complete one-time KSh 100 training fee to unlock'
                   : item.label
               }
-              className={`relative flex flex-col items-center justify-center py-1 transition-colors ${
+              className={`relative flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-all ${
                 isTabLocked
-                  ? 'opacity-40 cursor-not-allowed text-[#6e6e73] dark:text-[#8e8e93]'
+                  ? 'opacity-40 cursor-not-allowed text-slate-400 dark:text-slate-500'
                   : isActive
-                  ? 'text-[#f9572a]'
-                  : 'text-[#6e6e73] dark:text-[#8e8e93] hover:text-[#121214] dark:hover:text-white'
+                  ? 'text-amber-700 dark:text-[#FACC15] bg-amber-400/15 cursor-pointer'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer'
               }`}
             >
               <div className="relative">
                 <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.5]' : 'stroke-[1.75]'}`} />
                 {isTabLocked && (
-                  <Lock className="w-2.5 h-2.5 text-[#f9572a] absolute -top-1 -right-1.5" />
+                  <Lock className="w-2.5 h-2.5 text-amber-600 dark:text-[#FACC15] absolute -top-1 -right-1.5" />
                 )}
               </div>
               <span
-                className={`text-[10px] mt-1 font-medium tracking-tight ${
-                  isActive ? 'font-bold' : ''
+                className={`text-[10px] mt-1 tracking-tight ${
+                  isActive ? 'font-extrabold' : 'font-semibold'
                 }`}
               >
                 {item.label}

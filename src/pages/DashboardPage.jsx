@@ -247,11 +247,9 @@ export const DashboardPage = ({ onNavigate }) => {
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 sm:p-8">
             <div className="space-y-3 max-w-xl">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full border bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
-                  {isRealMode ? 'Real Earnings' : 'Contributor Mode'}
-                </span>
+                
                 <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                  Real Balance:{' '}
+                  Balance:{' '}
                   <strong className="font-bold text-slate-900 dark:text-white">
                     {formatKES(metrics.equity)}
                   </strong>
@@ -400,7 +398,7 @@ export const DashboardPage = ({ onNavigate }) => {
                   </div>
                   <div>
                     <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                      Real Earnings
+                       Earnings
                     </p>
                     <p className="text-lg font-extrabold text-slate-900 dark:text-white">
                       {formatKES(metrics.availableBalance)}

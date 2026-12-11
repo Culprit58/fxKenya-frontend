@@ -256,17 +256,17 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
 
   if (step === 'phone_verify') {
     return (
-      <div className="min-h-[80vh] flex flex-col items-center justify-center px-4 py-10 gap-3 transition-colors duration-200">
+      <div className="min-h-[80vh] flex flex-col items-center justify-center px-4 py-10 gap-3.5 bg-[#F5F7FB] dark:bg-[#070B14] transition-colors duration-200">
         {errorMsg && (
-          <div className="w-full max-w-md flex items-center gap-2 p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-600 dark:text-rose-400 text-xs">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+          <div className="w-full max-w-md flex items-center gap-2.5 px-4 py-3 bg-rose-500/10 border border-rose-500/30 rounded-2xl text-rose-700 dark:text-rose-300 text-xs font-medium shadow-sm">
+            <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         {infoMsg && (
-          <div className="w-full max-w-md flex items-center gap-2 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-600 dark:text-emerald-400 text-xs">
-            <ShieldCheck className="w-4 h-4 shrink-0" />
+          <div className="w-full max-w-md flex items-center gap-2.5 px-4 py-3 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl text-emerald-700 dark:text-emerald-300 text-xs font-medium shadow-sm">
+            <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-500" />
             <span>{infoMsg}</span>
           </div>
         )}
@@ -286,8 +286,8 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
           }}
         />
 
-        <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#6e6e73] dark:text-[#8e8e93]">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#f9572a]" />
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+          <ShieldCheck className="w-3.5 h-3.5 text-amber-500 dark:text-[#FACC15]" />
           <span>KSh 100 training fee is required</span>
         </div>
 
@@ -302,7 +302,7 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
               onSuccess();
             }
           }}
-          className="text-xs text-[#6e6e73] dark:text-slate-400 hover:text-[#121214] dark:hover:text-white flex items-center gap-1.5 transition-colors"
+          className="text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 py-1 px-2 rounded-lg transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Use Another Account</span>
@@ -312,17 +312,17 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
   }
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4 py-12 transition-colors duration-200">
-      <div className="w-full max-w-md bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl shadow-2xl overflow-hidden text-[#121214] dark:text-slate-100 flex flex-col">
+    <div className="min-h-[80vh] w-full flex items-center justify-center px-4 py-12 bg-[#F5F7FB] dark:bg-[#070B14] transition-colors duration-200">
+      <div className="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-200">
         {/* Header */}
-        <div className="px-6 py-6 border-b border-[#e5e5e8] dark:border-[#242428] bg-[#f6f6f7] dark:bg-[#0b0b0c] text-center">
-          <div className="inline-flex w-10 h-10 rounded-xl bg-[#f9572a] items-center justify-center text-white shadow-lg shadow-[#f9572a]/25 mb-3">
+        <div className="px-6 py-6 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/90 dark:bg-[#0B101D] text-center">
+          <div className="inline-flex w-11 h-11 rounded-2xl bg-[#FACC15] items-center justify-center text-slate-950 shadow-md shadow-amber-500/20 mb-3">
             <TrendingUp className="w-5 h-5 stroke-[2.5]" />
           </div>
-          <h2 className="text-xl font-bold text-[#121214] dark:text-white tracking-tight">
+          <h2 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             {step === 'otp' ? 'Two-Factor Authentication' : 'Sign In to AfriLugha'}
           </h2>
-          <p className="text-xs text-[#6e6e73] dark:text-[#8e8e93] mt-1">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             {step === 'otp'
               ? `Code sent to ${pendingEmail}`
               : 'Access Paid AI trainings'}
@@ -332,15 +332,15 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
         {/* Body */}
         <div className="p-6 space-y-4">
           {errorMsg && (
-            <div className="flex items-center gap-2 p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-600 dark:text-rose-400 text-xs">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+            <div className="flex items-center gap-2.5 p-3 bg-rose-500/10 border border-rose-500/30 rounded-2xl text-rose-700 dark:text-rose-300 text-xs font-medium">
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           {infoMsg && (
-            <div className="flex items-center gap-2 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-600 dark:text-emerald-400 text-xs">
-              <ShieldCheck className="w-4 h-4 shrink-0" />
+            <div className="flex items-center gap-2.5 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl text-emerald-700 dark:text-emerald-300 text-xs font-medium">
+              <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-500" />
               <span>{infoMsg}</span>
             </div>
           )}
@@ -348,11 +348,11 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
           {step === 'otp' ? (
             <form onSubmit={handleOtpSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#121214] dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
                   6-Digit One-Time Password (OTP)
                 </label>
                 <div className="relative">
-                  <KeyRound className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-[#6e6e73] dark:text-[#8e8e93] pointer-events-none" />
+                  <KeyRound className="absolute inset-y-0 left-0 pl-3.5 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
                   <input
                     type="text"
                     inputMode="numeric"
@@ -362,10 +362,10 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
                     disabled={isSubmitting || step === 'verified'}
                     onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
                     placeholder="Enter 6-digit code"
-                    className="w-full pl-9 pr-3 py-2.5 text-center tracking-[0.4em] text-base font-bold bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] font-mono shadow-sm"
+                    className="w-full pl-10 pr-3.5 py-2.5 text-center tracking-[0.4em] text-base font-extrabold bg-slate-50 dark:bg-[#161F33] border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#FACC15] font-mono shadow-sm transition-colors"
                   />
                 </div>
-                <p className="text-[11px] text-[#6e6e73] dark:text-[#8e8e93] mt-1.5">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
                   Enter the security code generated for your login. Expires in 5 minutes.
                 </p>
               </div>
@@ -373,7 +373,7 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
               <button
                 type="submit"
                 disabled={isSubmitting || step === 'verified' || otpCode.length !== 6}
-                className="w-full py-3 px-4 bg-[#f9572a] hover:bg-[#e0461b] disabled:opacity-50 text-white font-semibold text-xs rounded-xl shadow-lg shadow-[#f9572a]/25 transition-all flex items-center justify-center gap-2"
+                className="w-full py-3 px-4 bg-[#FACC15] hover:bg-[#EAB308] disabled:opacity-50 text-slate-950 font-extrabold text-xs uppercase tracking-wider rounded-2xl shadow-md shadow-amber-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 {isSubmitting || step === 'verified' ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -398,7 +398,7 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
                   setErrorMsg('');
                   setInfoMsg('');
                 }}
-                className="w-full py-2 text-xs text-[#6e6e73] dark:text-slate-400 hover:text-[#121214] dark:hover:text-white disabled:opacity-50 flex items-center justify-center gap-1.5 transition-colors"
+                className="w-full py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-50 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to Login Credentials</span>
@@ -407,11 +407,11 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
           ) : (
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#121214] dark:text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-[#6e6e73] dark:text-[#8e8e93] pointer-events-none" />
+                  <Mail className="absolute inset-y-0 left-0 pl-3.5 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
                   <input
                     type="email"
                     required
@@ -419,17 +419,17 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
                     disabled={isSubmitting || step === 'verified'}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
-                    className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] shadow-sm transition-colors"
+                    className="w-full pl-10 pr-3.5 py-2.5 text-xs font-medium bg-slate-50 dark:bg-[#161F33] border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#FACC15] shadow-sm transition-colors"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#121214] dark:text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
                   Password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-[#6e6e73] dark:text-[#8e8e93] pointer-events-none" />
+                  <Lock className="absolute inset-y-0 left-0 pl-3.5 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
@@ -437,13 +437,13 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
                     disabled={isSubmitting || step === 'verified'}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="w-full pl-9 pr-9 py-2.5 text-xs bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] font-mono shadow-sm transition-colors"
+                    className="w-full pl-10 pr-10 py-2.5 text-xs font-medium bg-slate-50 dark:bg-[#161F33] border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#FACC15] font-mono shadow-sm transition-colors"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#6e6e73] dark:text-slate-400 hover:text-[#121214] dark:hover:text-slate-200 transition-colors"
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -452,7 +452,7 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
 
               {/* Remember Me on This Device */}
               <div className="flex items-center justify-between pt-0.5">
-                <label className="inline-flex items-center gap-2 cursor-pointer select-none text-xs text-[#6e6e73] dark:text-slate-300">
+                <label className="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-medium text-slate-600 dark:text-slate-300">
                   <input
                     type="checkbox"
                     checked={rememberMe}
@@ -464,16 +464,16 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
                         setDeviceTrustedForEmail(email, false);
                       }
                     }}
-                    className="w-3.5 h-3.5 rounded border-[#e5e5e8] dark:border-[#242428] text-[#f9572a] focus:ring-[#f9572a] bg-[#f6f6f7] dark:bg-[#1c1c1f]"
+                    className="w-3.5 h-3.5 rounded border-slate-300 dark:border-slate-700 text-amber-500 focus:ring-[#FACC15] bg-slate-50 dark:bg-[#161F33] accent-[#FACC15]"
                   />
-                  <span>Remember me on this device </span>
+                  <span>Remember me on this device</span>
                 </label>
               </div>
 
               <button
                 type="submit"
                 disabled={isSubmitting || step === 'verified'}
-                className="w-full py-3 px-4 bg-[#f9572a] hover:bg-[#e0461b] disabled:opacity-50 text-white font-semibold text-xs rounded-xl shadow-lg shadow-[#f9572a]/25 transition-all flex items-center justify-center gap-2 mt-2"
+                className="w-full py-3 px-4 bg-[#FACC15] hover:bg-[#EAB308] disabled:opacity-50 text-slate-950 font-extrabold text-xs uppercase tracking-wider rounded-2xl shadow-md shadow-amber-500/20 transition-all flex items-center justify-center gap-2 mt-2 cursor-pointer"
               >
                 {isSubmitting || step === 'verified' ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -491,15 +491,13 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
                 </span>
               </button>
 
-              
-
-              <div className="pt-3 text-center text-xs text-[#6e6e73] dark:text-[#8e8e93] border-t border-[#e5e5e8] dark:border-[#242428]">
+              <div className="pt-3.5 text-center text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200/80 dark:border-slate-800">
                 <p>
                   Don&apos;t have an account yet?{' '}
                   <button
                     type="button"
                     onClick={onSwitchToRegister}
-                    className="text-[#f9572a] font-semibold hover:underline"
+                    className="text-amber-600 dark:text-[#FACC15] font-bold hover:underline cursor-pointer"
                   >
                     Create one in 30 seconds
                   </button>

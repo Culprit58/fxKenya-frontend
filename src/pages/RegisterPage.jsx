@@ -64,7 +64,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
   const isStrongPassword = strengthScore === 5;
 
   const getStrengthMeta = () => {
-    if (!password) return { label: '', color: 'bg-[#e5e5e8] dark:bg-slate-800', width: 'w-0' };
+    if (!password) return { label: '', color: 'bg-slate-200 dark:bg-slate-800', width: 'w-0' };
     if (strengthScore <= 2) return { label: 'Weak', color: 'bg-rose-500', width: 'w-1/4' };
     if (strengthScore === 3) return { label: 'Fair', color: 'bg-amber-500', width: 'w-2/4' };
     if (strengthScore === 4) return { label: 'Good', color: 'bg-cyan-500', width: 'w-3/4' };
@@ -178,10 +178,10 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
 
   if (step === 'phone_verify') {
     return (
-      <div className="min-h-[85vh] flex flex-col items-center justify-center px-4 py-10 gap-3 transition-colors duration-200">
+      <div className="min-h-[85vh] w-full flex flex-col items-center justify-center px-4 py-10 gap-3.5 bg-[#F5F7FB] dark:bg-[#070B14] transition-colors duration-200">
         {errorMsg && (
-          <div className="w-full max-w-md flex items-center gap-2 p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-600 dark:text-rose-400 text-xs">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+          <div className="w-full max-w-md flex items-center gap-2.5 px-4 py-3 bg-rose-500/10 border border-rose-500/30 rounded-2xl text-rose-700 dark:text-rose-300 text-xs font-medium shadow-sm">
+            <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
             <span>{errorMsg}</span>
           </div>
         )}
@@ -199,8 +199,8 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
           }}
         />
 
-        <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#6e6e73] dark:text-[#8e8e93]">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#f9572a]" />
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+          <ShieldCheck className="w-3.5 h-3.5 text-amber-500 dark:text-[#FACC15]" />
           <span>Phone verification is required to unlock your KSh 150 bonus &amp; Dashboard</span>
         </div>
 
@@ -208,7 +208,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
           <button
             type="button"
             onClick={handleCompleteOnboarding}
-            className="text-xs font-semibold text-[#f9572a] hover:underline transition-colors"
+            className="text-xs font-bold text-amber-600 dark:text-[#FACC15] hover:underline transition-colors cursor-pointer"
           >
             Continue to Dashboard →
           </button>
@@ -218,35 +218,35 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
   }
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center px-4 py-10 transition-colors duration-200">
-      <div className="w-full max-w-md bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl shadow-2xl overflow-hidden text-[#121214] dark:text-slate-100 flex flex-col">
+    <div className="min-h-[85vh] w-full flex items-center justify-center px-4 py-10 bg-[#F5F7FB] dark:bg-[#070B14] transition-colors duration-200">
+      <div className="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-200">
         {/* Header */}
-        <div className="px-6 py-6 border-b border-[#e5e5e8] dark:border-[#242428] bg-[#f6f6f7] dark:bg-[#0b0b0c] text-center">
-          <div className="inline-flex w-10 h-10 rounded-xl bg-[#f9572a] items-center justify-center text-white shadow-lg shadow-[#f9572a]/25 mb-3">
+        <div className="px-6 py-6 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/90 dark:bg-[#0B101D] text-center">
+          <div className="inline-flex w-11 h-11 rounded-2xl bg-[#FACC15] items-center justify-center text-slate-950 shadow-md shadow-amber-500/20 mb-3">
             <TrendingUp className="w-5 h-5 stroke-[2.5]" />
           </div>
-          <h2 className="text-xl font-bold text-[#121214] dark:text-white tracking-tight">
+          <h2 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             {step === 'otp' ? 'Verify Your Email' : 'Create AfriLugha Account'}
           </h2>
-          <p className="text-xs text-[#6e6e73] dark:text-[#8e8e93] mt-1">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             {step === 'otp'
               ? `Code sent to ${pendingEmail}`
-              : 'Complete training and start Native Langua AI training'}
+              : 'Complete training and move straight to real work'}
           </p>
         </div>
 
         {/* Body */}
         <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
           {errorMsg && (
-            <div className="flex items-center gap-2 p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-600 dark:text-rose-400 text-xs">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+            <div className="flex items-center gap-2.5 p-3 bg-rose-500/10 border border-rose-500/30 rounded-2xl text-rose-700 dark:text-rose-300 text-xs font-medium">
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           {infoMsg && (
-            <div className="flex items-center gap-2 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-600 dark:text-emerald-400 text-xs">
-              <ShieldCheck className="w-4 h-4 shrink-0" />
+            <div className="flex items-center gap-2.5 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl text-emerald-700 dark:text-emerald-300 text-xs font-medium">
+              <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-500" />
               <span>{infoMsg}</span>
             </div>
           )}
@@ -254,11 +254,11 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
           {step === 'otp' ? (
             <form onSubmit={handleOtpSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#121214] dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
                   6-Digit One-Time Password (OTP)
                 </label>
                 <div className="relative">
-                  <KeyRound className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-[#6e6e73] dark:text-[#8e8e93] pointer-events-none" />
+                  <KeyRound className="absolute inset-y-0 left-0 pl-3.5 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
                   <input
                     type="text"
                     inputMode="numeric"
@@ -268,10 +268,10 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                     disabled={isSubmitting}
                     onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
                     placeholder="Enter 6-digit code"
-                    className="w-full pl-9 pr-3 py-2.5 text-center tracking-[0.4em] text-base font-bold bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] font-mono shadow-sm"
+                    className="w-full pl-10 pr-3.5 py-2.5 text-center tracking-[0.4em] text-base font-extrabold bg-slate-50 dark:bg-[#161F33] border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#FACC15] font-mono shadow-sm transition-colors"
                   />
                 </div>
-                <p className="text-[11px] text-[#6e6e73] dark:text-[#8e8e93] mt-1.5">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
                   Enter the security code generated for your account. Expires in 5 minutes.
                 </p>
               </div>
@@ -279,7 +279,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
               <button
                 type="submit"
                 disabled={isSubmitting || otpCode.length !== 6}
-                className="w-full py-3 px-4 bg-[#f9572a] hover:bg-[#e0461b] disabled:opacity-50 text-white font-semibold text-xs rounded-xl shadow-lg shadow-[#f9572a]/25 transition-all flex items-center justify-center gap-2"
+                className="w-full py-3 px-4 bg-[#FACC15] hover:bg-[#EAB308] disabled:opacity-50 text-slate-950 font-extrabold text-xs uppercase tracking-wider rounded-2xl shadow-md shadow-amber-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 {isSubmitting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -293,7 +293,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                 type="button"
                 disabled={isSubmitting}
                 onClick={() => setStep('form')}
-                className="w-full py-2 text-xs text-[#6e6e73] dark:text-slate-400 hover:text-[#121214] dark:hover:text-white disabled:opacity-50 flex items-center justify-center gap-1.5 transition-colors"
+                className="w-full py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-50 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to Registration Details</span>
@@ -302,11 +302,11 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
           ) : (
             <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold text-[#121214] dark:text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
                   Full Legal Name
                 </label>
                 <div className="relative">
-                  <User className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-[#6e6e73] dark:text-[#8e8e93] pointer-events-none" />
+                  <User className="absolute inset-y-0 left-0 pl-3.5 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
                   <input
                     type="text"
                     required
@@ -314,18 +314,18 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                     disabled={isSubmitting}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Enter your full legal name"
-                    className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] shadow-sm transition-colors"
+                    className="w-full pl-10 pr-3.5 py-2.5 text-xs font-medium bg-slate-50 dark:bg-[#161F33] border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#FACC15] shadow-sm transition-colors"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#121214] dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
                     Phone (M-Pesa)
                   </label>
                   <div className="relative">
-                    <Phone className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-[#6e6e73] dark:text-[#8e8e93] pointer-events-none" />
+                    <Phone className="absolute inset-y-0 left-0 pl-3.5 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
                     <input
                       type="tel"
                       required
@@ -333,35 +333,35 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                       disabled={isSubmitting}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="07XXXXXXXX"
-                      className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] font-mono shadow-sm transition-colors"
+                      className="w-full pl-10 pr-3.5 py-2.5 text-xs font-medium bg-slate-50 dark:bg-[#161F33] border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#FACC15] font-mono shadow-sm transition-colors"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#121214] dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
                     Date of Birth
                   </label>
                   <div className="relative">
-                    <Calendar className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-[#6e6e73] dark:text-[#8e8e93] pointer-events-none" />
+                    <Calendar className="absolute inset-y-0 left-0 pl-3.5 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
                     <input
                       type="date"
                       required
                       value={dateOfBirth}
                       disabled={isSubmitting}
                       onChange={(e) => setDateOfBirth(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] shadow-sm transition-colors"
+                      className="w-full pl-10 pr-3.5 py-2.5 text-xs font-medium bg-slate-50 dark:bg-[#161F33] border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#FACC15] shadow-sm transition-colors"
                     />
                   </div>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#121214] dark:text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-[#6e6e73] dark:text-[#8e8e93] pointer-events-none" />
+                  <Mail className="absolute inset-y-0 left-0 pl-3.5 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
                   <input
                     type="email"
                     required
@@ -369,27 +369,24 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                     disabled={isSubmitting}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
-                    className="w-full pl-9 pr-3 py-2.5 text-xs bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] shadow-sm transition-colors"
+                    className="w-full pl-10 pr-3.5 py-2.5 text-xs font-medium bg-slate-50 dark:bg-[#161F33] border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#FACC15] shadow-sm transition-colors"
                   />
                 </div>
               </div>
 
-              
-            
-
               <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-semibold text-[#121214] dark:text-slate-300">
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">
                     Password
                   </label>
                   {password && (
-                    <span className="text-[10px] font-mono font-semibold text-[#6e6e73] dark:text-slate-300">
+                    <span className="text-[10px] font-mono font-bold text-slate-600 dark:text-slate-300">
                       Strength: {strengthMeta.label}
                     </span>
                   )}
                 </div>
                 <div className="relative">
-                  <Lock className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-[#6e6e73] dark:text-[#8e8e93] pointer-events-none" />
+                  <Lock className="absolute inset-y-0 left-0 pl-3.5 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
@@ -397,28 +394,57 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                     disabled={isSubmitting}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter strong password"
-                    className="w-full pl-9 pr-9 py-2.5 text-xs bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] font-mono shadow-sm transition-colors"
+                    className="w-full pl-10 pr-10 py-2.5 text-xs font-medium bg-slate-50 dark:bg-[#161F33] border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#FACC15] font-mono shadow-sm transition-colors"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#6e6e73] dark:text-slate-400 hover:text-[#121214] dark:hover:text-slate-200 transition-colors"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
 
                 {password && (
-                  <div className="mt-2.5 space-y-1.5 p-3 bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl">
-                    <div className="w-full h-1.5 bg-[#e5e5e8] dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div className="mt-2.5 space-y-2 p-3 bg-slate-50 dark:bg-[#161F33] border border-slate-200/80 dark:border-slate-800 rounded-2xl">
+                    <div className="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
                       <div
                         className={`h-full transition-all duration-300 ${strengthMeta.color} ${strengthMeta.width}`}
                       />
                     </div>
-                    <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[10px] text-[#6e6e73] dark:text-[#8e8e93] pt-0.5">
+                    <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[10px] font-medium text-slate-500 dark:text-slate-400 pt-0.5">
                       <span
                         className={`flex items-center gap-1 ${
                           passwordChecks.minLength ? 'text-emerald-600 dark:text-emerald-400' : ''
+                        }`}
+                      >
+                        <Check className="w-3 h-3" /> 8+ Characters
+                      </span>
+                      <span
+                        className={`flex items-center gap-1 ${
+                          passwordChecks.hasUpper ? 'text-emerald-600 dark:text-emerald-400' : ''
+                        }`}
+                      >
+                        <Check className="w-3 h-3" /> Uppercase (A-Z)
+                      </span>
+                      <span
+                        className={`flex items-center gap-1 ${
+                          passwordChecks.hasLower ? 'text-emerald-600 dark:text-emerald-400' : ''
+                        }`}
+                      >
+                        <Check className="w-3 h-3" /> Lowercase (a-z)
+                      </span>
+                      <span
+                        className={`flex items-center gap-1 ${
+                          passwordChecks.hasNumber ? 'text-emerald-600 dark:text-emerald-400' : ''
+                        }`}
+                      >
+                        <Check className="w-3 h-3" /> Number (0-9)
+                      </span>
+                      <span
+                        className={`flex items-center gap-1 ${
+                          passwordChecks.hasSpecial ? 'text-emerald-600 dark:text-emerald-400' : ''
                         }`}
                       >
                         <Check className="w-3 h-3" /> Special (!@#$%^&amp;*)
@@ -429,11 +455,11 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#121214] dark:text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
                   Confirm Password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-[#6e6e73] dark:text-[#8e8e93] pointer-events-none" />
+                  <Lock className="absolute inset-y-0 left-0 pl-3.5 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
                   <input
                     type={showConfirmPassword ? 'text' : 'password'}
                     required
@@ -441,12 +467,13 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                     disabled={isSubmitting}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter password"
-                    className="w-full pl-9 pr-9 py-2.5 text-xs bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl text-[#121214] dark:text-white placeholder-[#6e6e73] dark:placeholder-[#8e8e93] focus:outline-none focus:border-[#f9572a] font-mono shadow-sm transition-colors"
+                    className="w-full pl-10 pr-10 py-2.5 text-xs font-medium bg-slate-50 dark:bg-[#161F33] border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#FACC15] font-mono shadow-sm transition-colors"
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword((prev) => !prev)}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#6e6e73] dark:text-slate-400 hover:text-[#121214] dark:hover:text-slate-200 transition-colors"
+                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
                   >
                     {showConfirmPassword ? (
                       <EyeOff className="w-4 h-4" />
@@ -463,15 +490,15 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
                   checked={agreeTerms}
                   disabled={isSubmitting}
                   onChange={(e) => setAgreeTerms(e.target.checked)}
-                  className="mt-0.5 w-3.5 h-3.5 rounded border-[#e5e5e8] dark:border-[#242428] text-[#f9572a] focus:ring-[#f9572a]"
+                  className="mt-0.5 w-3.5 h-3.5 rounded border-slate-300 dark:border-slate-700 text-amber-500 focus:ring-[#FACC15] bg-slate-50 dark:bg-[#161F33] accent-[#FACC15]"
                 />
-                <span className="text-[11px] leading-relaxed text-[#6e6e73] dark:text-[#8e8e93]">
+                <span className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
                   I agree to the{' '}
-                  <span className="text-[#121214] dark:text-slate-200 font-medium">
+                  <span className="text-slate-900 dark:text-slate-200 font-semibold">
                     AfriLugha Terms &amp; Conditions
                   </span>{' '}
                   and{' '}
-                  <span className="text-[#121214] dark:text-slate-200 font-medium">
+                  <span className="text-slate-900 dark:text-slate-200 font-semibold">
                     Risk Disclosure
                   </span>
                   , and confirm I am at least 18 years old.
@@ -481,7 +508,7 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
               <button
                 type="submit"
                 disabled={isSubmitting || !isStrongPassword || !agreeTerms}
-                className="w-full py-3 px-4 bg-[#f9572a] hover:bg-[#e0461b] disabled:opacity-50 text-white font-semibold text-xs rounded-xl shadow-lg shadow-[#f9572a]/25 transition-all flex items-center justify-center gap-2"
+                className="w-full py-3 px-4 bg-[#FACC15] hover:bg-[#EAB308] disabled:opacity-50 text-slate-950 font-extrabold text-xs uppercase tracking-wider rounded-2xl shadow-md shadow-amber-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 {isSubmitting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -492,16 +519,18 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
               </button>
 
               {typeof onSwitchToLogin === 'function' && (
-                <p className="text-center text-xs text-[#6e6e73] dark:text-[#8e8e93] pt-2">
-                  Already have an AfriLugha account?{' '}
-                  <button
-                    type="button"
-                    onClick={onSwitchToLogin}
-                    className="font-semibold text-[#f9572a] hover:underline"
-                  >
-                    Log In
-                  </button>
-                </p>
+                <div className="pt-3 text-center text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200/80 dark:border-slate-800">
+                  <p>
+                    Already have an AfriLugha account?{' '}
+                    <button
+                      type="button"
+                      onClick={onSwitchToLogin}
+                      className="font-bold text-amber-600 dark:text-[#FACC15] hover:underline cursor-pointer"
+                    >
+                      Log In
+                    </button>
+                  </p>
+                </div>
               )}
             </form>
           )}
@@ -510,4 +539,3 @@ export const RegisterPage = ({ defaultCountry = 'Kenya', onSwitchToLogin, onSucc
     </div>
   );
 };
-                      

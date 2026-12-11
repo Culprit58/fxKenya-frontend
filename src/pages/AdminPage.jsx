@@ -325,528 +325,582 @@ export const AdminPage = ({ onNavigate }) => {
   );
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6 text-slate-100">
-      {/* Title & Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <ShieldAlert className="w-6 h-6 text-amber-400" />
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Administrator Oversight Console
-            </h1>
+    <div className="min-h-screen bg-[#F5F7FB] dark:bg-[#070B14] transition-colors duration-200">
+      <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6 text-slate-900 dark:text-slate-100">
+        {/* Title & Controls */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-600 dark:text-[#FACC15] shrink-0">
+                <ShieldAlert className="w-5 h-5" />
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                Administrator Oversight Console
+              </h1>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Live account compliance, per-user win probability (0.5% default), KSh 21 totals, and referral accumulation.
+            </p>
           </div>
-          <p className="text-xs sm:text-sm text-slate-400">
-            Live account compliance, per-user win probability (0.5% default), KSh 21 totals, and referral accumulation.
-          </p>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center p-1 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-sm overflow-x-auto">
+              {[
+                { id: 'overview', label: 'Overview' },
+                { id: 'users', label: 'Users & Win Prob' },
+                { id: 'withdrawals', label: 'Withdrawals' },
+                { id: 'referrals', label: 'Referrals & KSh 21' },
+                { id: 'trades', label: 'Open Trades' },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setActiveAdminTab(t.id)}
+                  className={`px-3 py-1.5 text-xs rounded-xl whitespace-nowrap transition-all cursor-pointer ${
+                    activeAdminTab === t.id
+                      ? 'bg-[#FACC15] text-slate-950 font-extrabold shadow-sm shadow-amber-500/20'
+                      : 'font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={fetchAdminData}
+              disabled={loading}
+              className="px-3.5 py-2 bg-white dark:bg-[#111827] hover:bg-slate-50 dark:hover:bg-[#161F33] border border-slate-200/90 dark:border-slate-800 rounded-2xl text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <span>{loading ? 'Loading...' : 'Refresh'}</span>
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center p-1 bg-[#141416] border border-slate-800 rounded-xl overflow-x-auto">
-            {[
-              { id: 'overview', label: 'Overview' },
-              { id: 'users', label: 'Users & Win Prob' },
-              { id: 'withdrawals', label: 'Withdrawals' },
-              { id: 'referrals', label: 'Referrals & KSh 21' },
-              { id: 'trades', label: 'Open Trades' },
-            ].map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setActiveAdminTab(t.id)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition-colors ${
-                  activeAdminTab === t.id
-                    ? 'bg-amber-600 text-white'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={fetchAdminData}
-            disabled={loading}
-            className="px-3 py-2 bg-[#141416] hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition-colors"
+        {actionMsg && (
+          <div
+            className={`p-3.5 rounded-2xl text-xs font-medium flex items-center gap-2.5 border shadow-sm ${
+              actionMsg.type === 'success'
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
+            }`}
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>{loading ? 'Loading...' : 'Refresh'}</span>
-          </button>
-        </div>
-      </div>
+            {actionMsg.type === 'success' ? (
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
+            ) : (
+              <XCircle className="w-4 h-4 shrink-0 text-rose-500" />
+            )}
+            <span>{actionMsg.text}</span>
+          </div>
+        )}
 
-      {actionMsg && (
-        <div
-          className={`p-3.5 rounded-xl text-xs flex items-center gap-2 border ${
-            actionMsg.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-              : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
-          }`}
-        >
-          {actionMsg.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-          ) : (
-            <XCircle className="w-4 h-4 shrink-0" />
-          )}
-          <span>{actionMsg.text}</span>
-        </div>
-      )}
-
-      {/* OVERVIEW TAB */}
-      {activeAdminTab === 'overview' && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-5 bg-[#141416] border border-slate-800 rounded-2xl space-y-1">
-              <span className="text-xs text-slate-400">Total Registered Users</span>
-              <div className="text-xl sm:text-2xl font-mono font-bold text-white">
-                {loading && stats.totalUsers === 0 ? (
-                  <Loader2 className="w-5 h-5 animate-spin text-amber-400" />
-                ) : (
-                  stats.totalUsers.toLocaleString()
-                )}
+        {/* OVERVIEW TAB */}
+        {activeAdminTab === 'overview' && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="p-5 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl space-y-1 shadow-sm">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Total Registered Users
+                </span>
+                <div className="text-xl sm:text-2xl font-mono font-extrabold text-slate-900 dark:text-white">
+                  {loading && stats.totalUsers === 0 ? (
+                    <Loader2 className="w-5 h-5 animate-spin text-amber-500 dark:text-[#FACC15]" />
+                  ) : (
+                    stats.totalUsers.toLocaleString()
+                  )}
+                </div>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                  Default win prob: 0.5%
+                </p>
               </div>
-              <p className="text-[10px] text-slate-500 font-mono">Default win prob: 0.5%</p>
+
+              <div className="p-5 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl space-y-1 shadow-sm">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Verified Accounts
+                </span>
+                <div className="text-xl sm:text-2xl font-mono font-extrabold text-emerald-600 dark:text-emerald-400">
+                  {stats.verifiedUsers.toLocaleString()}
+                </div>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                  KSh 21 verified
+                </p>
+              </div>
+
+              <div className="p-5 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl space-y-1 shadow-sm">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Total Deposited Volume
+                </span>
+                <div className="text-xl sm:text-2xl font-mono font-extrabold text-slate-900 dark:text-white">
+                  {formatKES(stats.totalDepositedKES)}
+                </div>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                  Completed real deposits
+                </p>
+              </div>
+
+              <div className="p-5 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl space-y-1 shadow-sm">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Total Disbursed Payouts
+                </span>
+                <div className="text-xl sm:text-2xl font-mono font-extrabold text-amber-600 dark:text-[#FACC15]">
+                  {formatKES(stats.totalDisbursedKES)}
+                </div>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                  Min payout: KSh 1,000
+                </p>
+              </div>
             </div>
 
-            <div className="p-5 bg-[#141416] border border-slate-800 rounded-2xl space-y-1">
-              <span className="text-xs text-slate-400">Verified Accounts</span>
-              <div className="text-xl sm:text-2xl font-mono font-bold text-emerald-400">
-                {stats.verifiedUsers.toLocaleString()}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="p-5 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl space-y-1 shadow-sm">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Total KSh 21 Accumulated
+                </span>
+                <div className="text-xl font-mono font-extrabold text-slate-900 dark:text-white">
+                  {formatKES(stats.verificationRevenueKES)}
+                </div>
               </div>
-              <p className="text-[10px] text-slate-500 font-mono">KSh 21 verified</p>
-            </div>
 
-            <div className="p-5 bg-[#141416] border border-slate-800 rounded-2xl space-y-1">
-              <span className="text-xs text-slate-400">Total Deposited Volume</span>
-              <div className="text-xl sm:text-2xl font-mono font-bold text-white">
-                {formatKES(stats.totalDepositedKES)}
+              <div className="p-5 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl space-y-1 shadow-sm">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Total Referral Amount Accumulated
+                </span>
+                <div className="text-xl font-mono font-extrabold text-amber-600 dark:text-[#FACC15]">
+                  {formatKES(stats.referralRewardsPaidKES)}
+                </div>
               </div>
-              <p className="text-[10px] text-slate-500 font-mono">Completed real deposits</p>
-            </div>
 
-            <div className="p-5 bg-[#141416] border border-slate-800 rounded-2xl space-y-1">
-              <span className="text-xs text-slate-400">Total Disbursed Payouts</span>
-              <div className="text-xl sm:text-2xl font-mono font-bold text-blue-400">
-                {formatKES(stats.totalDisbursedKES)}
+              <div className="p-5 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl space-y-1 shadow-sm">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Net Verification Margin
+                </span>
+                <div className="text-xl font-mono font-extrabold text-emerald-600 dark:text-emerald-400">
+                  {formatKES(netVerificationMarginKES)}
+                </div>
               </div>
-              <p className="text-[10px] text-slate-500 font-mono">Min payout: KSh 1,000</p>
             </div>
           </div>
+        )}
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-5 bg-[#141416] border border-slate-800 rounded-2xl space-y-1">
-              <span className="text-xs text-slate-400">Total KSh 21 Accumulated</span>
-              <div className="text-xl font-mono font-bold text-white">
-                {formatKES(stats.verificationRevenueKES)}
+        {/* USERS & WIN PROBABILITY TAB */}
+        {activeAdminTab === 'users' && (
+          <div className="p-6 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl space-y-4 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                  User Accounts, KYC &amp; Win Probability
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  New users default to 0.5% win probability. Adjust percentage (0%–100%) per user below.
+                </p>
+              </div>
+              <div className="relative max-w-xs w-full">
+                <Search className="absolute inset-y-0 left-0 pl-3.5 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
+                <input
+                  type="text"
+                  placeholder="Search by name, email, or phone..."
+                  value={searchUser}
+                  onChange={(e) => setSearchUser(e.target.value)}
+                  className="w-full pl-10 pr-3.5 py-2 text-xs font-medium bg-slate-50 dark:bg-[#161F33] border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#FACC15] transition-colors"
+                />
               </div>
             </div>
 
-            <div className="p-5 bg-[#141416] border border-slate-800 rounded-2xl space-y-1">
-              <span className="text-xs text-slate-400">Total Referral Amount Accumulated</span>
-              <div className="text-xl font-mono font-bold text-amber-400">
-                {formatKES(stats.referralRewardsPaidKES)}
+            {loading && filteredUsers.length === 0 ? (
+              <div className="py-10 flex items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <Loader2 className="w-5 h-5 animate-spin text-amber-500 dark:text-[#FACC15]" />
+                <span>Loading users...</span>
               </div>
-            </div>
-
-            <div className="p-5 bg-[#141416] border border-slate-800 rounded-2xl space-y-1">
-              <span className="text-xs text-slate-400">Net Verification Margin</span>
-              <div className="text-xl font-mono font-bold text-emerald-400">
-                {formatKES(netVerificationMarginKES)}
+            ) : filteredUsers.length === 0 ? (
+              <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                No user records found.
               </div>
-            </div>
-          </div>
-        </div>
-      )}
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs font-mono">
+                  <thead className="bg-slate-50 dark:bg-[#161F33] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase">
+                    <tr>
+                      <th className="py-3 px-4">User</th>
+                      <th className="py-3 px-4">KYC Status</th>
+                      <th className="py-3 px-4">Win Prob (%)</th>
+                      <th className="py-3 px-4 text-right">Referral Bal</th>
+                      <th className="py-3 px-4 text-center">Status</th>
+                      <th className="py-3 px-4 text-center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/60">
+                    {filteredUsers.map((u) => {
+                      const uid = u.uid || u.id;
+                      const displayName = u.full_name || u.fullName || u.name || 'Trader';
+                      const kycState = String(
+                        u.kyc_status || u.kycStatus || u.kyc || (u.phone_verified ? 'verified' : 'unverified')
+                      ).toLowerCase();
+                      const isSuspended = Boolean(u.isSuspended ?? u.is_suspended ?? false);
+                      const refBal = Number(u.referral_balance_kes || 0);
+                      const draftVal = probDrafts[uid] ?? String(getUserWinProbPct(u));
+                      const isSavingProb = savingProbUid === uid;
 
-      {/* USERS & WIN PROBABILITY TAB */}
-      {activeAdminTab === 'users' && (
-        <div className="p-6 bg-[#141416] border border-slate-800 rounded-2xl space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 className="text-base font-bold text-white">User Accounts, KYC & Win Probability</h3>
-              <p className="text-xs text-slate-400">
-                New users default to 0.5% win probability. Adjust percentage (0%–100%) per user below.
-              </p>
-            </div>
-            <div className="relative max-w-xs w-full">
-              <Search className="absolute inset-y-0 left-0 pl-3 my-auto w-4 h-4 text-slate-500 pointer-events-none" />
-              <input
-                type="text"
-                placeholder="Search by name, email, or phone..."
-                value={searchUser}
-                onChange={(e) => setSearchUser(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#090d15] border border-slate-700 rounded-lg text-white"
-              />
-            </div>
-          </div>
-
-          {loading && filteredUsers.length === 0 ? (
-            <div className="py-10 flex items-center justify-center gap-2 text-xs text-slate-400">
-              <Loader2 className="w-5 h-5 animate-spin text-amber-400" />
-              <span>Loading users...</span>
-            </div>
-          ) : filteredUsers.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-500">
-              No user records found.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs font-mono">
-                <thead className="bg-[#090d16] text-slate-400 border-b border-slate-800 text-[10px] uppercase">
-                  <tr>
-                    <th className="py-2.5 px-4">User</th>
-                    <th className="py-2.5 px-4">KYC Status</th>
-                    <th className="py-2.5 px-4">Win Prob (%)</th>
-                    <th className="py-2.5 px-4 text-right">Referral Bal</th>
-                    <th className="py-2.5 px-4 text-center">Status</th>
-                    <th className="py-2.5 px-4 text-center">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/40">
-                  {filteredUsers.map((u) => {
-                    const uid = u.uid || u.id;
-                    const displayName = u.full_name || u.fullName || u.name || 'Trader';
-                    const kycState = String(
-                      u.kyc_status || u.kycStatus || u.kyc || (u.phone_verified ? 'verified' : 'unverified')
-                    ).toLowerCase();
-                    const isSuspended = Boolean(u.isSuspended ?? u.is_suspended ?? false);
-                    const refBal = Number(u.referral_balance_kes || 0);
-                    const draftVal = probDrafts[uid] ?? String(getUserWinProbPct(u));
-                    const isSavingProb = savingProbUid === uid;
-
-                    return (
-                      <tr key={uid} className="hover:bg-slate-800/30">
-                        <td className="py-2.5 px-4 font-sans">
-                          <div className="font-bold text-white">{displayName}</div>
-                          <div className="text-[11px] text-slate-400">{u.email}</div>
-                        </td>
-                        <td className="py-2.5 px-4">
-                          <span
-                            className={`text-[10px] px-2 py-0.5 rounded-full uppercase font-bold ${
-                              kycState === 'verified'
-                                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                                : kycState === 'pending'
-                                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                                : 'bg-slate-800 text-slate-400'
-                            }`}
-                          >
-                            {kycState}
-                          </span>
-                        </td>
-                        <td className="py-2.5 px-4">
-                          <div className="flex items-center gap-1.5">
-                            <div className="relative flex items-center">
-                              <input
-                                type="number"
-                                step="0.1"
-                                min="0"
-                                max="100"
-                                value={draftVal}
-                                onChange={(e) =>
-                                  setProbDrafts((prev) => ({
-                                    ...prev,
-                                    [uid]: e.target.value,
-                                  }))
-                                }
-                                className="w-20 px-2 py-1 pr-6 text-xs bg-[#090d15] border border-slate-700 rounded-lg text-amber-300 font-bold focus:outline-none focus:border-amber-500"
-                              />
-                              <Percent className="w-3 h-3 text-slate-400 absolute right-2 pointer-events-none" />
-                            </div>
-                            <button
-                              type="button"
-                              disabled={isSavingProb}
-                              onClick={() => handleSaveWinProbability(u)}
-                              className="px-2 py-1 bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white rounded-lg text-[10px] font-sans font-semibold inline-flex items-center gap-1 transition-colors"
-                              title="Save win probability"
+                      return (
+                        <tr
+                          key={uid}
+                          className="hover:bg-slate-50 dark:hover:bg-[#161F33]/70 transition-colors"
+                        >
+                          <td className="py-3 px-4 font-sans">
+                            <div className="font-bold text-slate-900 dark:text-white">{displayName}</div>
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400">{u.email}</div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <span
+                              className={`text-[10px] px-2.5 py-0.5 rounded-full uppercase font-bold ${
+                                kycState === 'verified'
+                                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                                  : kycState === 'pending'
+                                  ? 'bg-amber-400/15 text-amber-700 dark:text-[#FACC15] border border-amber-400/30'
+                                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                              }`}
                             >
-                              {isSavingProb ? (
-                                <Loader2 className="w-3 h-3 animate-spin" />
-                              ) : (
-                                <Save className="w-3 h-3" />
+                              {kycState}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="flex items-center gap-1.5">
+                              <div className="relative flex items-center">
+                                <input
+                                  type="number"
+                                  step="0.1"
+                                  min="0"
+                                  max="100"
+                                  value={draftVal}
+                                  onChange={(e) =>
+                                    setProbDrafts((prev) => ({
+                                      ...prev,
+                                      [uid]: e.target.value,
+                                    }))
+                                  }
+                                  className="w-20 px-2.5 py-1 pr-6 text-xs bg-slate-50 dark:bg-[#161F33] border border-slate-200 dark:border-slate-700 rounded-xl text-amber-700 dark:text-[#FACC15] font-bold focus:outline-none focus:border-[#FACC15]"
+                                />
+                                <Percent className="w-3 h-3 text-slate-400 absolute right-2 pointer-events-none" />
+                              </div>
+                              <button
+                                type="button"
+                                disabled={isSavingProb}
+                                onClick={() => handleSaveWinProbability(u)}
+                                className="px-2.5 py-1.5 bg-[#FACC15] hover:bg-[#EAB308] disabled:opacity-50 text-slate-950 rounded-xl text-[10px] font-sans font-extrabold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                                title="Save win probability"
+                              >
+                                {isSavingProb ? (
+                                  <Loader2 className="w-3 h-3 animate-spin" />
+                                ) : (
+                                  <Save className="w-3 h-3" />
+                                )}
+                                <span>Save</span>
+                              </button>
+                            </div>
+                          </td>
+                          <td className="py-3 px-4 text-right text-emerald-600 dark:text-emerald-400 font-bold">
+                            {formatKES(refBal)}
+                          </td>
+                          <td className="py-3 px-4 text-center">
+                            <span
+                              className={`text-[10px] font-bold ${
+                                isSuspended
+                                  ? 'text-rose-600 dark:text-rose-400'
+                                  : 'text-emerald-600 dark:text-emerald-400'
+                              }`}
+                            >
+                              {isSuspended ? 'SUSPENDED' : 'ACTIVE'}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-center">
+                            <div className="flex items-center justify-center gap-1.5 font-sans">
+                              {kycState === 'pending' && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleKycDecision(u, 'verified')}
+                                    className="px-2 py-1 text-[10px] bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold cursor-pointer"
+                                  >
+                                    Approve
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleKycDecision(u, 'rejected')}
+                                    className="px-2 py-1 text-[10px] bg-rose-600 hover:bg-rose-500 text-white rounded-lg font-bold cursor-pointer"
+                                  >
+                                    Reject
+                                  </button>
+                                </>
                               )}
-                              <span>Save</span>
-                            </button>
-                          </div>
-                        </td>
-                        <td className="py-2.5 px-4 text-right text-emerald-400 font-bold">
-                          {formatKES(refBal)}
-                        </td>
-                        <td className="py-2.5 px-4 text-center">
-                          <span
-                            className={`text-[10px] font-bold ${
-                              isSuspended ? 'text-red-400' : 'text-emerald-400'
-                            }`}
-                          >
-                            {isSuspended ? 'SUSPENDED' : 'ACTIVE'}
-                          </span>
-                        </td>
-                        <td className="py-2.5 px-4 text-center">
-                          <div className="flex items-center justify-center gap-1.5 font-sans">
-                            {kycState === 'pending' && (
-                              <>
+                              <button
+                                type="button"
+                                onClick={() => toggleSuspend(u)}
+                                className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                                  isSuspended
+                                    ? 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/15'
+                                    : 'text-rose-600 dark:text-rose-400 hover:bg-rose-500/15'
+                                }`}
+                                title={isSuspended ? 'Unsuspend' : 'Suspend'}
+                              >
+                                {isSuspended ? (
+                                  <Unlock className="w-3.5 h-3.5" />
+                                ) : (
+                                  <Lock className="w-3.5 h-3.5" />
+                                )}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* WITHDRAWALS TAB */}
+        {activeAdminTab === 'withdrawals' && (
+          <div className="p-6 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl space-y-4 shadow-sm">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                Withdrawal Requests &amp; Settlements
+              </h3>
+              <span className="text-[11px] font-mono font-bold text-amber-600 dark:text-[#FACC15]">
+                Minimum Payout: KSh 1,000
+              </span>
+            </div>
+
+            {withdrawalQueue.length === 0 ? (
+              <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                No withdrawal requests found.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs font-mono">
+                  <thead className="bg-slate-50 dark:bg-[#161F33] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase">
+                    <tr>
+                      <th className="py-3 px-4">Reference</th>
+                      <th className="py-3 px-4">Recipient</th>
+                      <th className="py-3 px-4">Channel</th>
+                      <th className="py-3 px-4 text-right">Amount</th>
+                      <th className="py-3 px-4 text-center">Status</th>
+                      <th className="py-3 px-4 text-center">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/60">
+                    {withdrawalQueue.map((tx) => {
+                      const ref = tx.reference || tx.id;
+                      const amt = Number(tx.netAmountKES ?? tx.amount_kes ?? tx.amount ?? 0);
+                      const statusStr = String(tx.status || 'pending').toLowerCase();
+                      return (
+                        <tr
+                          key={ref}
+                          className="hover:bg-slate-50 dark:hover:bg-[#161F33]/70 transition-colors"
+                        >
+                          <td className="py-3 px-4 text-slate-900 dark:text-white font-bold">
+                            {ref}
+                          </td>
+                          <td className="py-3 px-4 text-slate-600 dark:text-slate-300">
+                            {tx.phoneOrAccount || tx.phone || '—'}
+                          </td>
+                          <td className="py-3 px-4 uppercase text-slate-500 dark:text-slate-400">
+                            {tx.method || 'M-Pesa'}
+                          </td>
+                          <td className="py-3 px-4 text-right text-emerald-600 dark:text-emerald-400 font-bold">
+                            {formatKES(amt)}
+                          </td>
+                          <td className="py-3 px-4 text-center">
+                            <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 uppercase font-bold">
+                              {statusStr}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-center font-sans">
+                            {statusStr === 'pending' ? (
+                              <div className="flex items-center justify-center gap-1.5">
                                 <button
                                   type="button"
-                                  onClick={() => handleKycDecision(u, 'verified')}
-                                  className="px-2 py-1 text-[10px] bg-emerald-600 hover:bg-emerald-500 text-white rounded font-semibold"
+                                  onClick={() => handleWithdrawalDecision(tx, 'approve')}
+                                  className="px-2.5 py-1 text-[10px] bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold cursor-pointer"
                                 >
                                   Approve
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={() => handleKycDecision(u, 'rejected')}
-                                  className="px-2 py-1 text-[10px] bg-red-600/80 hover:bg-red-600 text-white rounded font-semibold"
+                                  onClick={() => handleWithdrawalDecision(tx, 'reject')}
+                                  className="px-2.5 py-1 text-[10px] bg-rose-600 hover:bg-rose-500 text-white rounded-lg font-bold cursor-pointer"
                                 >
                                   Reject
                                 </button>
-                              </>
+                              </div>
+                            ) : (
+                              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                                Settled
+                              </span>
                             )}
-                            <button
-                              type="button"
-                              onClick={() => toggleSuspend(u)}
-                              className={`p-1 rounded ${
-                                isSuspended
-                                  ? 'text-emerald-400 hover:bg-emerald-500/20'
-                                  : 'text-red-400 hover:bg-red-500/20'
-                              }`}
-                              title={isSuspended ? 'Unsuspend' : 'Suspend'}
-                            >
-                              {isSuspended ? (
-                                <Unlock className="w-3.5 h-3.5" />
-                              ) : (
-                                <Lock className="w-3.5 h-3.5" />
-                              )}
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* WITHDRAWALS TAB */}
-      {activeAdminTab === 'withdrawals' && (
-        <div className="p-6 bg-[#141416] border border-slate-800 rounded-2xl space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-white">Withdrawal Requests & Settlements</h3>
-            <span className="text-[11px] font-mono text-amber-400">
-              Minimum Payout: KSh 1,000
-            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
+        )}
 
-          {withdrawalQueue.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-500">
-              No withdrawal requests found.
+        {/* REFERRALS & KSH 21 TAB */}
+        {activeAdminTab === 'referrals' && (
+          <div className="p-6 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl space-y-5 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                  <Gift className="w-4 h-4" />
+                </div>
+                <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                  Referrer Accumulation &amp; Total KSh 21 Collected
+                </h3>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
+                <span className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#161F33] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white">
+                  KSh 21 Total: <strong>{formatKES(stats.verificationRevenueKES)}</strong>
+                </span>
+                <span className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#161F33] border border-slate-200 dark:border-slate-800 text-amber-600 dark:text-[#FACC15]">
+                  Referral Total: <strong>{formatKES(stats.referralRewardsPaidKES)}</strong>
+                </span>
+              </div>
             </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs font-mono">
-                <thead className="bg-[#090d16] text-slate-400 border-b border-slate-800 text-[10px] uppercase">
-                  <tr>
-                    <th className="py-2.5 px-4">Reference</th>
-                    <th className="py-2.5 px-4">Recipient</th>
-                    <th className="py-2.5 px-4">Channel</th>
-                    <th className="py-2.5 px-4 text-right">Amount</th>
-                    <th className="py-2.5 px-4 text-center">Status</th>
-                    <th className="py-2.5 px-4 text-center">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/40">
-                  {withdrawalQueue.map((tx) => {
-                    const ref = tx.reference || tx.id;
-                    const amt = Number(tx.netAmountKES ?? tx.amount_kes ?? tx.amount ?? 0);
-                    const statusStr = String(tx.status || 'pending').toLowerCase();
-                    return (
-                      <tr key={ref} className="hover:bg-slate-800/30">
-                        <td className="py-2.5 px-4 text-white font-bold">{ref}</td>
-                        <td className="py-2.5 px-4 text-slate-300">
-                          {tx.phoneOrAccount || tx.phone || '—'}
-                        </td>
-                        <td className="py-2.5 px-4 uppercase text-slate-400">
-                          {tx.method || 'M-Pesa'}
-                        </td>
-                        <td className="py-2.5 px-4 text-right text-emerald-400 font-bold">
-                          {formatKES(amt)}
-                        </td>
-                        <td className="py-2.5 px-4 text-center">
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-200 uppercase font-bold">
-                            {statusStr}
-                          </span>
-                        </td>
-                        <td className="py-2.5 px-4 text-center font-sans">
-                          {statusStr === 'pending' ? (
-                            <div className="flex items-center justify-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => handleWithdrawalDecision(tx, 'approve')}
-                                className="px-2 py-1 text-[10px] bg-emerald-600 hover:bg-emerald-500 text-white rounded font-semibold"
-                              >
-                                Approve
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleWithdrawalDecision(tx, 'reject')}
-                                className="px-2 py-1 text-[10px] bg-red-600/80 hover:bg-red-600 text-white rounded font-semibold"
-                              >
-                                Reject
-                              </button>
-                            </div>
-                          ) : (
-                            <span className="text-[11px] text-slate-500">Settled</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
 
-      {/* REFERRALS & KSH 21 TAB */}
-      {activeAdminTab === 'referrals' && (
-        <div className="p-6 bg-[#141416] border border-slate-800 rounded-2xl space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Gift className="w-5 h-5 text-emerald-400" />
-              <h3 className="text-base font-bold text-white">
-                Referrer Accumulation & Total KSh 21 Collected
-              </h3>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
-              <span className="px-3 py-1 rounded-lg bg-slate-900 border border-slate-800 text-white">
-                KSh 21 Total: <strong>{formatKES(stats.verificationRevenueKES)}</strong>
-              </span>
-              <span className="px-3 py-1 rounded-lg bg-slate-900 border border-slate-800 text-amber-400">
-                Referral Total: <strong>{formatKES(stats.referralRewardsPaidKES)}</strong>
-              </span>
-            </div>
-          </div>
-
-          {referralPayouts.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-500">
-              No referral reward payouts recorded yet.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs font-mono">
-                <thead className="bg-[#090d16] text-slate-400 border-b border-slate-800 text-[10px] uppercase">
-                  <tr>
-                    <th className="py-2.5 px-4">Referrer</th>
-                    <th className="py-2.5 px-4">Referral Code</th>
-                    <th className="py-2.5 px-4">Referred User</th>
-                    <th className="py-2.5 px-4 text-right">KSh 21 Fee</th>
-                    <th className="py-2.5 px-4 text-right">Amount Accumulated</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/40">
-                  {referralPayouts.map((item, idx) => {
-                    const code = String(item.referral_code || '').toUpperCase();
-                    const matchedReferrer =
-                      (item.referrer_uid && userLookupByIdOrCode.get(String(item.referrer_uid))) ||
-                      (code && userLookupByIdOrCode.get(code));
-                    const referrerLabel =
-                      item.referrer_name ||
-                      item.referrer_email ||
-                      matchedReferrer?.label ||
-                      item.referrer_uid ||
-                      code ||
-                      'Referrer';
-
-                    const fee = Number(item.verification_fee_kes ?? 21);
-                    const accumulatedAmt = Number(
-                      item.accumulated_kes ??
-                        matchedReferrer?.referral_balance_kes ??
-                        item.referral_reward_kes ??
-                        item.reward_amount_kes ??
-                        5
-                    );
-
-                    return (
-                      <tr key={item.id || idx} className="hover:bg-slate-800/30">
-                        <td className="py-2.5 px-4 text-white font-bold font-sans">
-                          {referrerLabel}
-                        </td>
-                        <td className="py-2.5 px-4 text-amber-400 font-bold">
-                          {code || '—'}
-                        </td>
-                        <td className="py-2.5 px-4 text-slate-300">
-                          {item.referred_phone || item.referred_email || item.referred_uid || '—'}
-                        </td>
-                        <td className="py-2.5 px-4 text-right text-white">
-                          {formatKES(fee)}
-                        </td>
-                        <td className="py-2.5 px-4 text-right text-emerald-400 font-bold">
-                          {formatKES(accumulatedAmt)}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* OPEN TRADES MONITOR TAB */}
-      {activeAdminTab === 'trades' && (
-        <div className="p-6 bg-[#141416] border border-slate-800 rounded-2xl space-y-4">
-          <h3 className="text-base font-bold text-white">Real-Time Open Market Positions</h3>
-          {openPositions.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-500">
-              No active open positions on server.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs font-mono">
-                <thead className="bg-[#090d16] text-slate-400 border-b border-slate-800 text-[10px] uppercase">
-                  <tr>
-                    <th className="py-2.5 px-4">Position ID</th>
-                    <th className="py-2.5 px-4">Account</th>
-                    <th className="py-2.5 px-4">Instrument</th>
-                    <th className="py-2.5 px-4 text-right">Stake (KSh)</th>
-                    <th className="py-2.5 px-4 text-right">Unrealized PnL</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/40">
-                  {openPositions.map((p) => (
-                    <tr key={p.id} className="hover:bg-slate-800/30">
-                      <td className="py-2.5 px-4 text-slate-400">
-                        {String(p.id).slice(0, 16)}...
-                      </td>
-                      <td className="py-2.5 px-4 uppercase font-bold text-white">
-                        {p.accountId}
-                      </td>
-                      <td className="py-2.5 px-4 font-bold text-blue-400 font-sans">
-                        {p.symbol}
-                      </td>
-                      <td className="py-2.5 px-4 text-right text-slate-200">
-                        {formatKES(p.stakeKES)}
-                      </td>
-                      <td
-                        className={`py-2.5 px-4 text-right font-bold ${
-                          p.unrealizedPnL_KES >= 0 ? 'text-emerald-400' : 'text-red-400'
-                        }`}
-                      >
-                        {p.unrealizedPnL_KES >= 0 ? '+' : ''}
-                        {formatKES(p.unrealizedPnL_KES)}
-                      </td>
+            {referralPayouts.length === 0 ? (
+              <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                No referral reward payouts recorded yet.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs font-mono">
+                  <thead className="bg-slate-50 dark:bg-[#161F33] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase">
+                    <tr>
+                      <th className="py-3 px-4">Referrer</th>
+                      <th className="py-3 px-4">Referral Code</th>
+                      <th className="py-3 px-4">Referred User</th>
+                      <th className="py-3 px-4 text-right">KSh 21 Fee</th>
+                      <th className="py-3 px-4 text-right">Amount Accumulated</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
+                  </thead>
+                  <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/60">
+                    {referralPayouts.map((item, idx) => {
+                      const code = String(item.referral_code || '').toUpperCase();
+                      const matchedReferrer =
+                        (item.referrer_uid && userLookupByIdOrCode.get(String(item.referrer_uid))) ||
+                        (code && userLookupByIdOrCode.get(code));
+                      const referrerLabel =
+                        item.referrer_name ||
+                        item.referrer_email ||
+                        matchedReferrer?.label ||
+                        item.referrer_uid ||
+                        code ||
+                        'Referrer';
+
+                      const fee = Number(item.verification_fee_kes ?? 21);
+                      const accumulatedAmt = Number(
+                        item.accumulated_kes ??
+                          matchedReferrer?.referral_balance_kes ??
+                          item.referral_reward_kes ??
+                          item.reward_amount_kes ??
+                          5
+                      );
+
+                      return (
+                        <tr
+                          key={item.id || idx}
+                          className="hover:bg-slate-50 dark:hover:bg-[#161F33]/70 transition-colors"
+                        >
+                          <td className="py-3 px-4 text-slate-900 dark:text-white font-bold font-sans">
+                            {referrerLabel}
+                          </td>
+                          <td className="py-3 px-4 text-amber-600 dark:text-[#FACC15] font-bold">
+                            {code || '—'}
+                          </td>
+                          <td className="py-3 px-4 text-slate-600 dark:text-slate-300">
+                            {item.referred_phone || item.referred_email || item.referred_uid || '—'}
+                          </td>
+                          <td className="py-3 px-4 text-right text-slate-900 dark:text-white">
+                            {formatKES(fee)}
+                          </td>
+                          <td className="py-3 px-4 text-right text-emerald-600 dark:text-emerald-400 font-bold">
+                            {formatKES(accumulatedAmt)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* OPEN TRADES MONITOR TAB */}
+        {activeAdminTab === 'trades' && (
+          <div className="p-6 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl space-y-4 shadow-sm">
+            <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+              Real-Time Open Market Positions
+            </h3>
+            {openPositions.length === 0 ? (
+              <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                No active open positions on server.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs font-mono">
+                  <thead className="bg-slate-50 dark:bg-[#161F33] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase">
+                    <tr>
+                      <th className="py-3 px-4">Position ID</th>
+                      <th className="py-3 px-4">Account</th>
+                      <th className="py-3 px-4">Instrument</th>
+                      <th className="py-3 px-4 text-right">Stake (KSh)</th>
+                      <th className="py-3 px-4 text-right">Unrealized PnL</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/60">
+                    {openPositions.map((p) => (
+                      <tr
+                        key={p.id}
+                        className="hover:bg-slate-50 dark:hover:bg-[#161F33]/70 transition-colors"
+                      >
+                        <td className="py-3 px-4 text-slate-500 dark:text-slate-400">
+                          {String(p.id).slice(0, 16)}...
+                        </td>
+                        <td className="py-3 px-4 uppercase font-bold text-slate-900 dark:text-white">
+                          {p.accountId}
+                        </td>
+                        <td className="py-3 px-4 font-bold text-amber-600 dark:text-[#FACC15] font-sans">
+                          {p.symbol}
+                        </td>
+                        <td className="py-3 px-4 text-right text-slate-700 dark:text-slate-200">
+                          {formatKES(p.stakeKES)}
+                        </td>
+                        <td
+                          className={`py-3 px-4 text-right font-bold ${
+                            p.unrealizedPnL_KES >= 0
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : 'text-rose-600 dark:text-rose-400'
+                          }`}
+                        >
+                          {p.unrealizedPnL_KES >= 0 ? '+' : ''}
+                          {formatKES(p.unrealizedPnL_KES)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

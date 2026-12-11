@@ -1,139 +1,157 @@
 import React from 'react';
-import { 
-  UserPlus, 
-  ShieldCheck, 
-  Smartphone, 
-  LineChart, 
-  ArrowUpRight, 
-  ArrowRight
+import {
+  UserPlus,
+  ShieldCheck,
+  Smartphone,
+  BookOpen,
+  CheckCircle2,
+  ArrowRight,
 } from 'lucide-react';
 
 export const HowItWorksPage = ({ onOpenAuth, onNavigate }) => {
   const steps = [
     {
       num: '01',
-      title: 'Registration & Onboarding',
+      title: 'Create Account',
       icon: UserPlus,
-      desc: 'Sign up in under 30 seconds with your email and Safaricom phone number. You are immediately assigned a Demo account loaded with KSh 100,000 virtual balance.',
-      tip: 'Requires 18+ age verification.',
+      desc: 'Register your AfriLugha contributor account with your details and M-Pesa phone number to get started.',
+      tip: 'Use an active M-Pesa number for smooth account and payout handling.',
     },
     {
       num: '02',
-      title: 'Identity Verification (KYC)',
+      title: 'Activate Training',
       icon: ShieldCheck,
-      desc: 'Submit your Kenyan National ID or Passport to unlock Tier 2 Real-Money trading and M-Pesa payouts in adherence to local regulatory standards.',
-      tip: 'Automated document processing within 5 minutes.',
+      desc: 'Complete the one-time training activation payment to unlock guided in-web learning modules and contributor workflows.',
+      tip: 'Unlocks your structured training tracks inside the workspace.',
     },
     {
       num: '03',
-      title: 'Practise with Demo or Fund Real',
-      icon: Smartphone,
-      desc: 'Test your strategies risk-free on Demo. When ready, switch to Real Account and initiate an instant M-Pesa STK push from as low as KSh 100.',
-      tip: 'Zero deposit transaction fee.',
+      title: 'Train on the Web',
+      icon: BookOpen,
+      desc: 'Work through interactive guidelines, audio and text rules, and practice exercises across native-language data tasks.',
+      tip: 'Covers voice recording, translation, transcription, tagging, and evaluation.',
     },
     {
       num: '04',
-      title: 'Select Market & Execute Orders',
-      icon: LineChart,
-      desc: 'Pick from 7 market classes. Place standard CFD trades with Stop Loss / Take Profit or high-yield Rise/Fall contracts with fixed returns up to 95%.',
-      tip: 'All stakes and profits calculate natively in KSh.',
+      title: 'Qualify for Tasks',
+      icon: CheckCircle2,
+      desc: 'Complete the qualification checks and access tasks when matching native-language projects and datasets are available.',
+      tip: 'Focused on authentic Kenyan and regional languages, idioms, and dialects.',
     },
     {
       num: '05',
-      title: 'Monitor & Instant Payouts',
-      icon: ArrowUpRight,
-      desc: 'Track live unrealized P/L on your open positions. When you close trades in profit, request an instant M-Pesa B2C withdrawal straight to your phone.',
-      tip: 'Withdrawals are processed within seconds.',
+      title: 'Submit & Withdraw',
+      icon: Smartphone,
+      desc: 'Submit completed contributions, track approved balances in Kenyan Shillings (KSh), and withdraw eligible earnings via M-Pesa.',
+      tip: 'All balances and payouts are tracked in KSh.',
     },
   ];
 
   return (
-    <div className="p-4 sm:p-6 max-w-5xl mx-auto space-y-12 pb-16 transition-colors duration-200">
-      
-      {/* Top Banner */}
-      <div className="text-center space-y-3 max-w-2xl mx-auto">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-[#121214] dark:text-white tracking-tight">
-          How FX Kenya Works
-        </h1>
-        <p className="text-xs sm:text-sm text-[#6e6e73] dark:text-[#8e8e93] leading-relaxed">
-          A step-by-step roadmap for Kenyan traders to access international and synthetic financial markets through a unified KSh account.
-        </p>
-      </div>
+    <div className="min-h-screen bg-[#F5F7FB] dark:bg-[#070B14] text-slate-900 dark:text-slate-100 transition-colors duration-200">
+      <div className="p-4 sm:p-6 max-w-5xl mx-auto space-y-12 pb-16">
+        {/* Top Banner */}
+        <div className="text-center space-y-3 max-w-2xl mx-auto">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            How AfriLugha Works
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            A clear step-by-step path to train online, qualify for native-language AI tasks, track KSh balances, and receive M-Pesa payouts.
+          </p>
+        </div>
 
-      {/* Step Cards */}
-      <div className="space-y-4">
-        {steps.map(s => {
-          const Icon = s.icon;
-          return (
-            <div
-              key={s.num}
-              className="p-6 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 hover:border-[#f9572a] dark:hover:border-[#f9572a] transition-colors shadow-sm"
-            >
-              <div className="flex items-start gap-4">
-                <span className="text-2xl font-mono font-extrabold text-[#f9572a]">
-                  {s.num}
-                </span>
+        {/* Step Cards */}
+        <div className="space-y-4">
+          {steps.map((s) => {
+            const Icon = s.icon;
+            return (
+              <div
+                key={s.num}
+                className="p-6 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 hover:border-[#FACC15] transition-all shadow-sm"
+              >
+                <div className="flex items-start gap-4">
+                  <span className="text-2xl font-mono font-extrabold text-amber-600 dark:text-[#FACC15]">
+                    {s.num}
+                  </span>
 
-                <div className="space-y-1.5 max-w-xl">
-                  <div className="flex items-center gap-2">
-                    <Icon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    <h3 className="text-base font-bold text-[#121214] dark:text-white">{s.title}</h3>
+                  <div className="space-y-1.5 max-w-xl">
+                    <div className="flex items-center gap-2">
+                      <Icon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                      <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                        {s.title}
+                      </h3>
+                    </div>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                      {s.desc}
+                    </p>
+                    <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                      Note: {s.tip}
+                    </p>
                   </div>
-                  <p className="text-xs text-[#6e6e73] dark:text-[#8e8e93] leading-relaxed">
-                    {s.desc}
-                  </p>
-                  <p className="text-[11px] font-mono text-[#6e6e73] dark:text-[#8e8e93]">
-                    Note: {s.tip}
-                  </p>
+                </div>
+
+                <div className="shrink-0 w-full md:w-auto">
+                  <button
+                    type="button"
+                    onClick={() => onOpenAuth('register')}
+                    className="w-full md:w-auto px-4 py-2.5 bg-slate-100 dark:bg-[#161F33] hover:bg-[#FACC15] text-slate-900 dark:text-slate-200 hover:text-slate-950 text-xs font-bold rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-[#FACC15] transition-all shadow-sm cursor-pointer"
+                  >
+                    Start Step
+                  </button>
                 </div>
               </div>
+            );
+          })}
+        </div>
 
-              <div className="shrink-0 w-full md:w-auto">
-                <button
-                  onClick={() => onOpenAuth('register')}
-                  className="w-full md:w-auto px-4 py-2.5 bg-[#f0f0f2] dark:bg-[#1c1c1f] hover:bg-[#f9572a] text-[#121214] dark:text-slate-300 hover:text-white text-xs font-semibold rounded-xl border border-[#e5e5e8] dark:border-[#242428] hover:border-transparent transition-all shadow-sm"
-                >
-                  Start Step
-                </button>
-              </div>
+        {/* Quality & Contributor Standards */}
+        <div className="p-6 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl space-y-4 shadow-sm">
+          <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+            Contributor Quality &amp; Language Standards
+          </h3>
+          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            Strong native-language datasets rely on consistent formatting, clear audio, and natural local expression:
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-slate-700 dark:text-slate-300">
+            <div className="p-4 bg-slate-50 dark:bg-[#161F33] border border-slate-200/80 dark:border-slate-800 rounded-2xl space-y-1">
+              <strong className="text-slate-900 dark:text-white font-extrabold block">
+                1. Natural Native Speech &amp; Phrasing
+              </strong>
+              <p className="text-slate-600 dark:text-slate-400 text-[11px] leading-relaxed">
+                Keep recordings, translations, and proverbs authentic to everyday local usage and dialects.
+              </p>
             </div>
-          );
-        })}
-      </div>
-
-      {/* Risk Management Principles */}
-      <div className="p-6 bg-white dark:bg-[#141416] border border-[#e5e5e8] dark:border-[#242428] rounded-2xl space-y-4 shadow-sm">
-        <h3 className="text-base font-bold text-[#121214] dark:text-white">Responsible Trading & Risk Management</h3>
-        <p className="text-xs text-[#6e6e73] dark:text-[#8e8e93] leading-relaxed">
-          At FX Kenya, your capital safety is paramount. We advocate strict risk controls:
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-[#121214] dark:text-slate-300">
-          <div className="p-4 bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl space-y-1">
-            <strong className="text-[#121214] dark:text-white block">1. Never Risk What You Can't Lose</strong>
-            <p className="text-[#6e6e73] dark:text-[#8e8e93] text-[11px]">Keep trading stakes within 1% - 3% of your overall equity per position.</p>
-          </div>
-          <div className="p-4 bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl space-y-1">
-            <strong className="text-[#121214] dark:text-white block">2. Enforce Stop Losses</strong>
-            <p className="text-[#6e6e73] dark:text-[#8e8e93] text-[11px]">Set automated stop losses to cap adverse market spikes on volatile synthetics.</p>
-          </div>
-          <div className="p-4 bg-[#f6f6f7] dark:bg-[#1c1c1f] border border-[#e5e5e8] dark:border-[#242428] rounded-xl space-y-1">
-            <strong className="text-[#121214] dark:text-white block">3. Master Demo First</strong>
-            <p className="text-[#6e6e73] dark:text-[#8e8e93] text-[11px]">Execute at least 20 demo contracts to understand order settlement timing.</p>
+            <div className="p-4 bg-slate-50 dark:bg-[#161F33] border border-slate-200/80 dark:border-slate-800 rounded-2xl space-y-1">
+              <strong className="text-slate-900 dark:text-white font-extrabold block">
+                2. Follow Task Guidelines Closely
+              </strong>
+              <p className="text-slate-600 dark:text-slate-400 text-[11px] leading-relaxed">
+                Apply training rules for punctuation, intent tags, transcription accuracy, and response grading.
+              </p>
+            </div>
+            <div className="p-4 bg-slate-50 dark:bg-[#161F33] border border-slate-200/80 dark:border-slate-800 rounded-2xl space-y-1">
+              <strong className="text-slate-900 dark:text-white font-extrabold block">
+                3. Complete Training Before Tasks
+              </strong>
+              <p className="text-slate-600 dark:text-slate-400 text-[11px] leading-relaxed">
+                Finish your web modules and qualification steps so your submissions meet review standards.
+              </p>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Bottom CTA */}
-      <div className="text-center space-y-4 pt-4">
-        <button
-          onClick={() => onOpenAuth('register')}
-          className="w-full sm:w-auto px-8 py-3.5 bg-[#f9572a] hover:bg-[#e0461b] text-white font-bold text-sm rounded-xl shadow-lg shadow-[#f9572a]/25 transition-all inline-flex items-center justify-center gap-2"
-        >
-          <span>Create Free Demo Account</span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
+        {/* Bottom CTA */}
+        <div className="text-center space-y-4 pt-4">
+          <button
+            type="button"
+            onClick={() => onOpenAuth('register')}
+            className="w-full sm:w-auto px-8 py-3.5 bg-[#FACC15] hover:bg-[#EAB308] text-slate-950 font-extrabold text-sm rounded-2xl shadow-md shadow-amber-500/20 transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>Start Your Training</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
       </div>
-
     </div>
   );
 };

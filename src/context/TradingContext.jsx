@@ -112,9 +112,9 @@ export const TradingProvider = ({ children }) => {
   const [notifications, setNotifications] = useState([
     {
       id: 'notif-1',
-      title: 'Welcome to FX Kenya',
+      title: 'Welcome to AfriLugha',
       message:
-        'Demo account initialized with KSh 100,000 virtual balance. Trade synthetic indices, forex, & crypto 24/7.',
+        'Get ready to take tasks.',
       type: 'info',
       timestamp: Date.now(),
       read: false,
