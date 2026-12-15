@@ -86,7 +86,7 @@ export const Sidebar = ({
             className="flex items-center gap-2.5 text-left focus:outline-none group cursor-pointer"
           >
             <img
-              src="/logo.jpeg"
+              src="/logo.svg"
               alt="AfriLugha Logo"
               className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-slate-200 dark:border-slate-800 shadow-sm group-hover:scale-105 group-hover:border-[#FACC15] transition-all duration-300 shrink-0"
             />

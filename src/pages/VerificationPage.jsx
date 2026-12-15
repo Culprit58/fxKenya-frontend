@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { formatKES } from '../data/markets';
 import { PhoneVerificationCard } from '../components/auth/PhoneVerificationCard';
 import {
   CheckCircle2,
@@ -15,51 +16,61 @@ import {
   Briefcase,
 } from 'lucide-react';
 
-const TRAINING_MODULES = [
+const TUITION_FEE_KES = 2500;
+
+const TUITION_ALLOCATION_BREAKDOWN = [
   {
+    amountKES: 850,
+    percent: '34%',
     icon: BookOpen,
-    title: 'In-Web Calibration & Guidelines',
+    title: 'Curriculum & Domain Manuals',
     description:
-      'Review formatting standards, dialect conventions, and quality benchmarks before moving straight into real task queues.',
+      'Funds structured instructional modules across translation, voice recording, transcription, 2D/3D & LiDAR labeling, video tracking, and RLHF grading.',
   },
   {
-    icon: Mic,
-    title: 'Voice Prompts & Speech',
-    description:
-      'Practice natural spoken prompts and pronunciation clarity so your live voice tasks are accepted smoothly.',
-  },
-  {
+    amountKES: 650,
+    percent: '26%',
     icon: Languages,
-    title: 'Translation, Idioms & Tone',
+    title: 'Linguistic & Multi-Modal Benchmarks',
     description:
-      'Localize prompts, handle idiomatic expressions, and label speaker intent accurately for paid batches.',
+      'Covers calibration samples, dialect and idiom reference sets, and accuracy checks used to evaluate contributor readiness.',
   },
   {
+    amountKES: 550,
+    percent: '22%',
     icon: FileAudio,
-    title: 'Transcription & AI Grading',
+    title: 'Audio, Speech & Sandbox Tooling',
     description:
-      'Transcribe native audio clips and evaluate responses so you are ready for real sentence tasks right after training.',
+      'Supports browser audio/text practice sandboxes, media validation checks, and reliable task delivery across training sessions.',
+  },
+  {
+    amountKES: 450,
+    percent: '18%',
+    icon: Mic,
+    title: 'Verification, Onboarding & Payout Rails',
+    description:
+      'Underwrites mobile verification, enrollment records, M-Pesa settlement integration, and contributor support operations.',
   },
 ];
 
-const WORKFLOW_STEPS = [
+const ADMISSION_MILESTONES = [
   {
     step: '01',
-    title: 'One-Time KSh 100 Training Fee via M-Pesa',
+    title: 'Settle KSh 2,500 Tuition via M-Pesa',
     detail:
-      'Pay KSh 100 once via M-Pesa below. This one-time fee covers training access and platform quality verification—you never pay it again.',
+      'Complete M-Pesa payment below to verify your phone number, register your enrollment, and activate Tier 2 status.',
   },
   {
     step: '02',
-    title: 'Complete Quick Training',
+    title: 'Complete Structured Training Modules',
     detail:
-      'Go through the short in-web training modules and standards checks so your submissions meet quality requirements from day one.',
+      'Work through guided lessons and accuracy checks so your annotations meet production quality standards.',
   },
   {
     step: '03',
-    title: 'Straight to Real Work & Real Earnings',
+    title: 'Enter Qualified Task Queues',
     detail:
-      'As soon as you finish training, you go straight to real native-language tasks—no extra hurdles—earning real KSh rewards.',
+      'Move into active task queues starting at KSh 16,000 minimum batch value once training requirements are satisfied.',
   },
 ];
 
@@ -92,7 +103,7 @@ export const VerificationPage = () => {
     ? 'pending'
     : 'unverified';
 
-  const userName = user?.full_name || user?.fullName || 'AI Language Contributor';
+  const userName = user?.full_name || user?.fullName || 'AI Data Contributor';
 
   const handleVerificationCompleted = useCallback(
     async (apiResponse) => {
@@ -101,7 +112,7 @@ export const VerificationPage = () => {
 
       const verifiedPhone = apiResponse?.phone || user?.phone || '';
       const receipt =
-        apiResponse?.mpesa_receipt || 'mpesa_verified_100ksh.receipt';
+        apiResponse?.mpesa_receipt || `mpesa_tuition_${TUITION_FEE_KES}kes.receipt`;
 
       try {
         if (typeof updateProfile === 'function') {
@@ -113,10 +124,11 @@ export const VerificationPage = () => {
             kyc_tier: 2,
             kycTier: 2,
             verified_phone: verifiedPhone,
+            tuition_paid_kes: TUITION_FEE_KES,
           });
         } else if (typeof submitKYC === 'function') {
           await submitKYC({
-            idType: 'M-Pesa Training Fee KSh 100',
+            idType: `M-Pesa Tuition Fee ${formatKES(TUITION_FEE_KES)}`,
             idNumber: verifiedPhone,
             fileFrontName: receipt,
           });
@@ -130,22 +142,21 @@ export const VerificationPage = () => {
 
   return (
     <div className="min-h-full bg-[#F5F7FB] dark:bg-[#070B14] p-4 sm:p-6 max-w-5xl mx-auto space-y-6 text-slate-900 dark:text-slate-100 transition-colors duration-200">
-      {/* Page Header */}
+      {/* Institutional Header */}
       <div className="space-y-2">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-700 dark:text-[#FACC15] text-xs font-bold">
           <Sparkles className="w-3.5 h-3.5" />
-          <span>One-Time Training Fee • KSh 100 • Straight to Real Work After Training</span>
+          <span>AfriLugha Academy • Tuition Fee {formatKES(TUITION_FEE_KES)} • Tier 2 Enrollment</span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-          Training Fee Activation (KSh 100)
+          Contributor Training Tuition ({formatKES(TUITION_FEE_KES)})
         </h1>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
-          The <strong className="text-slate-900 dark:text-white">KSh 100</strong> M-Pesa fee is a{' '}
-          <strong className="text-slate-900 dark:text-white">one-time training fee</strong> that unlocks your training modules and verifies your account.{' '}
-          <strong className="text-emerald-700 dark:text-emerald-400">
-            Once you complete training, you go straight to real work
+          Enrollment in the AfriLugha training program requires a{' '}
+          <strong className="text-slate-900 dark:text-white">
+            {formatKES(TUITION_FEE_KES)} tuition fee
           </strong>{' '}
-          on live native-language tasks.
+          settled via M-Pesa. This tuition funds instructional modules, calibration benchmarks, practice sandboxes, and verification infrastructure so contributors enter live queues prepared to meet accuracy standards.
         </p>
       </div>
 
@@ -175,9 +186,9 @@ export const VerificationPage = () => {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-                Training Status:{' '}
+                Enrollment Standing:{' '}
                 <span className="uppercase text-amber-600 dark:text-[#FACC15]">
-                  {kycStatus === 'verified' ? 'UNLOCKED' : kycStatus}
+                  {kycStatus === 'verified' ? 'ENROLLED & VERIFIED' : kycStatus}
                 </span>
               </h2>
               <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
@@ -186,10 +197,10 @@ export const VerificationPage = () => {
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {kycStatus === 'verified'
-                ? `${userName} — KSh 100 training fee paid. Complete your training and head straight to real work.`
+                ? `${userName} — ${formatKES(TUITION_FEE_KES)} tuition cleared. Proceed through training modules to access qualified queues.`
                 : isSyncingVerification
-                ? 'Confirming your KSh 100 M-Pesa payment and unlocking training...'
-                : 'Pay the one-time KSh 100 M-Pesa training fee below to start training, then go straight to real work.'}
+                ? `Confirming your ${formatKES(TUITION_FEE_KES)} M-Pesa tuition settlement and updating enrollment...`
+                : `Pay the ${formatKES(TUITION_FEE_KES)} tuition fee via M-Pesa below to verify your account and unlock training modules.`}
             </p>
           </div>
         </div>
@@ -197,22 +208,23 @@ export const VerificationPage = () => {
         {kycStatus === 'verified' && (
           <div className="px-4 py-2 bg-[#FACC15] text-slate-950 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shrink-0 shadow-sm">
             <UserCheck className="w-4 h-4" />
-            <span>Training Unlocked</span>
+            <span>Tuition Cleared</span>
           </div>
         )}
       </div>
 
-      {/* M-Pesa Verification Card (Untouched Functionality) */}
+      {/* M-Pesa PhoneVerificationCard */}
       {!isVerified && (
         <div className="max-w-xl">
           <PhoneVerificationCard
             initialPhone={user?.verified_phone || user?.phone || ''}
+            amountKES={TUITION_FEE_KES}
             onVerifiedSuccess={handleVerificationCompleted}
           />
         </div>
       )}
 
-      {/* Training Fee & Straight-to-Real-Work Highlight Box */}
+      {/* Institutional Program Banner */}
       <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-[#23328A] to-[#1D4ED8] text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">
           <div className="w-11 h-11 rounded-2xl bg-[#FACC15] text-slate-950 flex items-center justify-center shrink-0">
@@ -220,32 +232,32 @@ export const VerificationPage = () => {
           </div>
           <div className="space-y-1">
             <h2 className="text-base sm:text-lg font-extrabold">
-              Why KSh 100? One-Time Fee • Straight to Real Work After Training
+              Institutional Training Standard • {formatKES(TUITION_FEE_KES)} Tuition
             </h2>
             <p className="text-xs sm:text-sm text-blue-100 leading-relaxed">
-              The KSh 100 M-Pesa payment is a one-time training fee—not a recurring charge. Once you finish training, you move straight into real paid language tasks with no extra lockouts.
+              Structured preparation equips contributors with consistent annotation accuracy, clean audio and text formatting, and reliable rubric scoring before production queue placement.
             </p>
           </div>
         </div>
       </div>
 
-      {/* How It Works */}
+      {/* Admission Sequence */}
       <div className="p-5 sm:p-6 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl shadow-sm space-y-4">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-amber-500 dark:text-[#FACC15]" />
           <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
-            How Your Path to Real Work Works
+            Enrollment &amp; Qualification Sequence
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {WORKFLOW_STEPS.map((item) => (
+          {ADMISSION_MILESTONES.map((item) => (
             <div
               key={item.step}
               className="p-4 bg-slate-50 dark:bg-[#161F33] border border-slate-200/80 dark:border-slate-800 rounded-2xl space-y-1.5"
             >
               <span className="text-xs font-extrabold text-amber-600 dark:text-[#FACC15]">
-                STEP {item.step}
+                STAGE {item.step}
               </span>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                 {item.title}
@@ -258,29 +270,39 @@ export const VerificationPage = () => {
         </div>
       </div>
 
-      {/* Included Training Modules */}
+      {/* Breakdown of What the KSh 2,500 Tuition Funds */}
       <div className="p-5 sm:p-6 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl shadow-sm space-y-4">
-        <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
-          What Your KSh 100 Training Covers
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
+            What Your {formatKES(TUITION_FEE_KES)} Tuition Fee Funds
+          </h2>
+          <span className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+            Total: {formatKES(TUITION_FEE_KES)} (100%)
+          </span>
+        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {TRAINING_MODULES.map((mod) => {
-            const Icon = mod.icon;
+          {TUITION_ALLOCATION_BREAKDOWN.map((item) => {
+            const Icon = item.icon;
             return (
               <div
-                key={mod.title}
+                key={item.title}
                 className="p-4 bg-slate-50 dark:bg-[#161F33] border border-slate-200/80 dark:border-slate-800 rounded-2xl flex items-start gap-3"
               >
                 <div className="w-9 h-9 rounded-xl bg-amber-400/15 text-amber-600 dark:text-[#FACC15] border border-amber-400/30 flex items-center justify-center shrink-0 mt-0.5">
                   <Icon className="w-4 h-4" />
                 </div>
-                <div className="space-y-1">
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                    {mod.title}
-                  </h3>
+                <div className="space-y-1 min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                      {item.title}
+                    </h3>
+                    <span className="text-xs font-extrabold text-amber-600 dark:text-[#FACC15] tabular-nums shrink-0">
+                      {formatKES(item.amountKES)} ({item.percent})
+                    </span>
+                  </div>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    {mod.description}
+                    {item.description}
                   </p>
                 </div>
               </div>
@@ -293,19 +315,19 @@ export const VerificationPage = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="p-5 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl space-y-2 shadow-sm">
           <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Before KSh 100 Training Fee
+            Prior to {formatKES(TUITION_FEE_KES)} Tuition Settlement
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            Training modules and live task queues remain locked until the one-time KSh 100 M-Pesa training fee is paid.
+            Training labs, graded calibration checks, and verified queue eligibility remain restricted until tuition is settled.
           </p>
         </div>
 
         <div className="p-5 bg-white dark:bg-[#111827] border border-emerald-500/35 rounded-3xl space-y-2 shadow-sm">
           <div className="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-            After Training (Real Work Unlocked)
+            Upon Tuition Settlement &amp; Training (Tier 2)
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            Finish training and go straight to real native-language tasks, earning real KSh per sentence with payouts available.
+            Full access to instructional modules, quality calibration feedback, and qualified production queues once benchmarks are passed.
           </p>
         </div>
       </div>

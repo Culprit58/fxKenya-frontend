@@ -1,0 +1,19 @@
+<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="ring" x1="16" y1="16" x2="104" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FACC15" />
+      <stop offset="55%" stop-color="#F9572A" />
+      <stop offset="100%" stop-color="#EA580C" />
+    </linearGradient>
+    <linearGradient id="africa" x1="36" y1="28" x2="84" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FACC15" />
+      <stop offset="100%" stop-color="#F9572A" />
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="#0F172A" />
+  <circle cx="94" cy="26" r="4" fill="#10B981" />
+  <circle cx="22" cy="54" r="3.5" fill="#10B981" />
+  <path d="M60 20C37.9 20 20 37.9 20 60C20 68.55 22.68 76.47 27.25 82.97L22 97L36.8 92.2C43.47 97.11 51.42 100 60 100C82.1 100 100 82.1 100 60C100 37.9 82.1 20 60 20Z" stroke="url(#ring)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M55 31C62 31 68 34 72 39L79 49C81 52 81.5 55.5 80 59L75 70C73.5 73.5 72.5 77 72 81L70.5 89C70 92.5 66.5 95 63 95C60.2 95 57.5 93 56.2 90.2L53 82.5C51.5 79 49 77 45.5 76.2L39 74.8C35 74 32.5 70 33.2 66L35 56C35.6 52.5 34.4 49 32.2 46.2L29.5 42.8C27 39.5 27.6 34.8 31 32.4L39 27C43.6 24 49.2 31 55 31Z" fill="#111827" stroke="url(#africa)" stroke-width="3.5" stroke-linejoin="round" />
+  <path d="M35 60H43L47 49L52 72L57 44L62 74L67 52L71 60H82" stroke="#FACC15" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

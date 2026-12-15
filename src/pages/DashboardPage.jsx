@@ -15,6 +15,10 @@ import {
   TrendingUp,
   Trophy,
   Wallet,
+  ShieldCheck,
+  Users,
+  Layers,
+  Sparkles,
 } from 'lucide-react';
 
 const API_BASE_URL =
@@ -219,6 +223,11 @@ export const DashboardPage = ({ onNavigate }) => {
       availableBalance,
       equity,
       todayPnL,
+      totalDeposited: liveData.totalDeposited ?? 0,
+      totalWithdrawn: liveData.totalWithdrawn ?? 0,
+      referralBalanceKES: liveData.referralBalanceKES ?? 0,
+      bonusBalanceKES: liveData.bonusBalanceKES ?? 0,
+      verifiedReferralsCount: liveData.verifiedReferralsCount ?? 0,
     };
   }, [liveData, currentBalance, isRealMode]);
 
@@ -228,36 +237,20 @@ export const DashboardPage = ({ onNavigate }) => {
   const ringOffset = ringCircumference - (progressPercent / 100) * ringCircumference;
 
   return (
-    <div className="min-h-full bg-[#F5F7FB] dark:bg-[#070B14] text-[#0F172A] dark:text-white p-3 sm:p-6 transition-colors duration-200">
+    <div className="min-h-full bg-[#F4F6FA] dark:bg-[#060911] text-[#0F172A] dark:text-white p-3 sm:p-6 transition-colors duration-200">
       <div className="max-w-7xl mx-auto space-y-5">
-        {/* Hero Banner Card */}
-        <div className="relative isolate overflow-hidden rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-slate-100 dark:bg-[#0B101D] shadow-sm">
-          {/* Clear, crisp background photo layer */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none select-none absolute inset-0 overflow-hidden"
-          >
-            <img
-              src="/training.jpg"
-              alt=""
-              loading="eager"
-              decoding="async"
-              className="h-full w-full object-cover object-[70%_center] sm:object-center opacity-100"
-            />
-            <svg
-              viewBox="0 0 120 120"
-              className="hidden sm:block absolute right-6 top-6 w-24 h-24 text-[#FACC15]/30 drop-shadow"
-              fill="currentColor"
-            >
-              <path d="M54 10c11 0 21 5 27 13l11 15c3 4 4 9 2 14l-7 17c-2 5-3 10-4 16l-2 15c-1 5-6 9-11 9-4 0-8-3-10-7l-5-12c-2-5-6-8-11-9l-10-2c-6-1-10-7-9-13l3-15c1-5-1-10-4-14l-5-6c-4-5-3-12 2-16l12-9c6-4 12-6 19-6z" />
-            </svg>
-          </div>
+        {/* Institutional Hero Banner Card (Image Removed) */}
+        <div className="relative isolate overflow-hidden rounded-3xl border border-slate-200/90 dark:border-slate-800/90 bg-white/95 dark:bg-[#0D1322]/90 backdrop-blur-xl shadow-sm">
+          <div className="h-1 w-full bg-gradient-to-r from-amber-500 via-[#FACC15] to-emerald-500" />
 
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 sm:p-8">
-            {/* Readable text container with adaptive backdrop so the image stays clear */}
-            <div className="space-y-3 max-w-xl rounded-2xl bg-white/88 dark:bg-[#070B14]/82 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 p-4 sm:p-5 shadow-md">
+            <div className="space-y-3.5 max-w-2xl">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-900/5 dark:bg-white/10 text-slate-800 dark:text-slate-100">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/10 dark:bg-[#FACC15]/10 text-amber-800 dark:text-[#FACC15] border border-amber-500/25">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  Contributor Command Center
+                </span>
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-[#121A2E] text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-800">
                   Balance:{' '}
                   <strong className="ml-1 font-extrabold text-slate-950 dark:text-white">
                     {formatKES(metrics.equity)}
@@ -272,10 +265,10 @@ export const DashboardPage = ({ onNavigate }) => {
                 </span>
               </h1>
 
-              <p className="text-sm sm:text-base font-medium text-slate-700 dark:text-slate-200 max-w-md leading-relaxed">
+              <p className="text-sm sm:text-base font-medium text-slate-600 dark:text-slate-300 max-w-xl leading-relaxed">
                 {isPhoneVerified
-                  ? 'Your African language skills create real opportunities.'
-                  : 'Your African language journey is on track.'}
+                  ? 'Your African language and data annotation credentials are active. Review your allocated queues, track daily earnings, and complete verified production batches.'
+                  : 'Complete your training onboarding and verification step to unlock structured AI annotation modules and live task queues.'}
               </p>
 
               <div className="pt-1 flex flex-wrap items-center gap-3">
@@ -284,57 +277,80 @@ export const DashboardPage = ({ onNavigate }) => {
                   onClick={() =>
                     guardedNavigate(isPhoneVerified ? 'trade' : 'verification')
                   }
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#FACC15] hover:bg-[#EAB308] text-slate-950 font-extrabold text-sm shadow-md shadow-amber-500/20 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#FACC15] hover:bg-[#EAB308] text-slate-950 font-extrabold text-sm shadow-sm transition-all cursor-pointer"
                 >
                   <span>
-                    {isPhoneVerified ? 'Explore Tasks' : 'Continue Training'}
+                    {isPhoneVerified ? 'Open Workspace' : 'Continue Training'}
                   </span>
                   <ArrowRight className="w-4 h-4" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    guardedNavigate(isPhoneVerified ? 'tasks' : 'verification')
+                  }
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 dark:bg-[#121A2E] dark:hover:bg-[#18223A] text-slate-800 dark:text-slate-100 font-bold text-sm border border-slate-200/90 dark:border-slate-800 transition-colors cursor-pointer"
+                >
+                  <Layers className="w-4 h-4 text-amber-600 dark:text-[#FACC15]" />
+                  <span>Browse Task Tracks</span>
                 </button>
               </div>
 
               {lockNotice && (
-                <div className="flex items-start gap-2 rounded-2xl bg-rose-500/15 border border-rose-500/35 px-3.5 py-2.5 text-xs font-semibold text-rose-800 dark:text-rose-200">
+                <div className="flex items-start gap-2 rounded-2xl bg-rose-500/10 border border-rose-500/30 px-3.5 py-2.5 text-xs font-semibold text-rose-800 dark:text-rose-200">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
                   <span>{lockNotice}</span>
                 </div>
               )}
             </div>
 
-            <div className="hidden md:flex items-center gap-4 rounded-2xl bg-white/90 dark:bg-[#111827]/88 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 p-4 shadow-md max-w-xs">
-              <div className="w-12 h-12 rounded-2xl bg-[#FACC15] text-slate-950 flex items-center justify-center shrink-0 shadow-sm">
-                <GraduationCap className="w-6 h-6" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 w-full lg:w-72 shrink-0">
+              <div className="flex items-center gap-3.5 rounded-2xl bg-slate-50/90 dark:bg-[#121A2E]/90 border border-slate-200/90 dark:border-slate-800 p-4">
+                <div className="w-11 h-11 rounded-2xl bg-[#FACC15] text-slate-950 flex items-center justify-center shrink-0">
+                  <GraduationCap className="w-5 h-5" />
+                </div>
+                <div className="space-y-0.5 min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-[#FACC15]">
+                    AfriLugha Standing
+                  </p>
+                  <p className="text-sm font-bold text-slate-950 dark:text-white truncate">
+                    {isPhoneVerified
+                      ? 'Certified Contributor'
+                      : 'Contributor Onboarding'}
+                  </p>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                    {isPhoneVerified
+                      ? 'Eligible for paid production queues'
+                      : 'Verification required for full access'}
+                  </p>
+                </div>
               </div>
-              <div className="space-y-0.5">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-[#FACC15]">
-                  AfriLugha AI
-                </p>
-                <p className="text-sm font-bold text-slate-900 dark:text-white">
-                  {isPhoneVerified
-                    ? 'Certified Contributor'
-                    : 'Contributor Onboarding'}
-                </p>
-                <p className="text-xs text-slate-600 dark:text-slate-300">
-                  {isPhoneVerified
-                    ? 'Qualified for paid language tasks'
-                    : 'Complete training to unlock tasks'}
-                </p>
+
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50/90 dark:bg-[#121A2E]/90 border border-slate-200/90 dark:border-slate-800 px-4 py-3 text-xs">
+                <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
+                  <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span className="font-semibold">Verified Referrals</span>
+                </div>
+                <span className="font-extrabold text-slate-950 dark:text-white tabular-nums">
+                  {metrics.verifiedReferralsCount}
+                </span>
               </div>
             </div>
           </div>
 
-          {/* KPI / Status Row Overlapping Bottom of Hero */}
+          {/* KPI / Status Row */}
           <div className="relative z-10 px-4 sm:px-6 pb-5">
             {!isPhoneVerified ? (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/95 dark:bg-[#111827]/95 backdrop-blur-sm border border-slate-200/90 dark:border-slate-800 p-4 shadow-sm">
+                <div className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50/90 dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 p-4">
                   <div className="flex items-center gap-3.5">
                     <div className="w-11 h-11 rounded-xl bg-amber-400/20 text-amber-700 dark:text-[#FACC15] flex items-center justify-center shrink-0">
                       <Wallet className="w-5 h-5" />
                     </div>
                     <div>
                       <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
-                         Balance
+                        Available Balance
                       </p>
                       <p className="text-lg font-extrabold text-slate-900 dark:text-white">
                         {formatKES(metrics.availableBalance)}
@@ -350,7 +366,7 @@ export const DashboardPage = ({ onNavigate }) => {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/95 dark:bg-[#111827]/95 backdrop-blur-sm border border-slate-200/90 dark:border-slate-800 p-4 shadow-sm">
+                <div className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50/90 dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 p-4">
                   <div className="flex items-center gap-3.5">
                     <div className="w-11 h-11 rounded-xl bg-slate-900/10 dark:bg-emerald-500/15 text-slate-800 dark:text-emerald-400 flex items-center justify-center shrink-0">
                       <GraduationCap className="w-5 h-5" />
@@ -376,10 +392,10 @@ export const DashboardPage = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => guardedNavigate('tasks')}
-                  className="text-left flex items-center justify-between gap-3 rounded-2xl bg-white/95 dark:bg-[#111827]/95 backdrop-blur-sm border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 shadow-sm transition-colors cursor-pointer"
+                  className="text-left flex items-center justify-between gap-3 rounded-2xl bg-slate-50/90 dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-3.5">
-                    <div className="w-11 h-11 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-500/30">
+                    <div className="w-11 h-11 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
                       <Play className="w-4 h-4 fill-current ml-0.5" />
                     </div>
                     <div>
@@ -402,7 +418,7 @@ export const DashboardPage = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => guardedNavigate('wallet')}
-                  className="text-left flex items-center gap-3.5 rounded-2xl bg-white/95 dark:bg-[#111827]/95 backdrop-blur-sm border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 shadow-sm transition-colors cursor-pointer"
+                  className="text-left flex items-center gap-3.5 rounded-2xl bg-slate-50/90 dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 transition-colors cursor-pointer"
                 >
                   <div className="w-11 h-11 rounded-xl bg-amber-400/20 text-amber-700 dark:text-[#FACC15] flex items-center justify-center shrink-0">
                     <TrendingUp className="w-5 h-5" />
@@ -430,9 +446,9 @@ export const DashboardPage = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => guardedNavigate('training')}
-                  className="text-left flex items-center gap-3.5 rounded-2xl bg-white/95 dark:bg-[#111827]/95 backdrop-blur-sm border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 shadow-sm transition-colors cursor-pointer"
+                  className="text-left flex items-center gap-3.5 rounded-2xl bg-slate-50/90 dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 transition-colors cursor-pointer"
                 >
-                  <div className="w-11 h-11 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-500/30">
+                  <div className="w-11 h-11 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
                     <Check className="w-5 h-5 stroke-[2.5]" />
                   </div>
                   <div>
@@ -448,7 +464,7 @@ export const DashboardPage = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => guardedNavigate('tasks')}
-                  className="text-left flex items-center gap-3.5 rounded-2xl bg-white/95 dark:bg-[#111827]/95 backdrop-blur-sm border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 shadow-sm transition-colors cursor-pointer"
+                  className="text-left flex items-center gap-3.5 rounded-2xl bg-slate-50/90 dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 hover:border-[#FACC15] p-4 transition-colors cursor-pointer"
                 >
                   <div className="w-11 h-11 rounded-xl bg-amber-400/20 text-amber-700 dark:text-[#FACC15] flex items-center justify-center shrink-0">
                     <Star className="w-5 h-5 fill-current" />
@@ -469,10 +485,16 @@ export const DashboardPage = ({ onNavigate }) => {
 
         {/* Middle Bento Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-5 rounded-3xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
-            <h2 className="text-base font-extrabold text-slate-900 dark:text-white mb-4">
-              Your Progress
-            </h2>
+          <div className="lg:col-span-5 rounded-3xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between gap-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+                Qualification &amp; Progress
+              </h2>
+              <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                {isPhoneVerified ? '3 of 3 Milestones' : 'Onboarding Stage'}
+              </span>
+            </div>
+
             <div className="flex items-center gap-5 sm:gap-6">
               <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
                 <svg className="w-28 h-28 -rotate-90" viewBox="0 0 112 112">
@@ -524,38 +546,69 @@ export const DashboardPage = ({ onNavigate }) => {
                 </li>
               </ul>
             </div>
+
+            <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-200/80 dark:border-slate-800 text-xs">
+              <div className="p-2.5 rounded-2xl bg-slate-50 dark:bg-[#161F33]">
+                <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                  Referral &amp; Bonus
+                </p>
+                <p className="font-extrabold text-slate-900 dark:text-white mt-0.5 tabular-nums">
+                  {formatKES(metrics.referralBalanceKES + metrics.bonusBalanceKES)}
+                </p>
+              </div>
+              <div className="p-2.5 rounded-2xl bg-slate-50 dark:bg-[#161F33]">
+                <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                  Total Withdrawn
+                </p>
+                <p className="font-extrabold text-slate-900 dark:text-white mt-0.5 tabular-nums">
+                  {formatKES(metrics.totalWithdrawn)}
+                </p>
+              </div>
+            </div>
           </div>
 
-          <div className="lg:col-span-4 rounded-3xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
-            <h2 className="text-base font-extrabold text-slate-900 dark:text-white mb-3">
-              Quick Actions
-            </h2>
-            <div className="space-y-2.5">
-              <button
-                type="button"
-                onClick={() =>
-                  guardedNavigate(isPhoneVerified ? 'trade' : 'verification')
-                }
-                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-[#FACC15] hover:bg-[#EAB308] text-slate-950 font-extrabold text-sm transition-colors cursor-pointer"
-              >
-                <span className="w-6 h-6 rounded-lg bg-slate-950/10 flex items-center justify-center">
-                  <Play className="w-3.5 h-3.5 fill-current" />
-                </span>
-                <span>{isPhoneVerified ? 'Start Tasks' : 'Start Training'}</span>
-              </button>
+          <div className="lg:col-span-4 rounded-3xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between gap-4">
+            <div className="space-y-3">
+              <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+                Quick Actions
+              </h2>
+              <div className="space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    guardedNavigate(isPhoneVerified ? 'trade' : 'verification')
+                  }
+                  className="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-[#FACC15] hover:bg-[#EAB308] text-slate-950 font-extrabold text-sm transition-colors cursor-pointer"
+                >
+                  <span className="w-6 h-6 rounded-lg bg-slate-950/10 flex items-center justify-center">
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                  </span>
+                  <span>{isPhoneVerified ? 'Start Tasks' : 'Start Training'}</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={() =>
-                  guardedNavigate(isPhoneVerified ? 'verification' : 'trade')
-                }
-                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 dark:bg-[#161F33] dark:hover:bg-[#1E293B] text-slate-800 dark:text-slate-100 font-bold text-sm border border-slate-200/80 dark:border-slate-700/70 transition-colors cursor-pointer"
-              >
-                <span className="w-6 h-6 rounded-lg bg-amber-400/20 text-amber-700 dark:text-[#FACC15] flex items-center justify-center">
-                  <ClipboardList className="w-3.5 h-3.5" />
-                </span>
-                <span>{isPhoneVerified ? 'View Training' : 'View Tasks'}</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    guardedNavigate(isPhoneVerified ? 'verification' : 'trade')
+                  }
+                  className="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 dark:bg-[#161F33] dark:hover:bg-[#1E293B] text-slate-800 dark:text-slate-100 font-bold text-sm border border-slate-200/80 dark:border-slate-700/70 transition-colors cursor-pointer"
+                >
+                  <span className="w-6 h-6 rounded-lg bg-amber-400/20 text-amber-700 dark:text-[#FACC15] flex items-center justify-center">
+                    <ClipboardList className="w-3.5 h-3.5" />
+                  </span>
+                  <span>{isPhoneVerified ? 'View Training' : 'View Tasks'}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-slate-50 dark:bg-[#161F33] border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-1">
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-900 dark:text-white">
+                <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-[#FACC15]" />
+                <span>Quality &amp; Calibration Standard</span>
+              </div>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                Consistent accuracy across voice prompts, transcription, and NLP tagging keeps your account prioritized for active batches.
+              </p>
             </div>
           </div>
 

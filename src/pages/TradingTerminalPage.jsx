@@ -15,10 +15,13 @@ import {
   ShieldCheck,
   Briefcase,
   Award,
+  Scan,
+  Box,
+  Film,
 } from 'lucide-react';
 
 const DEFAULT_WIN_PROBABILITY = 0.5;
-const RATE_PER_SENTENCE_KES = 20;
+const RATE_PER_TASK_UNIT_KES = 20;
 
 export const TRADE_TYPE_CATEGORIES = [
   {
@@ -51,200 +54,280 @@ export const TRADE_TYPE_CATEGORIES = [
 const TASK_SCENARIOS = [
   {
     id: 'task-translation-idioms',
-    track: 'Text Tasks · Translation',
+    track: 'Translation & Localization',
     level: '100% Demand',
-    rewardKES: RATE_PER_SENTENCE_KES,
-    duration: '~ 5 min · 90% Accuracy',
+    rewardKES: RATE_PER_TASK_UNIT_KES,
+    duration: '~ 5 min · 95% QA Target',
     icon: Languages,
-    title: 'Non-Literal Swahili & Dialect Localization',
+    title: 'Idiomatic Translation & Cultural Localization',
     summary:
-      'Preserve cultural nuance, register, and subtle speaker intent when translating idiomatic expressions without word-for-word literalism.',
+      'Translate source prompts into natural Swahili, Kikuyu, Kalenjin, Dholuo, or English while preserving idiomatic meaning, register, and intent instead of word-for-word literalism.',
     rules: [
-      'Avoid literal translations when a natural equivalent exists in the target language.',
-      'Flag ambiguous homonyms or regional slang shifts before submitting.',
-      'Keep numbers, names, and context consistent with the source prompt.',
+      'Avoid literal word-by-word translations when an idiomatic or natural equivalent conveys the true meaning.',
+      'Preserve numbers, named entities, and tense/aspect markers accurately.',
+      'Flag regional slang or cultural metaphors that need context notes for downstream NLP models.',
     ],
     check: {
       prompt:
-        'Source (Swahili): "Aliingia mitini ghafla baada ya mkutano." What is the best localization approach for a conversational dataset?',
+        'Source (Swahili): "Aliingia mitini ghafla baada ya mkutano." Which training submission best serves a conversational translation dataset?',
       options: [
         {
           id: 'a',
           label: 'Translate literally as "He entered into the trees suddenly after the meeting."',
           correct: false,
-          feedback: '"Kuingia mitini" is idiomatic for disappearing/fleeing—literal translation loses meaning.',
+          feedback: '"Kuingia mitini" is an idiom meaning to disappear or flee—literal translation distorts the meaning.',
         },
         {
           id: 'b',
-          label: 'Render naturally as "He suddenly disappeared after the meeting" and note the idiom.',
+          label: 'Translate naturally as "He suddenly disappeared after the meeting" and tag the idiom.',
           correct: true,
-          feedback: 'Accurate—captures the idiomatic meaning naturally for the dataset.',
+          feedback: 'Accurate—captures natural idiomatic meaning while preserving "ghafla" (suddenly).',
         },
         {
           id: 'c',
-          label: 'Drop the word "ghafla" to keep the sentence shorter.',
+          label: 'Drop "ghafla" to make the English sentence shorter.',
           correct: false,
-          feedback: 'Omitting "ghafla" removes key temporal/urgency context.',
+          feedback: 'Omitting "ghafla" drops important temporal/urgency information.',
         },
       ],
     },
   },
   {
     id: 'task-voice-acoustic',
-    track: 'Voice Tasks · Recording',
+    track: 'Voice & Speech Recording',
     level: '100% Demand',
-    rewardKES: RATE_PER_SENTENCE_KES,
-    duration: '~ 5 min · 95% Accuracy',
+    rewardKES: RATE_PER_TASK_UNIT_KES,
+    duration: '~ 5 min · 95% QA Target',
     icon: Mic,
-    title: 'Noisy Environment & Code-Switching Speech Rules',
+    title: 'Speech Recording, Mic Hygiene & Acoustic Quality',
     summary:
-      'Handle overlapping speech, background chatter, and Swahili-English code-switching cleanly without clipping or filler distortion.',
+      'Record crisp, intelligible voice prompts for ASR and TTS datasets by controlling room acoustics, speaking distance, pacing, and code-switching boundaries.',
     rules: [
-      'Re-record or skip clips with heavy background noise drowning out consonants.',
-      'Enunciate numerals, names, and syllables clearly.',
-      'Keep pacing natural so speech boundaries remain clean.',
+      'Record in a quiet space free of heavy background noise, echo, or mic clipping.',
+      'Speak at a steady, natural pace and articulate numerals, names, and syllables clearly.',
+      'Re-record immediately if a clip is cut off, distorted, or misread.',
     ],
     check: {
       prompt:
-        'A voice prompt contains heavy street traffic that masks key syllables in the speaker’s answer. What should you do?',
+        'During a voice recording batch, loud street traffic overlaps with key syllables of your spoken prompt. What is the proper action?',
       options: [
         {
           id: 'a',
-          label: 'Submit anyway since the speaker started talking.',
+          label: 'Submit the clip anyway since the recording started on time.',
           correct: false,
-          feedback: 'Obscured speech degrades acoustic datasets.',
+          feedback: 'Masked syllables and heavy noise degrade speech recognition training data.',
         },
         {
           id: 'b',
-          label: 'Re-record in a quieter spot or mark the sample unusable per guidelines.',
+          label: 'Pause, move to a quieter spot or wait for quiet, and re-record cleanly.',
           correct: true,
-          feedback: 'Correct—clean audio signal is essential for voice data.',
+          feedback: 'Correct—clean audio signal and clear articulation are required for acoustic quality.',
         },
         {
           id: 'c',
-          label: 'Speak much faster to finish before traffic passes.',
+          label: 'Whisper the rest of the sentence so the mic does not pick up traffic.',
           correct: false,
-          feedback: 'Rushing harms articulation and segmentation quality.',
+          feedback: 'Whispering lowers signal-to-noise ratio and alters normal phonetic articulation.',
         },
       ],
     },
   },
   {
     id: 'task-transcription-edge',
-    track: 'Data Tasks · Transcription',
+    track: 'Verbatim Transcription & Diarization',
     level: '100% Demand',
-    rewardKES: RATE_PER_SENTENCE_KES,
-    duration: '~ 10 min · 95% Accuracy',
+    rewardKES: RATE_PER_TASK_UNIT_KES,
+    duration: '~ 8 min · 95% QA Target',
     icon: FileAudio,
-    title: 'Verbatim Edge Cases, False Starts & Punctuation',
+    title: 'Verbatim Transcription, False Starts & Speaker Turns',
     summary:
-      'Distinguish verbatim speech logs from normalized text while handling false starts, self-corrections, and pauses accurately.',
+      'Transcribe spoken audio accurately according to verbatim vs. normalized guidelines, handling self-corrections, filler markers, and speaker turn boundaries.',
     rules: [
-      'Follow the active queue rule on false starts vs. clean final phrasing.',
-      'Do not invent words where audio cuts out; use approved markers.',
-      'Match punctuation to actual spoken cadence.',
+      'Follow the batch specification on self-corrections, hesitations, and approved non-speech tags.',
+      'Never guess or invent words where audio is unintelligible; use approved uncertainty markers.',
+      'Keep speaker labels and punctuation aligned with actual spoken phrasing.',
     ],
     check: {
       prompt:
-        'Speaker says: "Nataka—samahani, ninahitaji stakabadhi ya leo." What is best when verbatim self-corrections are required?',
+        'Speaker says: "Nataka—samahani, ninahitaji stakabadhi ya leo." In a verbatim transcription task with self-corrections preserved, what should you output?',
       options: [
         {
           id: 'a',
           label: 'Delete "Nataka—" and write only "ninahitaji stakabadhi ya leo."',
           correct: false,
-          feedback: 'Dropping the false start violates verbatim self-correction rules.',
+          feedback: 'Removing the false start alters verbatim speech logs when self-corrections are required.',
         },
         {
           id: 'b',
-          label: 'Preserve the self-correction cleanly according to the transcription spec.',
+          label: 'Keep the self-correction cleanly formatted per the batch transcription specification.',
           correct: true,
-          feedback: 'Spot on—retaining structured self-corrections preserves speaker accuracy.',
+          feedback: 'Spot on—retaining structured self-corrections matches what was actually spoken.',
         },
         {
           id: 'c',
-          label: 'Translate the sentence into English instead.',
+          label: 'Translate the audio into English instead of transcribing it.',
           correct: false,
-          feedback: 'Transcription tasks must stay in the source spoken language.',
+          feedback: 'Transcription tasks must stay in the spoken source language unless translation is requested.',
         },
       ],
     },
   },
   {
-    id: 'task-intent-tone',
-    track: 'Text Tasks · Intent & Tone',
+    id: 'task-intent-ner-tagging',
+    track: 'NLP · Intent, Sentiment & NER',
     level: '100% Demand',
-    rewardKES: RATE_PER_SENTENCE_KES,
-    duration: '~ 8 min · 92% Accuracy',
+    rewardKES: RATE_PER_TASK_UNIT_KES,
+    duration: '~ 7 min · 92% QA Target',
     icon: Tag,
-    title: 'Sarcasm, Politeness & Subtle Intent Disambiguation',
+    title: 'Intent Classification, Sentiment & Named Entities (NER)',
     summary:
-      'Separate literal wording from pragmatic intent when speakers use polite phrasing to express frustration or dry humor.',
+      'Label user intent, emotional tone, and named entity spans (people, places, dates, amounts) by reading full sentence context rather than relying on isolated keywords.',
     rules: [
-      'Evaluate full sentence context rather than isolated keywords.',
-      'Distinguish genuine requests from rhetorical or sarcastic remarks.',
-      'Apply consistent tone labels across multi-turn prompts.',
+      'Read the entire utterance to catch sarcasm, polite complaints, or indirect requests.',
+      'Set exact entity span boundaries without trailing punctuation or extra spaces.',
+      'Apply consistent label definitions across every item in the batch.',
     ],
     check: {
       prompt:
-        'Message: "Asante sana kwa kuchelewesha tena." Spoken with a sharp, annoyed tone—what is the primary tone signal?',
+        'Message: "Asante sana kwa kuchelewesha tena." Delivered with an annoyed tone—how should you label the sentiment/intent?',
       options: [
         {
           id: 'a',
-          label: 'Gratitude / Praise',
+          label: 'Positive gratitude / praise because "Asante sana" appears in the text.',
           correct: false,
-          feedback: 'Surface words say "thank you," but the context signals frustration/sarcasm.',
+          feedback: 'Keyword matching misses sarcasm—the context indicates a complaint over a delay.',
         },
         {
           id: 'b',
-          label: 'Frustration / Sarcasm',
+          label: 'Negative / complaint or frustration due to the delay context.',
           correct: true,
-          feedback: 'Correct—recognizing sarcastic or frustrated tone prevents mislabeling complaints.',
+          feedback: 'Correct—full context reveals frustration over being delayed again.',
         },
         {
           id: 'c',
-          label: 'Neutral Greeting',
+          label: 'Location entity tag on "Asante."',
           correct: false,
-          feedback: 'Complaining about a delay is not a neutral greeting.',
+          feedback: '"Asante" is a greeting/expression of thanks, not a location entity.',
         },
       ],
     },
   },
   {
-    id: 'task-ai-grading',
-    track: 'Other Tasks · AI Grading',
+    id: 'task-2d-3d-segmentation',
+    track: 'Computer Vision · 2D/3D & LiDAR',
     level: '100% Demand',
-    rewardKES: RATE_PER_SENTENCE_KES,
-    duration: '~ 10 min · 95% Accuracy',
-    icon: Sparkles,
-    title: 'Hallucination & Unnatural Phrasing Audits in Responses',
+    rewardKES: RATE_PER_TASK_UNIT_KES,
+    duration: '~ 10 min · 95% QA Target',
+    icon: Scan,
+    title: '2D Bounding Boxes, Segmentation & 3D LiDAR Cuboids',
     summary:
-      'Catch fluent-sounding responses that sound unnatural in local languages or fabricate unsupported facts.',
+      'Annotate 2D bounding boxes, polygon masks, and 3D bounding cuboids/point clouds with tight object boundaries, accurate heading/orientation, and occlusion flags.',
     rules: [
-      'Check factual accuracy and cultural grounding—do not reward smooth grammar alone.',
-      'Penalize stilted phrasing when natural local phrasing is expected.',
-      'Score helpfulness and completeness against the user’s actual question.',
+      'Align 2D boxes and polygons tightly around the visible object extent without excessive padding.',
+      'Orient 3D cuboids along the object’s true heading/facing direction and verify point cloud coverage.',
+      'Mark occlusion and truncation attributes accurately when objects are partially blocked.',
     ],
     check: {
       prompt:
-        'A response uses stiff, unnatural phrasing and invents an unverified claim. How should you grade it?',
+        'A vehicle in a 3D LiDAR/camera frame is partially behind a roadside structure. What is best practice for cuboid and attribute labeling?',
       options: [
         {
           id: 'a',
-          label: 'Give top marks because the sentences are long.',
+          label: 'Skip the vehicle completely even when clear LiDAR points and visible geometry are present.',
           correct: false,
-          feedback: 'Length and fluency do not excuse inaccuracy or unnatural language.',
+          feedback: 'Partially occluded objects with valid points/visibility are critical for perception models.',
         },
         {
           id: 'b',
-          label: 'Score it low and flag both the unnatural phrasing and factual error.',
+          label: 'Fit the 3D cuboid to the full vehicle geometry, match heading, and mark occlusion accurately.',
           correct: true,
-          feedback: 'Right—accurate grading flags both linguistic awkwardness and inaccuracies.',
+          feedback: 'Correct—accurate 3D extent, heading, and occlusion metadata keep perception labels reliable.',
         },
         {
           id: 'c',
-          label: 'Ignore the factual error if the tone sounds polite.',
+          label: 'Label it as a pedestrian because only part of the vehicle is visible.',
           correct: false,
-          feedback: 'Politeness does not make an inaccurate answer helpful.',
+          feedback: 'Object class must match the actual entity type, not partial visibility.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'task-video-tracking',
+    track: 'Video & Temporal Tracking',
+    level: '100% Demand',
+    rewardKES: RATE_PER_TASK_UNIT_KES,
+    duration: '~ 8 min · 94% QA Target',
+    icon: Film,
+    title: 'Multi-Object Video Tracking & Action Timestamps',
+    summary:
+      'Maintain consistent object IDs across video frames and mark accurate start/end timestamps for events and actions.',
+    rules: [
+      'Keep the same object ID across frames when a target briefly passes behind an obstacle.',
+      'Assign a new ID only if a distinct object enters or a track is genuinely lost and ambiguous.',
+      'Trim action start and end timestamps to the exact frame where the action begins and ends.',
+    ],
+    check: {
+      prompt:
+        'A cyclist crosses behind a pole for 6 frames and emerges on the other side. How should you handle tracking IDs?',
+      options: [
+        {
+          id: 'a',
+          label: 'Assign a brand-new ID after the pole and ignore the earlier track.',
+          correct: false,
+          feedback: 'Fragmenting IDs across brief occlusions breaks continuous trajectory tracking.',
+        },
+        {
+          id: 'b',
+          label: 'Preserve the same object ID across the brief occlusion and keep the box aligned.',
+          correct: true,
+          feedback: 'Right—maintaining identity continuity across short occlusions ensures clean video tracks.',
+        },
+        {
+          id: 'c',
+          label: 'Delete all frames before the pole.',
+          correct: false,
+          feedback: 'Valid earlier frames should remain annotated.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'task-ai-grading-rlhf',
+    track: 'RLHF & AI Response Grading',
+    level: '100% Demand',
+    rewardKES: RATE_PER_TASK_UNIT_KES,
+    duration: '~ 8 min · 95% QA Target',
+    icon: Sparkles,
+    title: 'AI Response Grading, Factuality & Preference Ranking',
+    summary:
+      'Evaluate AI assistant outputs for factual accuracy, cultural/linguistic naturalness, instruction following, and safety—never letting smooth grammar mask hallucinations.',
+    rules: [
+      'Verify factual claims and local cultural accuracy before scoring helpfulness high.',
+      'Penalize unnatural, robotic, or stiff phrasing in native/local language responses.',
+      'Rank candidate responses against the rubric criteria and provide concise justification when required.',
+    ],
+    check: {
+      prompt:
+        'An AI response sounds polite and grammatically smooth, but states a fabricated fact and uses stiff, unnatural phrasing. How should you grade it?',
+      options: [
+        {
+          id: 'a',
+          label: 'Rate it highly because the tone is polite and the sentences are well-formed.',
+          correct: false,
+          feedback: 'Polite tone and smooth syntax do not make fabricated claims or unnatural phrasing accurate.',
+        },
+        {
+          id: 'b',
+          label: 'Score it low and flag both the factual hallucination and unnatural phrasing.',
+          correct: true,
+          feedback: 'Correct—catching both factual errors and unnatural phrasing is core to quality RLHF grading.',
+        },
+        {
+          id: 'c',
+          label: 'Mark it accurate if it answers only part of the prompt.',
+          correct: false,
+          feedback: 'Hallucinations and missing core requirements must be reflected in your rubric score.',
         },
       ],
     },
@@ -315,13 +398,13 @@ export const TradingTerminalPage = () => {
           </div>
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-700 dark:text-[#FACC15] text-[11px] font-bold uppercase tracking-wider">
-              <span>AfriLugha • Real Tasks Workspace</span>
+              <span>AfriLugha • Multi-Task Training &amp; Practice</span>
             </div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              Tasks Workspace
+              Task Training Lessons &amp; Practice
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
-              Complete real native-language tasks at {formatKES(RATE_PER_SENTENCE_KES)} per sentence (100% demand) for{' '}
+              Practice real guidelines across translation, voice recording, transcription, NLP tagging, 2D/3D &amp; LiDAR labeling, video tracking, and AI response grading for{' '}
               <strong className="text-slate-700 dark:text-slate-200">
                 {user?.full_name || user?.fullName || 'your contributor profile'}
               </strong>
@@ -331,10 +414,10 @@ export const TradingTerminalPage = () => {
         </div>
 
         {/* Real Stats Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 shrink-0">
+        {/* <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 shrink-0">
           <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#161F33] border border-slate-200/80 dark:border-slate-800">
             <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              Completed Tasks
+              Completed Lessons
             </div>
             <div className="text-base sm:text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">
               {passedCount} / {TASK_SCENARIOS.length}
@@ -343,7 +426,7 @@ export const TradingTerminalPage = () => {
 
           <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#161F33] border border-slate-200/80 dark:border-slate-800">
             <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              Rate / Sentence
+              Lesson Credit
             </div>
             <div className="text-base sm:text-lg font-extrabold text-amber-600 dark:text-[#FACC15] mt-0.5 tabular-nums">
               {formatKES(activeTask.rewardKES)}
@@ -352,7 +435,7 @@ export const TradingTerminalPage = () => {
 
           <div className="col-span-2 sm:col-span-1 p-3.5 rounded-2xl bg-slate-50 dark:bg-[#161F33] border border-slate-200/80 dark:border-slate-800">
             <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              Real Session Earned
+              Session Earned
             </div>
             <div className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-0.5 tabular-nums">
               {formatKES(earnedRealKES)}{' '}
@@ -361,7 +444,7 @@ export const TradingTerminalPage = () => {
               </span>
             </div>
           </div>
-        </div>
+        </div> */}
       </div>
 
       {/* Workspace Split Grid */}
@@ -371,7 +454,7 @@ export const TradingTerminalPage = () => {
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
               <ListChecks className="w-4 h-4 text-amber-500 dark:text-[#FACC15]" />
-              <span>Available Tasks</span>
+              <span>Training Modules ({TASK_SCENARIOS.length})</span>
             </h2>
             <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
               100% Demand
@@ -407,13 +490,13 @@ export const TradingTerminalPage = () => {
                     </div>
                     <div className="min-w-0">
                       <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                        Task 0{idx + 1} · {task.track}
+                        Module 0{idx + 1} · {task.track}
                       </div>
                       <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate mt-0.5">
                         {task.title}
                       </div>
                       <div className="flex items-center gap-2 text-[11px] font-bold text-amber-600 dark:text-[#FACC15] mt-1">
-                        <span>{formatKES(task.rewardKES)} / sentence</span>
+                        <span>{formatKES(task.rewardKES)}</span>
                         <span className="text-slate-400">•</span>
                         <span className="text-emerald-600 dark:text-emerald-400">
                           {task.level}
@@ -440,7 +523,7 @@ export const TradingTerminalPage = () => {
                 Keep going!
               </p>
               <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                Complete more tasks to unlock higher real earning opportunities.
+                Complete each task type module to build multi-queue qualification.
               </p>
             </div>
           </div>
@@ -475,7 +558,7 @@ export const TradingTerminalPage = () => {
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-slate-100 dark:bg-[#1A2236] hover:bg-slate-200/80 dark:hover:bg-[#222C44] text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/70 transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset Task</span>
+                <span>Reset Lesson</span>
               </button>
             </div>
 
@@ -487,7 +570,7 @@ export const TradingTerminalPage = () => {
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#161F33] border border-slate-200/80 dark:border-slate-800 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-extrabold text-slate-900 dark:text-white">
                 <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                <span>Annotation Standards</span>
+                <span>Training Standards &amp; Guidelines</span>
               </div>
               <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
                 {activeTask.rules.map((rule) => (
@@ -503,7 +586,7 @@ export const TradingTerminalPage = () => {
             <div className="space-y-3 pt-1">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-[#FACC15]">
-                  Live Sentence Task ({formatKES(activeTask.rewardKES)})
+                  Practical Lesson Check ({formatKES(activeTask.rewardKES)})
                 </span>
               </div>
 

@@ -4,7 +4,6 @@ import { auth, googleProvider } from '../lib/firebase';
 import { signInWithPopup } from 'firebase/auth';
 import { PhoneVerificationCard } from '../components/auth/PhoneVerificationCard';
 import {
-  TrendingUp,
   Lock,
   Mail,
   AlertCircle,
@@ -14,6 +13,8 @@ import {
   KeyRound,
   ArrowLeft,
   Loader2,
+  Building2,
+  CheckCircle2,
 } from 'lucide-react';
 
 const TRUSTED_DEVICES_STORAGE_KEY = 'fxke_trusted_devices_v1';
@@ -256,17 +257,25 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
 
   if (step === 'phone_verify') {
     return (
-      <div className="min-h-[80vh] flex flex-col items-center justify-center px-4 py-10 gap-3.5 bg-[#F5F7FB] dark:bg-[#070B14] transition-colors duration-200">
+      <div className="min-h-[82vh] flex flex-col items-center justify-center px-4 py-12 gap-4 bg-[#F4F6FA] dark:bg-[#060911] transition-colors duration-200">
+        <div className="w-full max-w-md flex items-center justify-between px-4 py-2.5 rounded-xl bg-white/90 dark:bg-[#0D1322]/90 backdrop-blur-md border border-slate-200/90 dark:border-slate-800/90 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 shadow-xs">
+          <span className="inline-flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
+            <Building2 className="w-3.5 h-3.5 text-amber-600 dark:text-[#FACC15]" />
+            AfriLugha Contributor Registry
+          </span>
+          <span className="text-emerald-700 dark:text-emerald-400">Step 2 of 2</span>
+        </div>
+
         {errorMsg && (
-          <div className="w-full max-w-md flex items-center gap-2.5 px-4 py-3 bg-rose-500/10 border border-rose-500/30 rounded-2xl text-rose-700 dark:text-rose-300 text-xs font-medium shadow-sm">
-            <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
+          <div className="w-full max-w-md flex items-center gap-2.5 px-4 py-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-800 dark:text-rose-200 text-xs font-medium shadow-xs">
+            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         {infoMsg && (
-          <div className="w-full max-w-md flex items-center gap-2.5 px-4 py-3 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl text-emerald-700 dark:text-emerald-300 text-xs font-medium shadow-sm">
-            <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-500" />
+          <div className="w-full max-w-md flex items-center gap-2.5 px-4 py-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-800 dark:text-emerald-200 text-xs font-medium shadow-xs">
+            <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
             <span>{infoMsg}</span>
           </div>
         )}
@@ -286,61 +295,74 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
           }}
         />
 
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
-          <ShieldCheck className="w-3.5 h-3.5 text-amber-500 dark:text-[#FACC15]" />
-          <span>KSh 100 training fee is required</span>
-        </div>
+        <div className="w-full max-w-md flex items-center justify-between pt-1 px-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-amber-600 dark:text-[#FACC15]" />
+            <span>KSh 100 training fee is required</span>
+          </span>
 
-        <button
-          type="button"
-          onClick={() => {
-            if (!isPhoneVerified) {
-              setErrorMsg('Please complete the KSh 100 training fee first to continue.');
-              return;
-            }
-            if (typeof onSuccess === 'function') {
-              onSuccess();
-            }
-          }}
-          className="text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 py-1 px-2 rounded-lg transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Use Another Account</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (!isPhoneVerified) {
+                setErrorMsg('Please complete the KSh 100 training fee first to continue.');
+                return;
+              }
+              if (typeof onSuccess === 'function') {
+                onSuccess();
+              }
+            }}
+            className="font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white inline-flex items-center gap-1 transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Use Another Account</span>
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-[80vh] w-full flex items-center justify-center px-4 py-12 bg-[#F5F7FB] dark:bg-[#070B14] transition-colors duration-200">
-      <div className="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-200">
-        {/* Header */}
-        <div className="px-6 py-6 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/90 dark:bg-[#0B101D] text-center">
-          <div className="inline-flex w-11 h-11 rounded-2xl bg-[#FACC15] items-center justify-center text-slate-950 shadow-md shadow-amber-500/20 mb-3">
-            <TrendingUp className="w-5 h-5 stroke-[2.5]" />
+    <div className="min-h-[82vh] w-full flex items-center justify-center px-4 py-12 bg-[#F4F6FA] dark:bg-[#060911] transition-colors duration-200">
+      <div className="w-full max-w-md bg-white/95 dark:bg-[#0D1322]/90 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800/90 rounded-2xl shadow-[0_20px_50px_rgba(2,6,23,0.12)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.65)] overflow-hidden text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-200">
+        {/* Top Institutional Accent Line */}
+        <div className="h-1 w-full bg-gradient-to-r from-amber-500 via-[#FACC15] to-emerald-500" />
+
+        {/* Institutional Header */}
+        <div className="px-6 pt-6 pb-5 border-b border-slate-200/80 dark:border-slate-800/90 bg-slate-50/70 dark:bg-[#090E1A]/80">
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-600 dark:text-slate-400">
+              <Building2 className="w-3.5 h-3.5 text-amber-600 dark:text-[#FACC15]" />
+              AfriLugha Portal
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
+              <CheckCircle2 className="w-3 h-3" />
+              Encrypted Session
+            </span>
           </div>
-          <h2 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            {step === 'otp' ? 'Two-Factor Authentication' : 'Sign In to AfriLugha'}
+
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-950 dark:text-white tracking-tight">
+            {step === 'otp' ? 'Two-Factor Verification' : 'Contributor Sign In'}
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
             {step === 'otp'
-              ? `Code sent to ${pendingEmail}`
-              : 'Access Paid AI trainings'}
+              ? `Enter the 6-digit security code sent to ${pendingEmail}`
+              : 'Sign in to access your AI annotation training, cohort modules, and workspace.'}
           </p>
         </div>
 
         {/* Body */}
         <div className="p-6 space-y-4">
           {errorMsg && (
-            <div className="flex items-center gap-2.5 p-3 bg-rose-500/10 border border-rose-500/30 rounded-2xl text-rose-700 dark:text-rose-300 text-xs font-medium">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
+            <div className="flex items-start gap-2.5 p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-800 dark:text-rose-200 text-xs font-medium">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           {infoMsg && (
-            <div className="flex items-center gap-2.5 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl text-emerald-700 dark:text-emerald-300 text-xs font-medium">
-              <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-500" />
+            <div className="flex items-start gap-2.5 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-800 dark:text-emerald-200 text-xs font-medium">
+              <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
               <span>{infoMsg}</span>
             </div>
           )}
@@ -348,7 +370,7 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
           {step === 'otp' ? (
             <form onSubmit={handleOtpSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                   6-Digit One-Time Password (OTP)
                 </label>
                 <div className="relative">
@@ -361,19 +383,19 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
                     value={otpCode}
                     disabled={isSubmitting || step === 'verified'}
                     onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
-                    placeholder="Enter 6-digit code"
-                    className="w-full pl-10 pr-3.5 py-2.5 text-center tracking-[0.4em] text-base font-extrabold bg-slate-50 dark:bg-[#161F33] border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#FACC15] font-mono shadow-sm transition-colors"
+                    placeholder="000000"
+                    className="w-full pl-10 pr-3.5 py-2.5 text-center tracking-[0.42em] text-base font-bold bg-slate-50 dark:bg-[#121A2E] border border-slate-300/90 dark:border-slate-700/90 rounded-xl text-slate-950 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#FACC15]/40 focus:border-[#FACC15] font-mono transition-all"
                   />
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
-                  Enter the security code generated for your login. Expires in 5 minutes.
+                  Security code expires in 5 minutes. Do not share this code.
                 </p>
               </div>
 
               <button
                 type="submit"
                 disabled={isSubmitting || step === 'verified' || otpCode.length !== 6}
-                className="w-full py-3 px-4 bg-[#FACC15] hover:bg-[#EAB308] disabled:opacity-50 text-slate-950 font-extrabold text-xs uppercase tracking-wider rounded-2xl shadow-md shadow-amber-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3 px-4 bg-[#FACC15] hover:bg-[#EAB308] disabled:opacity-50 text-slate-950 font-bold text-xs uppercase tracking-wider rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 {isSubmitting || step === 'verified' ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -398,7 +420,7 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
                   setErrorMsg('');
                   setInfoMsg('');
                 }}
-                className="w-full py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-50 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="w-full py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white disabled:opacity-50 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to Login Credentials</span>
@@ -407,7 +429,7 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
           ) : (
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                   Email Address
                 </label>
                 <div className="relative">
@@ -418,14 +440,14 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
                     value={email}
                     disabled={isSubmitting || step === 'verified'}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@example.com"
-                    className="w-full pl-10 pr-3.5 py-2.5 text-xs font-medium bg-slate-50 dark:bg-[#161F33] border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#FACC15] shadow-sm transition-colors"
+                    placeholder="youremail@gmail.com"
+                    className="w-full pl-10 pr-3.5 py-2.5 text-xs font-medium bg-slate-50 dark:bg-[#121A2E] border border-slate-300/90 dark:border-slate-700/90 rounded-xl text-slate-950 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#FACC15]/40 focus:border-[#FACC15] transition-all"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                   Password
                 </label>
                 <div className="relative">
@@ -437,7 +459,7 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
                     disabled={isSubmitting || step === 'verified'}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="w-full pl-10 pr-10 py-2.5 text-xs font-medium bg-slate-50 dark:bg-[#161F33] border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#FACC15] font-mono shadow-sm transition-colors"
+                    className="w-full pl-10 pr-10 py-2.5 text-xs font-medium bg-slate-50 dark:bg-[#121A2E] border border-slate-300/90 dark:border-slate-700/90 rounded-xl text-slate-950 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#FACC15]/40 focus:border-[#FACC15] font-mono transition-all"
                   />
                   <button
                     type="button"
@@ -464,16 +486,16 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
                         setDeviceTrustedForEmail(email, false);
                       }
                     }}
-                    className="w-3.5 h-3.5 rounded border-slate-300 dark:border-slate-700 text-amber-500 focus:ring-[#FACC15] bg-slate-50 dark:bg-[#161F33] accent-[#FACC15]"
+                    className="w-3.5 h-3.5 rounded border-slate-300 dark:border-slate-700 text-amber-500 focus:ring-[#FACC15] bg-slate-50 dark:bg-[#121A2E] accent-[#FACC15]"
                   />
-                  <span>Remember me on this device</span>
+                  <span>Trust this device</span>
                 </label>
               </div>
 
               <button
                 type="submit"
                 disabled={isSubmitting || step === 'verified'}
-                className="w-full py-3 px-4 bg-[#FACC15] hover:bg-[#EAB308] disabled:opacity-50 text-slate-950 font-extrabold text-xs uppercase tracking-wider rounded-2xl shadow-md shadow-amber-500/20 transition-all flex items-center justify-center gap-2 mt-2 cursor-pointer"
+                className="w-full py-3 px-4 bg-[#FACC15] hover:bg-[#EAB308] disabled:opacity-50 text-slate-950 font-bold text-xs uppercase tracking-wider rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 mt-2 cursor-pointer"
               >
                 {isSubmitting || step === 'verified' ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -491,15 +513,15 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
                 </span>
               </button>
 
-              <div className="pt-3.5 text-center text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200/80 dark:border-slate-800">
+              <div className="pt-4 text-center text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200/80 dark:border-slate-800/90">
                 <p>
-                  Don&apos;t have an account yet?{' '}
+                  New to AfriLugha?{' '}
                   <button
                     type="button"
                     onClick={onSwitchToRegister}
-                    className="text-amber-600 dark:text-[#FACC15] font-bold hover:underline cursor-pointer"
+                    className="text-amber-700 dark:text-[#FACC15] font-bold hover:underline cursor-pointer"
                   >
-                    Create one in 30 seconds
+                    Register for training
                   </button>
                 </p>
               </div>

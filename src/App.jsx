@@ -543,7 +543,7 @@ function MainApp() {
                 <div>
                   <div className="text-[#121214] dark:text-white font-bold text-sm tracking-tight mb-1 flex items-center gap-2">
                     <img
-                      src="/logo.jpeg"
+                      src="/logo.svg"
                       alt="AfriLugha"
                       className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-[#e5e5e8] dark:border-[#242428] shadow-sm group-hover:scale-105 group-hover:border-[#f9572a]/60 transition-all duration-300"
                     />

@@ -10,8 +10,9 @@ import {
 } from "lucide-react";
 import API from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
+import { formatKES } from "../../data/markets";
 
-const VERIFICATION_FEE_KES = 100;
+const DEFAULT_TUITION_FEE_KES = 2500;
 const POLL_INTERVAL_MS = 4000;
 const MAX_POLL_ATTEMPTS = 30;
 
@@ -45,9 +46,16 @@ export const normalizeKenyanPhone = (rawInput = "") => {
 
 export const PhoneVerificationCard = ({
   initialPhone = "",
+  amountKES = DEFAULT_TUITION_FEE_KES,
   onVerifiedSuccess,
 }) => {
   const { user, refreshUser } = useAuth() || {};
+
+  const tuitionAmount =
+    Number.isFinite(Number(amountKES)) && Number(amountKES) > 0
+      ? Number(amountKES)
+      : DEFAULT_TUITION_FEE_KES;
+  const formattedTuition = formatKES(tuitionAmount);
 
   const isAlreadyVerifiedUser = Boolean(
     user?.phone_verified ||
@@ -65,7 +73,7 @@ export const PhoneVerificationCard = ({
   );
   const [message, setMessage] = useState(() =>
     isAlreadyVerifiedUser
-      ? "Training fee confirmed. Complete training and go straight to real work."
+      ? `${formattedTuition} tuition fee confirmed. Your training enrollment is active.`
       : ""
   );
   const [checkoutRequestId, setCheckoutRequestId] = useState("");
@@ -91,10 +99,10 @@ export const PhoneVerificationCard = ({
     if (isAlreadyVerifiedUser && status !== "verified") {
       setStatus("verified");
       setMessage(
-        "Training fee confirmed. Complete training and go straight to real work."
+        `${formattedTuition} tuition fee confirmed. Your training enrollment is active.`
       );
     }
-  }, [isAlreadyVerifiedUser, status]);
+  }, [isAlreadyVerifiedUser, status, formattedTuition]);
 
   const formattedPhone = normalizeKenyanPhone(phoneInput);
   const isValidKenyanPhone = /^254[17]\d{8}$/.test(formattedPhone);
@@ -125,7 +133,7 @@ export const PhoneVerificationCard = ({
           setStatus("verified");
           setMessage(
             response?.message ||
-              "KSh 100 training fee confirmed! Finish training and go straight to real work."
+              `${formattedTuition} tuition payment confirmed! Your enrollment and verification are active.`
           );
           if (typeof refreshUser === "function") {
             refreshUser();
@@ -141,7 +149,7 @@ export const PhoneVerificationCard = ({
           setStatus("error");
           setMessage(
             response?.message ||
-              "M-Pesa prompt was canceled or did not complete. Send a new KSh 100 prompt below."
+              `M-Pesa prompt was canceled or did not complete. Send a new ${formattedTuition} tuition prompt below.`
           );
           return;
         }
@@ -150,7 +158,7 @@ export const PhoneVerificationCard = ({
           setStatus("pending_pin");
           setMessage(
             response?.message ||
-              "Payment not confirmed yet. Complete the KSh 100 M-Pesa prompt on your phone, then confirm."
+              `Payment not confirmed yet. Complete the ${formattedTuition} M-Pesa prompt on your phone, then confirm.`
           );
         }
       } catch (err) {
@@ -171,6 +179,7 @@ export const PhoneVerificationCard = ({
     [
       checkoutRequestId,
       formattedPhone,
+      formattedTuition,
       isValidKenyanPhone,
       onVerifiedSuccess,
       refreshUser,
@@ -203,7 +212,7 @@ export const PhoneVerificationCard = ({
     if (isAlreadyVerifiedUser) {
       setStatus("verified");
       setMessage(
-        "Training fee confirmed. Complete training and go straight to real work."
+        `${formattedTuition} tuition fee confirmed. Your training enrollment is active.`
       );
       return;
     }
@@ -221,8 +230,8 @@ export const PhoneVerificationCard = ({
       const response = await API.post("/auth/verify-phone/stk-push", {
         phone: formattedPhone,
         phone_number: formattedPhone,
-        amount_kes: VERIFICATION_FEE_KES,
-        amount: VERIFICATION_FEE_KES,
+        amount_kes: tuitionAmount,
+        amount: tuitionAmount,
       });
 
       if (!isMountedRef.current) return;
@@ -231,7 +240,7 @@ export const PhoneVerificationCard = ({
         setStatus("verified");
         setMessage(
           response?.message ||
-            "Training fee confirmed. Complete training and go straight to real work."
+            `${formattedTuition} tuition fee confirmed. Your training enrollment is active.`
         );
         if (typeof refreshUser === "function") {
           refreshUser();
@@ -243,7 +252,13 @@ export const PhoneVerificationCard = ({
         return;
       }
 
-      if (response?.success !== false && (response?.success || response?.checkout_request_id || response?.CheckoutRequestID || response?.reference)) {
+      if (
+        response?.success !== false &&
+        (response?.success ||
+          response?.checkout_request_id ||
+          response?.CheckoutRequestID ||
+          response?.reference)
+      ) {
         setCheckoutRequestId(
           response.checkout_request_id ||
             response.CheckoutRequestID ||
@@ -253,14 +268,14 @@ export const PhoneVerificationCard = ({
         setStatus("pending_pin");
         setMessage(
           response.message ||
-            "M-Pesa prompt sent! Enter your PIN to complete the one-time KSh 100 training fee."
+            `M-Pesa prompt sent! Enter your PIN to settle the ${formattedTuition} tuition fee.`
         );
       } else {
         setStatus("error");
         setMessage(
           response?.message ||
             response?.error ||
-            "Could not send KSh 100 M-Pesa prompt. Please check your phone number and try again."
+            `Could not send ${formattedTuition} M-Pesa prompt. Please check your phone number and try again.`
         );
       }
     } catch (err) {
@@ -271,7 +286,8 @@ export const PhoneVerificationCard = ({
         err?.message;
       setStatus("error");
       setMessage(
-        backendMsg || "Request rejected by server (400). Check phone number and backend logs."
+        backendMsg ||
+          "Request rejected by server (400). Check phone number and backend logs."
       );
     }
   };
@@ -297,18 +313,18 @@ export const PhoneVerificationCard = ({
           <div>
             <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
               {status === "verified"
-                ? "Training Unlocked"
-                : `Training Activation (KSh ${VERIFICATION_FEE_KES})`}
+                ? "Tuition & Account Verified"
+                : `Tuition Settlement (${formattedTuition})`}
             </h2>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
               {status === "verified"
-                ? "One-time KSh 100 fee confirmed · Straight to real work after training"
-                : "One-time KSh 100 training fee · Straight to real work after training"}
+                ? `${formattedTuition} tuition settled · Tier 2 enrollment active`
+                : `${formattedTuition} program tuition via M-Pesa STK Push`}
             </p>
           </div>
         </div>
-        <span className="px-2.5 py-1 text-[11px] font-bold rounded-full border bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 shrink-0">
-          {status === "verified" ? "UNLOCKED" : `KSh ${VERIFICATION_FEE_KES}`}
+        <span className="px-2.5 py-1 text-[11px] font-bold rounded-full border bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 shrink-0 tabular-nums">
+          {status === "verified" ? "VERIFIED" : formattedTuition}
         </span>
       </div>
 
@@ -317,14 +333,14 @@ export const PhoneVerificationCard = ({
           <Sparkles className="w-3.5 h-3.5 text-amber-500 dark:text-[#FACC15] shrink-0" />
           <span>
             {status === "verified"
-              ? "Ready for Training & Real Work"
-              : `One-Time KSh ${VERIFICATION_FEE_KES} Training Fee`}
+              ? "Enrollment & Verification Active"
+              : `Program Tuition Fee: ${formattedTuition}`}
           </span>
         </div>
         <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
           {status === "verified"
-            ? "Your KSh 100 training fee is confirmed. Finish training and head straight to real work."
-            : "Pay KSh 100 once via M-Pesa to unlock training. After training, you go straight to real paid tasks."}
+            ? `Your ${formattedTuition} tuition fee is recorded. Proceed through training modules to qualify for live task queues.`
+            : `Settle ${formattedTuition} via M-Pesa to verify your phone number and activate your training curriculum and Tier 2 enrollment.`}
         </p>
       </div>
 
@@ -392,10 +408,10 @@ export const PhoneVerificationCard = ({
             {status === "initiating" ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Sending KSh {VERIFICATION_FEE_KES} Prompt...</span>
+                <span>Sending {formattedTuition} Prompt...</span>
               </>
             ) : (
-              <span>Pay via M-Pesa (KSh {VERIFICATION_FEE_KES})</span>
+              <span>Pay Tuition via M-Pesa ({formattedTuition})</span>
             )}
           </button>
         )}

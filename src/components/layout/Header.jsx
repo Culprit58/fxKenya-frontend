@@ -91,7 +91,7 @@ export const Header = ({
             className="flex items-center gap-2 text-slate-900 dark:text-white font-extrabold text-base sm:text-lg tracking-tight hover:text-amber-600 dark:hover:text-[#FACC15] transition-colors shrink-0 cursor-pointer"
           >
             <img
-              src="/logo.jpeg"
+              src="/logo.svg"
               alt="AfriLugha Logo"
               className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-slate-200 dark:border-slate-800 shadow-sm transition-all duration-300"
             />
