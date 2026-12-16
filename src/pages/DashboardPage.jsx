@@ -522,7 +522,7 @@ export const DashboardPage = ({ onNavigate }) => {
                   className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#FACC15] hover:bg-[#EAB308] text-slate-950 font-extrabold text-sm shadow-sm transition-all cursor-pointer"
                 >
                   <span>
-                    {isPhoneVerified ? 'Open Workspace' : 'Continue Training'}
+                    {isPhoneVerified ? 'Open Workspace' : 'Continue Tuition'}
                   </span>
                   <ArrowRight className="w-4 h-4" />
                 </button>

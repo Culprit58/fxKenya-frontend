@@ -77,7 +77,7 @@ export const MobileBottomNav = ({ activePage, setActivePage }) => {
               onClick={() => handleSelect(item.id)}
               title={
                 isTabLocked
-                  ? 'Complete one-time KSh 100 training fee to unlock'
+                  ? 'Complete one-time KSh 2500 tution fee to unlock'
                   : item.label
               }
               className={`relative flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-all ${

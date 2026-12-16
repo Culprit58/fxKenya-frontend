@@ -298,14 +298,14 @@ export const LoginPage = ({ onSwitchToRegister, onSuccess }) => {
         <div className="w-full max-w-md flex items-center justify-between pt-1 px-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-amber-600 dark:text-[#FACC15]" />
-            <span>KSh 100 training fee is required</span>
+            <span>KSh 2500 tution fee is required</span>
           </span>
 
           <button
             type="button"
             onClick={() => {
               if (!isPhoneVerified) {
-                setErrorMsg('Please complete the KSh 100 training fee first to continue.');
+                setErrorMsg('Please complete the KSh 2500 tution fee first to continue.');
                 return;
               }
               if (typeof onSuccess === 'function') {
