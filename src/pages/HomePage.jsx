@@ -307,7 +307,7 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
     {
       title: '1. 2-Week Train-to-Hire Bootcamp',
       subtitle: 'Cohort 4 · KSh 2,500',
-      desc: 'Secure your Cohort 4 slot (starts Monday, Dec 21) for KSh 2,500 tuition and train live via 1-on-1 Google Meet plus web modules.',
+      desc: 'Secure your Cohort 4 slot (starts Monday, Jan 4) for KSh 2,500 tuition and train live via 1-on-1 Google Meet plus web modules.',
       icon: Video,
       color: 'from-amber-400 to-orange-500',
     },
@@ -331,7 +331,7 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
     {
       step: '01',
       title: 'Reserve Cohort 4 Slot',
-      desc: 'Create your account and claim one of the limited Cohort 4 spots starting Monday, Dec 21.',
+      desc: 'Create your account and claim one of the limited Cohort 4 spots starting Monday, Jan 4.',
     },
     {
       step: '02',
@@ -450,7 +450,7 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
               >
                 <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-bold text-[#FACC15]">
                   <Briefcase className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>We Train to Hire · Cohort 4 Starts Monday, Dec 21</span>
+                  <span>We Train to Hire · Cohort 4 Starts Monday, Jan 4</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-500/20 backdrop-blur-md border border-rose-400/35 text-xs font-extrabold text-rose-200">
                   <Clock className="w-3.5 h-3.5 text-rose-300" />
@@ -479,7 +479,7 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
               >
                 <p className="text-sm sm:text-base lg:text-[17px] text-slate-200 leading-relaxed">
                   Join <strong className="text-white">Cohort 4</strong> starting{' '}
-                  <strong className="text-[#FACC15]">Monday, Dec 21</strong> for{' '}
+                  <strong className="text-[#FACC15]">Monday, Jan 4</strong> for{' '}
                   <strong className="text-white">KSh 2,500 tuition</strong>. Train 1-on-1 via Google Meet across labeling, segmentation, 3D/video tracking, voice, and native African language NLP—built to move qualified graduates directly into paid work.
                 </p>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#FACC15] font-bold">
@@ -526,7 +526,7 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
               >
                 <div className="p-3.5 rounded-xl bg-slate-900/55 backdrop-blur-md border border-white/10 hover:border-[#FACC15]/50 transition-colors">
                   <div className="text-[#FACC15] font-extrabold text-sm sm:text-base">
-                    Cohort 4 · Mon Dec 21
+                    Cohort 4 · Mon Jan 4
                   </div>
                   <div className="text-slate-300/85 mt-0.5">Limited Seats Available</div>
                 </div>
@@ -567,7 +567,7 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
 
                 <div className="space-y-1">
                   <h2 className="text-lg font-extrabold text-white">
-                    Train-to-Hire Intake · Mon, Dec 21
+                    Train-to-Hire Intake · Mon, Jan 4
                   </h2>
                   <p className="text-xs text-slate-300 leading-relaxed">
                     We train our own production contributors. Complete the 2-week program, pass calibration, and transition directly into paid tasks.
@@ -588,7 +588,7 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
                       Intake Start
                     </p>
                     <p className="text-xs font-extrabold text-white">
-                      Monday, Dec 21
+                      Monday, Jan 4
                     </p>
                   </div>
                 </div>
@@ -964,7 +964,7 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
 
           <div className="relative z-10 space-y-5 sm:space-y-6">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-xs font-bold text-rose-700 dark:text-rose-300">
-              <span>Cohort 4 Starts Monday, Dec 21 · Limited Slots</span>
+              <span>Cohort 4 Starts Monday, Jan 4 · Limited Slots</span>
             </div>
 
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">

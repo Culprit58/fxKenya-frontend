@@ -32,7 +32,7 @@ export const Sidebar = ({
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'watchlist', label: 'Tasks', icon: ListChecks },
     { id: 'trade', label: 'Workspace', icon: Briefcase },
-    { id: 'verification', label: 'Training Activation', icon: ShieldCheck },
+    { id: 'verification', label: 'Tution Fee', icon: ShieldCheck },
     { id: 'profile', label: 'Profile & Settings', icon: User },
   ];
 
