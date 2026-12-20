@@ -643,7 +643,7 @@ export const HomePage = ({ onNavigate, onOpenAuth }) => {
                 Limited Slots Only
               </span>
               <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                Starts Monday, December 21 · Tuition: <strong className="text-slate-900 dark:text-white">KSh 2,500</strong>
+                Starts Monday, Jan 8 · Tuition: <strong className="text-slate-900 dark:text-white">KSh 2,500</strong>
               </span>
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
