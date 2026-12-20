@@ -569,15 +569,7 @@ export const DashboardPage = ({ onNavigate }) => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50/90 dark:bg-[#121A2E]/90 border border-slate-200/90 dark:border-slate-800 px-4 py-3 text-xs">
-                <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
-                  <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span className="font-semibold">Verified Referrals</span>
-                </div>
-                <span className="font-extrabold text-slate-950 dark:text-white tabular-nums">
-                  {metrics.verifiedReferralsCount}
-                </span>
-              </div>
+              
             </div>
           </div>
 
